@@ -105,7 +105,7 @@ fun RoutePlannerBottomSheet(
             else -> viewModel.onEvent(RoutePlannerUiEvents.CloseClicked)
         }
     }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(viewModel) {
         viewModel.uiEffects.collect { effect ->
             if (effect is RoutePlannerUiEffects.RoutePlanSaveFailed) {
                 showSaveError = true

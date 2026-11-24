@@ -36,6 +36,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -558,74 +559,75 @@ private fun RoutePlannerSheetOverlay(
     // Keeps the last hint while it animates out
     var shownHint by remember { mutableStateOf(hint) }
     if (hint != null && hint != shownHint) shownHint = hint
-    CompositionLocalProvider(
-        LocalViewModelStoreOwner provides rememberViewModelStoreOwner(),
-    ) {
-        RoutePlannerSheet(
-            detent = detent,
-            onDetentChange = onDetentChange,
-            maxExpandedHeight = maxExpandedHeight,
-            aboveSheet = {
-                AnimatedVisibility(
-                    visible = hint != null,
-                    enter = fadeIn() + slideInVertically { it / 2 },
-                    exit = fadeOut() + slideOutVertically { it / 2 },
+    RoutePlannerSheet(
+        detent = detent,
+        onDetentChange = onDetentChange,
+        maxExpandedHeight = maxExpandedHeight,
+        aboveSheet = {
+            AnimatedVisibility(
+                visible = hint != null,
+                enter = fadeIn() + slideInVertically { it / 2 },
+                exit = fadeOut() + slideOutVertically { it / 2 },
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        shownHint?.let {
-                            RoutePlannerHintCard(
-                                hint = it,
-                                onDismiss = { onEvent(MainUiEvents.RoutePlannerHintDismissed) },
-                            )
-                        }
+                    shownHint?.let {
+                        RoutePlannerHintCard(
+                            hint = it,
+                            onDismiss = { onEvent(MainUiEvents.RoutePlannerHintDismissed) },
+                        )
                     }
                 }
-            },
-        ) { sheetModifier, reveal ->
-            RoutePlannerBottomSheet(
-                stops = stops,
-                restored = restored,
-                mode = mode,
-                mapEvent = mapEvent,
-                detent = detent,
-                onDetentChange = onDetentChange,
-                onLocationIqClick = onLocationIqClicked,
-                onMinimizedHeightMeasured = onMinimizedHeightMeasured,
-                onExpandedHeightMeasured = onExpandedHeightMeasured,
-                modifier = sheetModifier,
-                reveal = reveal,
-                onRoutePlanUpdated = { routePlan, markers, isAwaitingRoutePlan, isRoutePlanLoading ->
-                    onEvent(
-                        MainUiEvents.RoutePlanUpdated(
-                            routePlan,
-                            markers,
-                            isAwaitingRoutePlan,
-                            isRoutePlanLoading,
-                            mode,
-                        ),
-                    )
-                },
-                onSessionChanged = { session -> onEvent(MainUiEvents.RoutePlannerStateChanged(session)) },
-                onPickOnMapChanged = { onEvent(MainUiEvents.RoutePlannerPickOnMapChanged(it)) },
-                onMoveStopChanged = { onEvent(MainUiEvents.RoutePlannerMoveStopChanged(it)) },
-                onSelectedStopChanged = { onEvent(MainUiEvents.RoutePlannerSelectedStopChanged(it)) },
-                onEffect = { effect ->
-                    when (effect) {
-                        is RoutePlannerUiEffects.RoutePlanSaved -> {
-                            onEvent(GpxUiEvents.RoutePlanGpxSaved(effect.fileUri))
+            }
+        },
+    ) { sheetModifier, reveal ->
+        // A planner opened over the open one (route link, GPX replan) starts fresh: new ViewModel, new UI state
+        key(stops, restored, mode) {
+            CompositionLocalProvider(LocalViewModelStoreOwner provides rememberViewModelStoreOwner()) {
+                RoutePlannerBottomSheet(
+                    stops = stops,
+                    restored = restored,
+                    mode = mode,
+                    mapEvent = mapEvent,
+                    detent = detent,
+                    onDetentChange = onDetentChange,
+                    onLocationIqClick = onLocationIqClicked,
+                    onMinimizedHeightMeasured = onMinimizedHeightMeasured,
+                    onExpandedHeightMeasured = onExpandedHeightMeasured,
+                    modifier = sheetModifier,
+                    reveal = reveal,
+                    onRoutePlanUpdated = { routePlan, markers, isAwaitingRoutePlan, isRoutePlanLoading ->
+                        onEvent(
+                            MainUiEvents.RoutePlanUpdated(
+                                routePlan,
+                                markers,
+                                isAwaitingRoutePlan,
+                                isRoutePlanLoading,
+                                mode,
+                            ),
+                        )
+                    },
+                    onSessionChanged = { session -> onEvent(MainUiEvents.RoutePlannerStateChanged(session)) },
+                    onPickOnMapChanged = { onEvent(MainUiEvents.RoutePlannerPickOnMapChanged(it)) },
+                    onMoveStopChanged = { onEvent(MainUiEvents.RoutePlannerMoveStopChanged(it)) },
+                    onSelectedStopChanged = { onEvent(MainUiEvents.RoutePlannerSelectedStopChanged(it)) },
+                    onEffect = { effect ->
+                        when (effect) {
+                            is RoutePlannerUiEffects.RoutePlanSaved -> {
+                                onEvent(GpxUiEvents.RoutePlanGpxSaved(effect.fileUri))
+                            }
+                            RoutePlannerUiEffects.MinimizeSheet -> onDetentChange(RoutePlannerDetent.MINIMIZED)
+                            RoutePlannerUiEffects.Close -> onEvent(MainUiEvents.SheetDismissed)
+                            RoutePlannerUiEffects.RoutePlanSaveFailed -> Unit
+                            is RoutePlannerUiEffects.OpenUrl -> context.openUrl(effect.url)
                         }
-                        RoutePlannerUiEffects.MinimizeSheet -> onDetentChange(RoutePlannerDetent.MINIMIZED)
-                        RoutePlannerUiEffects.Close -> onEvent(MainUiEvents.SheetDismissed)
-                        RoutePlannerUiEffects.RoutePlanSaveFailed -> Unit
-                        is RoutePlannerUiEffects.OpenUrl -> context.openUrl(effect.url)
-                    }
-                },
-            )
+                    },
+                )
+            }
         }
     }
 }

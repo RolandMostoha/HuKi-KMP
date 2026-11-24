@@ -1,5 +1,6 @@
 package hu.mostoha.mobile.kmp.huki
 
+import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -13,6 +14,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import hu.mostoha.mobile.kmp.huki.model.domain.IncomingLink
 import hu.mostoha.mobile.kmp.huki.model.domain.ThemeMode
 import hu.mostoha.mobile.kmp.huki.navigation.RootNavHost
 import hu.mostoha.mobile.kmp.huki.repository.IncomingLinkStore
@@ -21,6 +23,7 @@ import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.util.AppLaunchConfig
 import hu.mostoha.mobile.kmp.huki.util.copyTestGpxToCache
 import hu.mostoha.mobile.kmp.huki.util.isDebugBuild
+import hu.mostoha.mobile.kmp.huki.util.isRoutePlannerImportLink
 import hu.mostoha.mobile.kmp.huki.util.toIncomingLink
 import kotlinx.coroutines.flow.map
 import org.koin.android.ext.android.inject
@@ -28,6 +31,7 @@ import org.koin.compose.koinInject
 
 class MainActivity : ComponentActivity() {
     private val incomingLinkStore: IncomingLinkStore by inject()
+    private var isClipboardImportPending = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -39,7 +43,11 @@ class MainActivity : ComponentActivity() {
             AppLaunchConfig.importGpxPath = copyTestGpxToCache()
         }
         // A recreated activity still holds its launch intent, which was already opened
-        if (savedInstanceState == null) openIncomingLink(intent)
+        if (savedInstanceState == null) {
+            openIncomingLink(intent)
+        } else {
+            isClipboardImportPending = savedInstanceState.getBoolean(STATE_CLIPBOARD_IMPORT_PENDING)
+        }
 
         setContent {
             val settingsRepository = koinInject<SettingsRepository>()
@@ -53,13 +61,43 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_CLIPBOARD_IMPORT_PENDING, isClipboardImportPending)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         openIncomingLink(intent)
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && isClipboardImportPending) importClipboardRouteLink()
+    }
+
     private fun openIncomingLink(intent: Intent) {
-        intent.toIncomingLink()?.let(incomingLinkStore::push)
+        if (intent.isRoutePlannerImportLink()) {
+            isClipboardImportPending = true
+            incomingLinkStore.push(IncomingLink.RoutePlannerImport.Pending)
+            if (hasWindowFocus()) importClipboardRouteLink()
+        } else {
+            intent.toIncomingLink()?.let(incomingLinkStore::push)
+        }
+    }
+
+    /**
+     * Android only hands over the clipboard to the focused window, so the import waits for the focus.
+     */
+    private fun importClipboardRouteLink() {
+        isClipboardImportPending = false
+        val clip = getSystemService(ClipboardManager::class.java)?.primaryClip
+        val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
+        incomingLinkStore.push(IncomingLink.RoutePlannerImport.Clipboard(text))
+    }
+
+    private companion object {
+        const val STATE_CLIPBOARD_IMPORT_PENDING = "clipboard_import_pending"
     }
 }

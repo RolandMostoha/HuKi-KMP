@@ -58,7 +58,7 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
 
-            <!-- HuKi place links, verified by huki.hu/.well-known/assetlinks.json -->
+            <!-- HuKi place and route links, verified by huki.hu/.well-known/assetlinks.json -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
 
@@ -68,6 +68,7 @@
                 <data android:scheme="https" />
                 <data android:host="huki.hu" />
                 <data android:pathPrefix="/place" />
+                <data android:pathPrefix="/route" />
             </intent-filter>
 
             <!-- GPX files with a GPX mime type -->
