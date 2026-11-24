@@ -14,7 +14,9 @@ extension MainView {
         case .placeDetails:
             placeDetailsSheet(uiState: uiState)
         case .routePlanner(let sheet):
+            // A planner opened over the open one (route link, GPX replan) needs a fresh ViewModel for its new stops
             routePlannerSheet(stops: sheet.stops, restored: sheet.restored, mode: sheet.mode)
+                .id(sheet)
         case .whatsNew(let sheet):
             whatsNewSheet(whatsNew: sheet.whatsNew, supporterAnimal: uiState.supporterAnimal)
         case .discover:
