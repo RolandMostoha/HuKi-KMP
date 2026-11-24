@@ -20,6 +20,8 @@ extension MainView {
                 mode: routePlanner.mode,
                 sheetId: sheet.id
             )
+            // A planner opened over the open one (route link, GPX replan) needs a fresh ViewModel for its new stops
+            .id(sheet.id)
         case .whatsNew(let sheet):
             whatsNewSheet(whatsNew: sheet.whatsNew, supporterAnimal: uiState.supporterAnimal)
         case .discover:

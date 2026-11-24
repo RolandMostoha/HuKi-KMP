@@ -221,11 +221,13 @@ UI → UiEvent → ViewModel → UiState
 
 ### Incoming links
 - Android `IncomingLinkActivity` (invisible, owns every VIEW / SEND intent filter) forwards what `toIncomingLink()` accepts, with only the caller's URI grants, to `MainActivity` (`singleTask`) with `FLAG_ACTIVITY_NEW_TASK`, so HuKi opens in its own task, never inside the caller's.
-- `MainActivity` turns `geo:` VIEW, shared `text/plain`, `https://huki.hu/place` App Links and GPX files into an `IncomingLink` and pushes it to `IncomingLinkStore`.
+- `MainActivity` turns `geo:` VIEW, shared `text/plain`, `https://huki.hu/place` and `/route` App Links and GPX files into an `IncomingLink` and pushes it to `IncomingLinkStore`.
 - `MainViewModel` consumes it: `LocationLinkParser` reads `geo:`, Google Maps and HuKi links, `DefaultLocationLinkResolver` follows `maps.app.goo.gl` redirects and searches name-only links with LocationIQ, then Place Details opens. `RootNavHost` pops back to the map.
 - GPX files opened from other apps: Android `VIEW` intents (`content:` URIs with GPX mime types, `application/octet-stream` or a `.gpx` path) → `IncomingLink.GpxFile`; iOS `CFBundleDocumentTypes` + `onOpenURL`. Both import with `GpxSource.FILES`.
+- **Route links** (AI Route Planner, `tools/planning/AI_ROUTE_PLANNER.md`): `https://huki.hu/route?v=1&name=…&s=Name@lat,lon&…&loop=1`. `RouteLinkParser` reads them also from shared text and copied text with zero-width characters, a link ends at the first whitespace; `RouteLinkMapper` snaps a stop to a same-named bundled destination within 3 km of its coordinates, else keeps the coordinates; a stop without coordinates stays empty. `MainViewModel` opens the Route Planner with them; a planner opened over an open one gets a fresh ViewModel (`MainScreen` keys its `ViewModelStoreOwner` on the seed).
+- **Route planner import**: the fixed `https://huki.hu/route-planner/import` link (AI assistants that rewrite the links they build, e.g. Gemini): the route link is on the clipboard. Android reads it once `MainActivity` has window focus → `IncomingLink.RoutePlannerImport` (`Pending` at launch, then `Clipboard`); no route link → alert.
 - A launch link wins over session restore, What's New and the my location fly-in.
-- E2E: `maestro_location_link.yaml` (Android only).
+- E2E: `maestro_location_link.yaml` (Android only). Route links: no E2E yet (Phase 1B).
 
 ### State restoration
 - Restore after the OS kills the app in the background. Android: a user swipe-away starts fresh; iOS keeps the session after a swipe-away too, so it restores.
