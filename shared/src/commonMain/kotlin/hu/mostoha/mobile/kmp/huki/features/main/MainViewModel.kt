@@ -54,6 +54,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.OktType
 import hu.mostoha.mobile.kmp.huki.model.domain.OsmType
 import hu.mostoha.mobile.kmp.huki.model.domain.Place
 import hu.mostoha.mobile.kmp.huki.model.domain.PlaceDetails
+import hu.mostoha.mobile.kmp.huki.model.domain.RouteLink
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlan
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerHint
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerMode
@@ -77,6 +78,7 @@ import hu.mostoha.mobile.kmp.huki.model.mapper.toPlace
 import hu.mostoha.mobile.kmp.huki.model.mapper.toReplanStops
 import hu.mostoha.mobile.kmp.huki.model.mapper.toRestoredFeature
 import hu.mostoha.mobile.kmp.huki.model.mapper.toReverseGeocodedPlace
+import hu.mostoha.mobile.kmp.huki.model.mapper.toRoutePlannerSession
 import hu.mostoha.mobile.kmp.huki.model.mapper.toRoutePlannerWaypoint
 import hu.mostoha.mobile.kmp.huki.model.mapper.toScreen
 import hu.mostoha.mobile.kmp.huki.model.mapper.toUrl
@@ -114,6 +116,7 @@ import hu.mostoha.mobile.kmp.huki.util.MapConstants.PLACE_DEFAULT_CAMERA_ZOOM
 import hu.mostoha.mobile.kmp.huki.util.MyLocationCameraAnimation
 import hu.mostoha.mobile.kmp.huki.util.OverviewCameraAnimation
 import hu.mostoha.mobile.kmp.huki.util.OverviewCameraTransition
+import hu.mostoha.mobile.kmp.huki.util.RouteLinkParser
 import hu.mostoha.mobile.kmp.huki.util.RoutePlanConstants
 import hu.mostoha.mobile.kmp.huki.util.TrackPosition
 import hu.mostoha.mobile.kmp.huki.util.distanceBetween
@@ -983,8 +986,10 @@ class MainViewModel(
                 .collectLatest { link ->
                     incomingLinkStore.consume()
                     when (link) {
-                        is IncomingLink.Text -> openLocationLink(link)
+                        is IncomingLink.Text -> openTextLink(link)
                         is IncomingLink.GpxFile -> openIncomingGpx(link.uri)
+                        is IncomingLink.RoutePlannerImport.Clipboard -> importClipboardRouteLink(link.text)
+                        IncomingLink.RoutePlannerImport.Pending -> Unit
                     }
                 }
         }
@@ -992,9 +997,43 @@ class MainViewModel(
 
     private fun IncomingLink.isOpenable(): Boolean =
         when (this) {
-            is IncomingLink.Text -> LocationLinkParser.parse(text) != null
-            is IncomingLink.GpxFile -> true
+            is IncomingLink.Text -> RouteLinkParser.parse(text) != null || LocationLinkParser.parse(text) != null
+            is IncomingLink.GpxFile, is IncomingLink.RoutePlannerImport -> true
         }
+
+    private suspend fun openTextLink(link: IncomingLink.Text) {
+        val routeLink = RouteLinkParser.parse(link.text)
+        if (routeLink != null) openRouteLink(routeLink) else openLocationLink(link)
+    }
+
+    private fun importClipboardRouteLink(text: String?) {
+        val routeLink = text?.let(RouteLinkParser::parse)
+        if (routeLink != null) openRouteLink(routeLink) else onClipboardRouteLinkMissing()
+    }
+
+    private fun onClipboardRouteLinkMissing() {
+        crashlyticsService.log("RouteLink: no route link on the clipboard")
+        showAlert(
+            Alert(
+                title = SharedRes.strings.route_planner_import_missing_title,
+                message = SharedRes.strings.route_planner_import_missing_message,
+            ),
+        )
+    }
+
+    /**
+     * Seeded as a session, so the planner takes the link's stops as they are, without my location.
+     */
+    private fun openRouteLink(routeLink: RouteLink) {
+        incomingLinkStore.markOpened()
+        stopFollowing()
+        val session = routeLink.toRoutePlannerSession { name ->
+            destinationRepository.searchDestinations(name, limit = Int.MAX_VALUE)
+        }
+        crashlyticsService.log("RouteLink: opened with ${routeLink.stops.size} stops")
+        routePlannerSession.value = session
+        openRoutePlannerSheet(Sheet.RoutePlanner(restored = session), session.waypoints)
+    }
 
     private fun openIncomingGpx(uri: String) {
         incomingLinkStore.markOpened()

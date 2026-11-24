@@ -55,8 +55,7 @@ Why:
 - **Android App Links**: already verified for `https://huki.hu/place` (`assetlinks.json` on huki.hu, intent filter in `AndroidManifest.xml`). Add a `/route` path prefix.
 - **Incoming links**: `IncomingLinkActivity` → `MainActivity` → `IncomingLinkStore` → `MainViewModel`. `LocationLinkParser` already recognizes the `huki.hu` hosts.
 - **Shared text** (Android): `IncomingLink.Text` is already wired for `text/plain` shares → free fallback for sharing an AI answer to HuKi, no clipboard needed.
-- **Bundled destinations**: `Destinations.kt` already contains many targets (e.g. Három-kő, Tar-kő). Match stop names against them before calling LocationIQ.
-- **Geocoding**: LocationIQ search (already used for name-only location links).
+- **Bundled destinations**: `Destinations.kt` already contains many targets (e.g. Három-kő, Tar-kő). A same-named destination near the AI coordinates replaces them.
 - **Route Planner**: GraphHopper + HuKi-Routing fallback, round-trip support, GPX export.
 
 **Gap — iOS Universal Links are not set up**: no Associated Domains entitlement, only `onOpenURL`. Needs the `applinks:huki.hu` entitlement + `apple-app-site-association` hosted on huki.hu.
@@ -75,13 +74,15 @@ https://huki.hu/route?v=1&name={route name}&s={stop}&s={stop}&...&loop=1
 
 - `v`: link format version (required).
 - `name`: route name (optional).
-- `s`: one stop, repeated, in route order (2+ required). Form: `{name}` or `{name}@{lat},{lon}`.
+- `s`: one stop, repeated, in route order (2+ required). Form: `{place name}@{lat},{lon}`.
+  - **Coordinates are required** (the prompt demands exact lat/lon per stop): place names repeat across Hungary and name geocoding is unreliable. The name is the stop's label.
+  - The parser still tolerates `{name}` and `{lat},{lon}` stops, since assistants slip.
 - `loop=1`: circular route back to the first stop (optional) — avoids repeating the start as the last stop.
 
-Example (from the Répáshuta conversation):
+Example:
 
 ```
-https://huki.hu/route?v=1&name=Bükk – Három-kő és Tar-kő&s=Hereg-rét&s=Muflon-kő@48.0575,20.48208&s=Három-kő@48.06032,20.47315&s=Tar-kő@48.0563,20.46152&loop=1
+https://huki.hu/route?v=1&name=Bükk – Tar-kő és Három-kő&s=Tar-kő@48.05710,20.46120&s=Három-kő@48.06025,20.47332&s=Muflon-kő@48.05750,20.48208
 ```
 
 Parser requirements:
@@ -90,11 +91,10 @@ Parser requirements:
 - Never trust AI coordinates blindly: a coordinate far from the name's resolved location is replaced or flagged.
 - Preserve stop ordering.
 
-Name resolving order per stop:
-1. Bundled `Destinations` name match (offline, exact data).
-2. AI-supplied coordinates, if valid and plausible.
-3. LocationIQ search, biased to the other stops' area.
-4. Unresolved → the stop stays empty in the Route Planner for the user to pick.
+Resolving order per stop:
+1. A same-named bundled `Destinations` entry within 3 km of the AI coordinates (offline, exact data, corrects slightly-off AI coordinates).
+2. The AI coordinates, if valid and plausible.
+3. Stops without coordinates: a same-named bundled destination, else empty in the Route Planner for the user to pick. No name geocoding.
 
 **Fallback transport — shared text**: the AI also outputs the link in its answer; the user can share the whole answer to HuKi as text, and HuKi extracts the first `huki.hu/route` link from it.
 
@@ -136,11 +136,11 @@ Embed the link specification directly in the prompt rather than relying on the A
 
 Use HTTPS URLs rather than custom URL schemes as the primary mechanism.
 
-**Android:**
+**Android (Phase 1A):**
 - Extend the existing verified App Link intent filter with `/route`.
-- Map it to a new `IncomingLink` type, consumed by `MainViewModel` → Route Planner.
+- Arrives as `IncomingLink.Text`, `MainViewModel` tries `RouteLinkParser` before `LocationLinkParser` → Route Planner.
 
-**iOS:**
+**iOS (Phase 1B):**
 - Add the Associated Domains entitlement (`applinks:huki.hu`).
 - Host `apple-app-site-association` on huki.hu (covering `/place` and `/route`).
 - Handle incoming URLs through `onOpenURL` / `onContinueUserActivity`.
@@ -158,7 +158,7 @@ Shared KMP components (commonMain):
 - `RouteLink` domain model (version, name, ordered stops, loop flag).
 - `RouteLinkParser` (tolerant URL parsing + extraction from shared text).
 - `RouteLinkValidator`.
-- `RouteStopResolver` (Destinations → AI coordinates → LocationIQ).
+- `RouteLinkMapper` (Destinations snap → AI coordinates).
 - Route Planner entry: open the planner with pre-filled stops.
 - Existing GPX generation / export.
 
@@ -178,18 +178,30 @@ Avoid duplicating business logic between Android and iOS.
 
 ### 9. Development Roadmap
 
-## Phase 1A – AI Integration Proof of Concept
+## Phase 1A – AI Integration Proof of Concept (Android)
 
-**Goal:** Validate the AI-to-HuKi communication format without implementing any HuKi UI or modifying the existing application.
+**Status: done (2026-11-23).** Exit criteria met: ChatGPT 10/10 links valid and opening the planner (in-app tap + App Link), Gemini via copy + import, Claude direct links. Results: [AI_ROUTE_PROMPT.md](AI_ROUTE_PROMPT.md).
 
-This phase is deliberately manual and cheap.
+**Goal:** Validate the AI-to-HuKi communication format end to end on Android: an AI-generated link, tapped in the assistant's app, opens the HuKi Route Planner with the stops.
+
+Android only: its `huki.hu` App Link is already verified. iOS needs Universal Links first (Phase 1B).
 
 1. Finalize the route link specification v1.
 2. Write the complete HuKi AI Instructions prompt.
 3. Write representative hiking requests (HU + EN).
-4. Manually paste the prompts into ChatGPT, Gemini and Claude.
-5. Evaluate whether each assistant reliably generates valid, tappable HuKi route links.
-6. Check stop resolving: how many stop names match bundled Destinations / LocationIQ, how accurate the AI coordinates are.
+4. Android `/route` deep link (minimal, no new UI):
+   - Add `/route` to the verified `huki.hu` App Link intent filter. App Link verification is per host, so the existing `assetlinks.json` already covers it.
+   - Shared `RouteLinkParser` (commonMain, unit tested) reads `IncomingLink.Text` → `MainViewModel` opens the Route Planner with the stops (`RouteLinkMapper`). Reusing `Text` makes shared AI answers work too.
+   - Link-rewriting assistants: Gemini wraps the links it builds into `google.com/search?q=<link>`, so the prompt puts the route link in a plain code block instead (copy + import below). A Google-link unwrap and a **HuKi** item for selected text (`ACTION_PROCESS_TEXT`) were tried and removed: with copy + import the route link is never wrapped.
+   - Why Gemini wraps: it rewrites links it **built itself** into a Google search (hallucination guard); links found in the prompt or in search results stay direct (tested in the Gemini Android app). Every route link is built by the assistant, so no prompt wording or `huki.hu/route` page fixes it. The clean Gemini path is native (AppFunctions, Phase 3).
+   - **Copy + fixed link** (works with every assistant, Gemini included): the AI puts the route link in a code block and repeats the fixed `https://huki.hu/route-planner/import` from the prompt verbatim, which Gemini keeps unwrapped. Copy → tap → HuKi reads the clipboard once its window has focus (Android only hands it to the focused app) and opens the planner; no route on the clipboard → alert explaining to copy it first. `IncomingLink.RoutePlannerImport.Pending` keeps a cold start from restoring the session / flying to my location before the clipboard arrives.
+   - Alternative on Android 13+: after Copy, the system clipboard preview's **Share** button → HuKi. It sends the copied route link as shared text, already handled (found by Roland, no extra code).
+   - Web: `huki.hu/route-planner/import` page for browsers without HuKi (read the clipboard, show the stops, offer the app) → Phase 1B.
+   - Minimal resolving: AI coordinates when valid, else a bundled `Destinations` name match; other stops stay empty for the user to pick.
+5. Manually paste the prompts into ChatGPT, Gemini and Claude.
+6. Tap the generated links in each assistant's Android app (in-app browser behaviour, App Link handling).
+7. Evaluate whether each assistant reliably generates valid HuKi route links.
+8. Check stop resolving: how many stop names match bundled Destinations, how accurate the AI coordinates are.
 
 Test cases:
 - Link format compliance (version, stops, encoding of accented names).
@@ -199,20 +211,20 @@ Test cases:
 - Circular route handling (`loop=1`).
 - Ambiguous names (e.g. multiple "Kő-hegy").
 
-**Exit criteria:** At least one AI provider reliably generates valid HuKi route links whose stops resolve to the intended places.
+**Exit criteria:** At least one AI provider reliably generates valid HuKi route links, and tapping them on Android opens the Route Planner with stops resolved to the intended places.
 
-No app changes, AI Route Planner screen, paid AI API or backend required.
+No new UI, AI Route Planner screen, paid AI API or backend required.
 
 ## Phase 1B – HuKi Integration
 
-**Goal:** Implement production-ready route importing using the validated format.
+**Goal:** Implement production-ready route importing using the validated format, on both platforms.
 
-1. Implement the shared KMP parser, validator and stop resolver (+ unit tests).
-2. Extend Android App Links with `/route`.
-3. Set up iOS Universal Links (entitlement + `apple-app-site-association`).
-4. Shared-text fallback: extract the route link from shared AI answers.
-5. Open the Route Planner with the resolved stops; unresolved stops stay empty for the user to pick.
-6. Webpage fallback on `huki.hu/route`.
+1. Harden the shared parser, add the validator (coordinates near Hungary / the other stops, swapped lat/lon, limits) (+ unit tests).
+2. Set up iOS Universal Links (entitlement + `apple-app-site-association` covering `/place` and `/route`) and the iOS Route Planner entry.
+3. Shared-text fallback: extract the route link from shared AI answers.
+4. Error handling: invalid / unsupported links, unresolved stops.
+5. Webpage fallback on `huki.hu/route`.
+6. Process death / state restoration of an imported plan.
 7. Analytics (import success / failure, resolve rate — no stop names, PII rule) and Crashlytics non-fatals for parse failures.
 8. Maestro E2E for the route link (like `maestro_location_link.yaml`).
 9. Test the complete AI → HuKi → GPX workflow on both platforms.
@@ -224,8 +236,37 @@ No app changes, AI Route Planner screen, paid AI API or backend required.
 **Goal:** Make the AI-assisted workflow discoverable from HuKi.
 
 1. "Plan with AI" entry (e.g. Menu / Route Planner) explaining the flow.
-2. "Copy HuKi prompt" action.
-3. Only if usage justifies it: a natural-language input field + prompt prefilling for supported assistants, with clipboard fallback.
+2. AI Route Planner screen: the user types the request, then picks the assistant with its launch button. The buttons are the chooser (no separate segmented control): picking and sending is one tap.
+
+```
+┌──────────────────────────────────────┐
+│  AI Route Planner                     │
+│  ┌────────────────────────────────┐   │
+│  │ 10 km loop near Budapest,      │   │
+│  │ by car, a bit challenging…     │   │
+│  └────────────────────────────────┘   │
+│  Plan with                            │
+│  [ ChatGPT ]        [ Gemini ]        │
+│  Copy prompt for another AI           │
+└──────────────────────────────────────┘
+```
+
+3. Per-assistant prompt variant + launch (shared `AiAssistant` model, prompt = HuKi AI Instructions + the request):
+
+   | Assistant | Answer format                              | Launch                                             |
+   |-----------|--------------------------------------------|----------------------------------------------------|
+   | ChatGPT   | direct `huki.hu/route` link (1 tap)        | `ACTION_SEND` text to `com.openai.chatgpt` ✅; no app: `chatgpt.com/?q=` |
+   | Gemini    | code block + `huki.hu/route-planner/import` | `ACTION_SEND` text to `com.google.android.apps.bard` ✅ |
+   | Other     | code block + `huki.hu/route-planner/import` | copy prompt                                        |
+
+   - **Buttons: ChatGPT and Gemini only.** Decision: on Hungarian phones these two cover most users (ChatGPT is the top AI app, Gemini is built into Android). Claude, Copilot, Meta AI, Perplexity, Grok etc. go through "Copy prompt for another AI" (copy + import works with any assistant); add a button later only if analytics or users ask for one.
+   - Gemini rewrites the links it builds into Google searches, so it gets the copy + import variant (Phase 1A findings).
+   - Show only installed assistants (Android `<queries>`, iOS `canOpenURL`); "Copy prompt for another AI" is always there.
+   - Remember the last used assistant, show it first.
+   - Analytics: one event per assistant, e.g. `ai_route_planner_opened_gemini`.
+   - **Verified on Android (2026-11-23, Pixel 10 emulator):** both apps take the full prompt (~3,000 chars) from a package-targeted `ACTION_SEND` `text/plain` and put it in the composer, not sent: the user reviews it and taps Send. `https://chatgpt.com/?q=` also opens the ChatGPT app prefilled (a ~4,000-char URL arrived complete), the fallback when the app is not installed. Prefer `ACTION_SEND` (official Android mechanism, no URL length limit).
+   - iOS: no `ACTION_SEND`; verify `chatgpt.com/?q=` (Universal Link into the app?) and a Gemini option in Phase 1B / 2, else copy prompt + open the app.
+   - Stopgap without UI: one prompt that asks the AI to pick the format itself ("if your chat rewrites links, use the copy steps"). Relies on the AI knowing its own app, so fragile.
 
 ## Phase 3 – Native AI Integrations (postponed)
 
@@ -289,13 +330,10 @@ The same link format works with ChatGPT, Gemini, Claude and other compatible ass
 
 ### 12. Immediate Next Task
 
-Start with Phase 1A.
+Phase 1A (Android) is done. Next: Phase 1B.
 
-The first deliverables:
-
-1. Route link specification v1 (section 5, finalized).
-2. Complete HuKi AI Instructions prompt.
-3. Representative hiking test requests (HU + EN).
-4. Results of manual runs in ChatGPT, Gemini and Claude.
-
-**Do not implement app changes until the proof of concept is successful.**
+1. iOS Universal Links: `applinks:huki.hu` entitlement + `apple-app-site-association` on huki.hu (`/place`, `/route`, `/route-planner/import`).
+2. iOS route link + clipboard import (`onOpenURL`, `UIPasteboard`) on the shared parser.
+3. Validation: stops near Hungary / each other, swapped lat/lon.
+4. Web page at `huki.hu/route-planner/import` for browsers without HuKi.
+5. Analytics, Crashlytics, Maestro E2E, state restoration of an imported plan.

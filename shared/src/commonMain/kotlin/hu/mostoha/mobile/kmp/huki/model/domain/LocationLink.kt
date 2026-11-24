@@ -10,6 +10,16 @@ sealed interface IncomingLink {
      * A file opened with HuKi from another app, validated as GPX on import.
      */
     data class GpxFile(val uri: String) : IncomingLink
+
+    /**
+     * The fixed `huki.hu/route-planner/import` link, the route link itself is on the clipboard. [Pending] marks the
+     * launch until the clipboard can be read, [Clipboard] carries its text.
+     */
+    sealed interface RoutePlannerImport : IncomingLink {
+        data object Pending : RoutePlannerImport
+
+        data class Clipboard(val text: String?) : RoutePlannerImport
+    }
 }
 
 sealed interface LocationLink {
