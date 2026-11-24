@@ -39,6 +39,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerMode
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerSession
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerWaypoint
 import hu.mostoha.mobile.kmp.huki.repository.BundledFileReader
+import hu.mostoha.mobile.kmp.huki.repository.IncomingLinkStore
 import hu.mostoha.mobile.kmp.huki.repository.IosBundledFileReader
 import hu.mostoha.mobile.kmp.huki.repository.StoredTileIndex
 import hu.mostoha.mobile.kmp.huki.repository.SupporterRepository
@@ -120,6 +121,9 @@ object KoinRepositoryProvider : KoinComponent {
     val supporterRepository: SupporterRepository
         get() = get()
     val storedTileIndex: StoredTileIndex
+        get() = get()
+
+    val incomingLinkStore: IncomingLinkStore
         get() = get()
 }
 

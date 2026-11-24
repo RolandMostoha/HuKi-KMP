@@ -92,7 +92,11 @@ struct MainView: View {
             }
         }
         .onOpenURL { url in
-            handleIncomingGpx(url)
+            if url.isFileURL {
+                handleIncomingGpx(url)
+            } else {
+                handleIncomingLink(url)
+            }
         }
     }
 

@@ -18,6 +18,8 @@ extension MainView {
                 mode: routePlanner.mode,
                 sheetId: sheet.id
             )
+            // A planner opened over the open one (route link, GPX replan) needs a fresh ViewModel for its new stops
+            .id(sheet.id)
         case .okt:
             oktSheet(uiState: uiState)
         case .landscapes:
