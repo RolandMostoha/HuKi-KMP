@@ -3809,6 +3809,62 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `Given following my location - When a route link arrives - Then the route planner opens with its stops`() {
+        runTest {
+            every { destinationRepository.searchDestinations(any(), any()) } returns emptyList()
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            incomingLinkStore.push(
+                IncomingLink.Text("https://huki.hu/route?v=1&s=Start@47.5,19.0&s=Stop@47.7,18.9&loop=1"),
+            )
+            advanceUntilIdle()
+
+            val restored = viewModel.uiState.value.sheet.shouldBeInstanceOf<Sheet.RoutePlanner>().restored!!
+            restored.waypoints.map { it.placeName } shouldBe listOf("Start", "Stop", "Start", null)
+            restored.waypoints.map { it.location } shouldBe
+                listOf(Location(47.5, 19.0), Location(47.7, 18.9), Location(47.5, 19.0), null)
+            viewModel.uiState.value.myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
+            incomingLinkStore.pendingLink.value shouldBe null
+        }
+    }
+
+    @Test
+    fun `Given a copied route link - When the route planner import link arrives - Then the planner opens with its stops`() {
+        runTest {
+            every { destinationRepository.searchDestinations(any(), any()) } returns emptyList()
+            incomingLinkStore.push(IncomingLink.RoutePlannerImport.Pending)
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            val copiedLink = "https://huki.hu/route?v=1&s=Start@47.5,19.0&s=Stop@47.7,18.9"
+            incomingLinkStore.push(IncomingLink.RoutePlannerImport.Clipboard(copiedLink))
+            advanceUntilIdle()
+
+            val restored = viewModel.uiState.value.sheet.shouldBeInstanceOf<Sheet.RoutePlanner>().restored!!
+            restored.waypoints.map { it.placeName } shouldBe listOf("Start", "Stop", null)
+            viewModel.uiState.value.myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
+        }
+    }
+
+    @Test
+    fun `Given no route link on the clipboard - When the route planner import link arrives - Then an alert explains to copy it`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            incomingLinkStore.push(IncomingLink.RoutePlannerImport.Clipboard("See you at the trailhead!"))
+            advanceUntilIdle()
+
+            viewModel.uiState.value.alert shouldBe Alert(
+                title = SharedRes.strings.route_planner_import_missing_title,
+                message = SharedRes.strings.route_planner_import_missing_message,
+            )
+            viewModel.uiState.value.sheet shouldBe null
+        }
+    }
+
+    @Test
     fun `Given an unreadable GPX - When GpxReplanRequested - Then the replan error alert is shown`() {
         runTest {
             everySuspend { gpxRepository.peekGpxFile(any()) } throws UnreadableGpxFileException()
