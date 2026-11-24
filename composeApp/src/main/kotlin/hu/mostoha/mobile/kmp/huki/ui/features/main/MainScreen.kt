@@ -39,6 +39,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -661,25 +662,28 @@ private fun RoutePlannerLayer(
             DisposableEffect(Unit) {
                 onDispose { onDetentChange(RoutePlannerDetent.EXPANDED) }
             }
-            // One owner for the sheet and the panel, so the planner keeps its session when the window resizes
-            CompositionLocalProvider(
-                LocalViewModelStoreOwner provides rememberViewModelStoreOwner(),
-            ) {
-                RoutePlannerSheetOverlay(
-                    hint = hint,
-                    stops = it.stops,
-                    restored = it.restored,
-                    mode = it.mode,
-                    mapEvent = mapEvent,
-                    detent = detent,
-                    onDetentChange = onDetentChange,
-                    maxExpandedHeight = maxExpandedHeight,
-                    isInSidePanel = isInSidePanel,
-                    onEvent = onEvent,
-                    onLocationIqClicked = onLocationIqClicked,
-                    onMinimizedHeightMeasured = onMinimizedHeightMeasured,
-                    onExpandedHeightMeasured = onExpandedHeightMeasured,
-                )
+            // A planner opened over the open one (route link, GPX replan) starts fresh: new ViewModel, new UI state
+            key(it.stops, it.restored, it.mode) {
+                // One owner for the sheet and the panel, so the planner keeps its session when the window resizes
+                CompositionLocalProvider(
+                    LocalViewModelStoreOwner provides rememberViewModelStoreOwner(),
+                ) {
+                    RoutePlannerSheetOverlay(
+                        hint = hint,
+                        stops = it.stops,
+                        restored = it.restored,
+                        mode = it.mode,
+                        mapEvent = mapEvent,
+                        detent = detent,
+                        onDetentChange = onDetentChange,
+                        maxExpandedHeight = maxExpandedHeight,
+                        isInSidePanel = isInSidePanel,
+                        onEvent = onEvent,
+                        onLocationIqClicked = onLocationIqClicked,
+                        onMinimizedHeightMeasured = onMinimizedHeightMeasured,
+                        onExpandedHeightMeasured = onExpandedHeightMeasured,
+                    )
+                }
             }
         }
     }
