@@ -1,0 +1,62 @@
+package hu.mostoha.mobile.kmp.huki.model.mapper
+
+import dev.icerock.moko.resources.desc.Raw
+import dev.icerock.moko.resources.desc.StringDesc
+import hu.mostoha.mobile.kmp.huki.model.domain.Destination
+import hu.mostoha.mobile.kmp.huki.model.domain.Location
+import hu.mostoha.mobile.kmp.huki.model.domain.RouteLink
+import hu.mostoha.mobile.kmp.huki.model.domain.RouteLinkStop
+import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerProfile
+import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerSession
+import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerWaypoint
+import hu.mostoha.mobile.kmp.huki.util.NameNormalizer
+import hu.mostoha.mobile.kmp.huki.util.RoutePlanConstants
+import hu.mostoha.mobile.kmp.huki.util.distanceBetween
+import org.maplibre.spatialk.units.extensions.inMeters
+import kotlin.uuid.Uuid
+
+/**
+ * A bundled destination of the same name within this distance replaces the AI coordinates, which are often a bit off.
+ */
+private const val DESTINATION_MATCH_RADIUS_METERS = 3000.0
+
+/**
+ * Stops without coordinates break the schema and stay empty for the user to pick, names alone are ambiguous.
+ * The trailing empty waypoint is the planner's add-stop row.
+ */
+fun RouteLink.toRoutePlannerSession(findDestinations: (name: String) -> List<Destination>): RoutePlannerSession {
+    val linkStops = stops.take(RoutePlanConstants.MAX_WAYPOINT_COUNT - if (isLoop) 1 else 0)
+    val resolvedStops = linkStops.map { it.toRoutePlannerWaypoint(findDestinations) }
+    val start = resolvedStops.first()
+    // An assistant may close the loop itself by repeating the start as the last stop
+    val isClosed = start.location == resolvedStops.last().location
+    val loopEnd = if (isLoop && start.location != null && !isClosed) {
+        listOf(start.copy(id = Uuid.random().toString()))
+    } else {
+        emptyList()
+    }
+
+    return RoutePlannerSession(
+        routeProfile = RoutePlannerProfile.ON_TRAILS,
+        waypoints = resolvedStops + loopEnd + RoutePlannerWaypoint(),
+    )
+}
+
+private fun RouteLinkStop.toRoutePlannerWaypoint(
+    findDestinations: (name: String) -> List<Destination>,
+): RoutePlannerWaypoint {
+    val location = location ?: return RoutePlannerWaypoint()
+    val name = name ?: return location.toRoutePlannerWaypoint()
+    val destination = findDestinations(name).nearbySameNamed(name, location)
+    return destination?.toPlace()?.toRoutePlannerWaypoint()
+        ?: RoutePlannerWaypoint(name = StringDesc.Raw(name), placeName = name, location = location)
+}
+
+private fun List<Destination>.nearbySameNamed(name: String, location: Location): Destination? {
+    val normalizedName = NameNormalizer.normalize(name)
+    return filter { NameNormalizer.normalize(it.name) == normalizedName }
+        .map { it to it.location.distanceBetween(location).inMeters }
+        .filter { (_, distance) -> distance <= DESTINATION_MATCH_RADIUS_METERS }
+        .minByOrNull { (_, distance) -> distance }
+        ?.first
+}

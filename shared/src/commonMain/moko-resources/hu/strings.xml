@@ -144,6 +144,8 @@
     <string name="place_details_maps_navigation">Maps navigáció</string>
     <string name="location_link_unsupported_title">A hely nem található</string>
     <string name="location_link_unsupported_message">A HuKi nem talált helyet ebben a hivatkozásban.</string>
+    <string name="route_planner_import_missing_title">Nincs kimásolt útvonal</string>
+    <string name="route_planner_import_missing_message">Előbb másold ki a HuKi útvonal-linket a csevegésből, majd koppints újra a Megnyitás a HuKi-ban linkre.</string>
 
     <string name="gpx_distance_info_window_start">Kezdőpont</string>
     <string name="gpx_distance_info_window_end">Végpont</string>

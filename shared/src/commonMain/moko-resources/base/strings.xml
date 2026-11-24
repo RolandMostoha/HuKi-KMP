@@ -144,6 +144,8 @@
     <string name="place_details_maps_navigation">Maps navigation</string>
     <string name="location_link_unsupported_title">Location not found</string>
     <string name="location_link_unsupported_message">HuKi couldn't find a location in this link.</string>
+    <string name="route_planner_import_missing_title">No route copied</string>
+    <string name="route_planner_import_missing_message">Copy the HuKi route link from the chat first, then tap the Open in HuKi link again.</string>
 
     <string name="gpx_distance_info_window_start">Start</string>
     <string name="gpx_distance_info_window_end">End</string>
