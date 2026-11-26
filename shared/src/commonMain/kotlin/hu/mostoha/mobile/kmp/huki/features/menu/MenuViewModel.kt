@@ -46,6 +46,7 @@ class MenuViewModel(
             MenuUiEvents.SettingsClicked -> sendEffect(MenuUiEffects.NavigateToSettings)
             MenuUiEvents.RoutePlannerClicked -> openRoutePlanner()
             MenuUiEvents.RoundTripWizardClicked -> openRoundTripWizard()
+            MenuUiEvents.AiRoutePlannerClicked -> openAiRoutePlanner()
             MenuUiEvents.DiscoverClicked -> sendEffect(MenuUiEffects.NavigateToDiscover)
             MenuUiEvents.PlaceHistoryClicked -> sendEffect(MenuUiEffects.NavigateToPlaceHistory)
             MenuUiEvents.GpxCollectionClicked -> sendEffect(MenuUiEffects.NavigateToGpxCollection)
@@ -67,6 +68,11 @@ class MenuViewModel(
     private fun openRoundTripWizard() {
         analyticsService.logEvent(AnalyticsEvent.MenuRoundTripWizardClicked)
         sendEffect(MenuUiEffects.NavigateToRoundTripWizard)
+    }
+
+    private fun openAiRoutePlanner() {
+        analyticsService.logEvent(AnalyticsEvent.MenuAiRoutePlannerClicked)
+        sendEffect(MenuUiEffects.NavigateToAiRoutePlanner)
     }
 
     private fun openEmail() {

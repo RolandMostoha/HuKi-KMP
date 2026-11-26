@@ -19,6 +19,7 @@ enum class Screen(val value: String) {
     LICENCES("licences"),
     ROUTE_PLANNER("route_planner"),
     ROUND_TRIP_WIZARD("round_trip_wizard"),
+    AI_ROUTE_PLANNER("ai_route_planner"),
     DISCOVER("discover"),
     OKT("okt"),
     LANDSCAPES("landscapes"),

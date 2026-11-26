@@ -3,6 +3,8 @@ import SwiftUI
 
 extension MainView {
     @ViewBuilder
+    // One exhaustive case per sheet, it grows with every new sheet
+    // swiftlint:disable:next cyclomatic_complexity
     func sheetContent(for sheet: Sheet, uiState: MainUiState) -> some View {
         switch onEnum(of: sheet) {
         case .search:
@@ -27,6 +29,8 @@ extension MainView {
             landscapesSheet(uiState: uiState)
         case .mapLabelScale:
             mapLabelScaleSheet(uiState: uiState)
+        case .aiRoutePlanner:
+            EmptyView()
         }
     }
 

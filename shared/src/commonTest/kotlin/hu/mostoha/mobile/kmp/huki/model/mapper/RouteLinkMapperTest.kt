@@ -56,6 +56,26 @@ class RouteLinkMapperTest {
     }
 
     @Test
+    fun `Given a stop written longitude first - When mapped - Then it is swapped back into Hungary`() {
+        val swapped = Location(MUFLON_KO.longitude, MUFLON_KO.latitude)
+        val routeLink = routeLink(RouteLinkStop(null, swapped), RouteLinkStop("Három-kő", HAROM_KO_AI))
+
+        val actual = routeLink.toRoutePlannerSession(findDestinations)
+
+        actual.waypoints.first().location shouldBe MUFLON_KO
+    }
+
+    @Test
+    fun `Given a stop outside Hungary either way - When mapped - Then it is kept as written`() {
+        val prague = Location(50.08804, 14.42076)
+        val routeLink = routeLink(RouteLinkStop(null, prague), RouteLinkStop("Három-kő", HAROM_KO_AI))
+
+        val actual = routeLink.toRoutePlannerSession(findDestinations)
+
+        actual.waypoints.first().location shouldBe prague
+    }
+
+    @Test
     fun `Given a loop link - When mapped - Then the route closes back to its start`() {
         val routeLink = routeLink(
             RouteLinkStop("Muflon-kő", MUFLON_KO),

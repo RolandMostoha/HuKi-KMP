@@ -9,6 +9,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.RouteLinkStop
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerProfile
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerSession
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerWaypoint
+import hu.mostoha.mobile.kmp.huki.model.domain.contains
 import hu.mostoha.mobile.kmp.huki.util.NameNormalizer
 import hu.mostoha.mobile.kmp.huki.util.RoutePlanConstants
 import hu.mostoha.mobile.kmp.huki.util.distanceBetween
@@ -45,7 +46,7 @@ fun RouteLink.toRoutePlannerSession(findDestinations: (name: String) -> List<Des
 private fun RouteLinkStop.toRoutePlannerWaypoint(
     findDestinations: (name: String) -> List<Destination>,
 ): RoutePlannerWaypoint {
-    val location = location ?: return RoutePlannerWaypoint()
+    val location = location?.inLatitudeFirstOrder() ?: return RoutePlannerWaypoint()
     val name = name ?: return location.toRoutePlannerWaypoint()
     val destination = findDestinations(name).nearbySameNamed(name, location)
     return destination?.toPlace()?.toRoutePlannerWaypoint()
@@ -59,4 +60,13 @@ private fun List<Destination>.nearbySameNamed(name: String, location: Location):
         .filter { (_, distance) -> distance <= DESTINATION_MATCH_RADIUS_METERS }
         .minByOrNull { (_, distance) -> distance }
         ?.first
+}
+
+/**
+ * Hungary's latitudes and longitudes don't overlap: a stop that only lands in Hungary swapped was written lon,lat.
+ */
+private fun Location.inLatitudeFirstOrder(): Location {
+    val swapped = Location(latitude = longitude, longitude = latitude)
+    val hungary = RoutePlanConstants.HUKI_ROUTING_BOUNDING_BOX
+    return if (!hungary.contains(this) && hungary.contains(swapped)) swapped else this
 }

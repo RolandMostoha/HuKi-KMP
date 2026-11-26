@@ -67,6 +67,7 @@ fun Sheet?.toScreen(): Screen =
         Sheet.Okt -> Screen.OKT
         Sheet.Landscapes -> Screen.LANDSCAPES
         Sheet.MapLabelScale -> Screen.MAP_LABEL_SCALE
+        Sheet.AiRoutePlanner -> Screen.AI_ROUTE_PLANNER
     }
 
 fun OktType.toBlueTrail(): BlueTrail =

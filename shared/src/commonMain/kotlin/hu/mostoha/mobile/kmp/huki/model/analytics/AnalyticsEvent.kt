@@ -1,5 +1,6 @@
 package hu.mostoha.mobile.kmp.huki.model.analytics
 
+import hu.mostoha.mobile.kmp.huki.model.domain.AiAssistant
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxCollectionSortMode
 import hu.mostoha.mobile.kmp.huki.model.domain.Licence
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
@@ -230,6 +231,18 @@ sealed interface AnalyticsEvent {
 
     data object MenuRoundTripWizardClicked : AnalyticsEvent {
         override val name = "menu_round_trip_wizard_clicked"
+    }
+
+    data object MenuAiRoutePlannerClicked : AnalyticsEvent {
+        override val name = "menu_ai_route_planner_clicked"
+    }
+
+    data class AiRoutePlannerAssistantOpened(val assistant: AiAssistant) : AnalyticsEvent {
+        override val name = "ai_route_planner_opened_${assistant.value}"
+    }
+
+    data object AiRoutePlannerPromptCopied : AnalyticsEvent {
+        override val name = "ai_route_planner_prompt_copied"
     }
 
     data class RoundTripCreated(val routeProfile: RouteProfile) : AnalyticsEvent {
