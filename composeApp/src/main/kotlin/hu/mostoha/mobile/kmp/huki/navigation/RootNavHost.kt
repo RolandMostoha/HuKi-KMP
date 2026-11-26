@@ -72,6 +72,7 @@ private object Routes {
     const val EXTRA_OPEN_ROUTE_PLANNER_KEY = "extra_open_route_planner"
     const val EXTRA_OPEN_ROUND_TRIP_WIZARD_KEY = "extra_open_round_trip_wizard"
     const val EXTRA_OPEN_DISCOVER_KEY = "extra_open_discover"
+    const val EXTRA_OPEN_AI_ROUTE_PLANNER_KEY = "extra_open_ai_route_planner"
     const val EXTRA_OPEN_MAP_LABEL_SCALE_KEY = "extra_open_map_label_scale"
     const val EXTRA_GPX_URI_KEY = "extra_gpx_uri"
     const val EXTRA_REPLAN_GPX_URI_KEY = "extra_replan_gpx_uri"
@@ -130,6 +131,9 @@ fun RootNavHost(incomingLinkStore: IncomingLinkStore = koinInject()) {
             val openDiscover by entry.savedStateHandle
                 .getStateFlow(Routes.EXTRA_OPEN_DISCOVER_KEY, false)
                 .collectAsStateWithLifecycle()
+            val openAiRoutePlanner by entry.savedStateHandle
+                .getStateFlow(Routes.EXTRA_OPEN_AI_ROUTE_PLANNER_KEY, false)
+                .collectAsStateWithLifecycle()
             val openMapLabelScale by entry.savedStateHandle
                 .getStateFlow(Routes.EXTRA_OPEN_MAP_LABEL_SCALE_KEY, false)
                 .collectAsStateWithLifecycle()
@@ -168,6 +172,10 @@ fun RootNavHost(incomingLinkStore: IncomingLinkStore = koinInject()) {
                 },
                 openDiscover = openDiscover,
                 onOpenDiscoverConsumed = { entry.savedStateHandle[Routes.EXTRA_OPEN_DISCOVER_KEY] = false },
+                openAiRoutePlanner = openAiRoutePlanner,
+                onOpenAiRoutePlannerConsumed = {
+                    entry.savedStateHandle[Routes.EXTRA_OPEN_AI_ROUTE_PLANNER_KEY] = false
+                },
                 openMapLabelScale = openMapLabelScale,
                 onOpenMapLabelScaleConsumed = {
                     entry.savedStateHandle[Routes.EXTRA_OPEN_MAP_LABEL_SCALE_KEY] = false
@@ -274,6 +282,7 @@ private fun NavGraphBuilder.menuPage(pages: NavController, root: NavController, 
             onSettingsClicked = { pages.navigate(Routes.SETTINGS) },
             onRoutePlannerClicked = { root.openOnMap(Routes.EXTRA_OPEN_ROUTE_PLANNER_KEY, true) },
             onRoundTripWizardClicked = { root.openOnMap(Routes.EXTRA_OPEN_ROUND_TRIP_WIZARD_KEY, true) },
+            onAiRoutePlannerClicked = { root.openOnMap(Routes.EXTRA_OPEN_AI_ROUTE_PLANNER_KEY, true) },
             onDiscoverClicked = { root.openOnMap(Routes.EXTRA_OPEN_DISCOVER_KEY, true) },
             onGpxCollectionClicked = {
                 if (isInSheet) {

@@ -25,6 +25,8 @@ extension MainView {
             navigationPath.append(GpxGuideRoute.gpxGuide)
         case .navigateToGpxCollection:
             openList(.gpxCollection)
+        case .openAiAssistant, .copyAiRoutePrompt:
+            break
         }
     }
 

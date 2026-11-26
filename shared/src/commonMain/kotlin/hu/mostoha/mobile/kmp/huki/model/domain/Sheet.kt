@@ -56,6 +56,11 @@ sealed class Sheet {
      * Map Label Scale Modal Sheet is shown above the live map.
      */
     data object MapLabelScale : Sheet()
+
+    /**
+     * AI Route Planner Modal Sheet is shown expanded above the map.
+     */
+    data object AiRoutePlanner : Sheet()
 }
 
 fun Sheet.isStandard(): Boolean =
@@ -70,4 +75,5 @@ fun Sheet.isModal(): Boolean =
     this is Sheet.Layers ||
         this is Sheet.WhatsNew ||
         this is Sheet.Discover ||
-        this is Sheet.MapLabelScale
+        this is Sheet.MapLabelScale ||
+        this is Sheet.AiRoutePlanner

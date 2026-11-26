@@ -29,6 +29,7 @@ import hu.mostoha.mobile.kmp.huki.model.analytics.MyLocationMode
 import hu.mostoha.mobile.kmp.huki.model.analytics.PlaceDetailsSource
 import hu.mostoha.mobile.kmp.huki.model.analytics.Screen
 import hu.mostoha.mobile.kmp.huki.model.analytics.SearchSection
+import hu.mostoha.mobile.kmp.huki.model.domain.AiAssistant
 import hu.mostoha.mobile.kmp.huki.model.domain.Alert
 import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.BoundingBox
@@ -88,6 +89,7 @@ import hu.mostoha.mobile.kmp.huki.repository.WhatsNewRepository
 import hu.mostoha.mobile.kmp.huki.service.FakeAnalyticsService
 import hu.mostoha.mobile.kmp.huki.service.FakeCrashlyticsService
 import hu.mostoha.mobile.kmp.huki.service.LocationMonitoringService
+import hu.mostoha.mobile.kmp.huki.util.AiRoutePrompt
 import hu.mostoha.mobile.kmp.huki.util.MapConstants
 import hu.mostoha.mobile.kmp.huki.util.MapConstants.PLACE_DEFAULT_CAMERA_ZOOM
 import hu.mostoha.mobile.kmp.huki.util.MyLocationCameraAnimation
@@ -1332,6 +1334,70 @@ class MainViewModelTest {
             viewModel.onEvent(MapScaleUiEvents.MapLabelScaleClicked)
 
             viewModel.uiState.value.sheet shouldBe Sheet.MapLabelScale
+        }
+    }
+
+    @Test
+    fun `When AiRoutePlannerClicked - Then ai route planner sheet is shown`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(AiRoutePlannerUiEvents.AiRoutePlannerClicked)
+
+            viewModel.uiState.value.sheet shouldBe Sheet.AiRoutePlanner
+        }
+    }
+
+    @Test
+    fun `Given a hike request - When an AI assistant is clicked - Then it opens with the prompt for that assistant`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.mainUiEffects.test {
+                viewModel.onEvent(AiRoutePlannerUiEvents.AiAssistantClicked(AiAssistant.GEMINI, " 10 km loop in the Pilis "))
+
+                awaitItem() shouldBe MainUiEffects.OpenAiAssistant(
+                    AiAssistant.GEMINI,
+                    AiRoutePrompt.build(AiAssistant.GEMINI, "10 km loop in the Pilis"),
+                )
+                ensureAllEventsConsumed()
+            }
+            analyticsService.loggedEvents shouldContain AnalyticsEvent.AiRoutePlannerAssistantOpened(AiAssistant.GEMINI)
+        }
+    }
+
+    @Test
+    fun `Given a hike request - When copy prompt is clicked - Then the prompt for other assistants is copied`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.mainUiEffects.test {
+                viewModel.onEvent(AiRoutePlannerUiEvents.CopyPromptClicked("10 km loop in the Pilis"))
+
+                awaitItem() shouldBe MainUiEffects.CopyAiRoutePrompt(
+                    AiRoutePrompt.buildForOtherAssistant("10 km loop in the Pilis"),
+                )
+                ensureAllEventsConsumed()
+            }
+            analyticsService.loggedEvents shouldContain AnalyticsEvent.AiRoutePlannerPromptCopied
+        }
+    }
+
+    @Test
+    fun `Given a blank hike request - When an AI assistant is clicked - Then nothing opens`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.mainUiEffects.test {
+                viewModel.onEvent(AiRoutePlannerUiEvents.AiAssistantClicked(AiAssistant.CHATGPT, "  "))
+                advanceUntilIdle()
+
+                expectNoEvents()
+            }
         }
     }
 
@@ -3844,6 +3910,20 @@ class MainViewModelTest {
             val restored = viewModel.uiState.value.sheet.shouldBeInstanceOf<Sheet.RoutePlanner>().restored!!
             restored.waypoints.map { it.placeName } shouldBe listOf("Start", "Stop", null)
             viewModel.uiState.value.myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
+        }
+    }
+
+    @Test
+    fun `Given the AI route planner sheet is open - When the route planner import link arrives - Then the sheet closes`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+            viewModel.onEvent(AiRoutePlannerUiEvents.AiRoutePlannerClicked)
+
+            incomingLinkStore.push(IncomingLink.RoutePlannerImport.Pending)
+            advanceUntilIdle()
+
+            viewModel.uiState.value.sheet shouldBe null
         }
     }
 

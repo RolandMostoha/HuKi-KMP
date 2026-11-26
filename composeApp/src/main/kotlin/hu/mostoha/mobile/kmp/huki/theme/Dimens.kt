@@ -20,6 +20,7 @@ object Dimens {
     val IconMedium = 24.dp
     val IconLarge = 28.dp
     val IconContainer = 40.dp
+    val HeaderActionSize = 48.dp
     val IconHero = 96.dp
 
     val InfoWindowTailWidth = 16.dp

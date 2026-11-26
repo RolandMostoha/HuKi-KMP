@@ -90,6 +90,20 @@ class MenuViewModelTest {
     }
 
     @Test
+    fun `Given default state - When AiRoutePlannerClicked event - Then NavigateToAiRoutePlanner effect is emitted`() {
+        runTest {
+            menuViewModel.menuUiEffects.test {
+                menuViewModel.onEvent(MenuUiEvents.AiRoutePlannerClicked)
+
+                val actual = awaitItem()
+
+                actual shouldBe MenuUiEffects.NavigateToAiRoutePlanner
+                analyticsService.loggedEvents shouldContain AnalyticsEvent.MenuAiRoutePlannerClicked
+            }
+        }
+    }
+
+    @Test
     fun `Given default state - When DiscoverClicked event - Then NavigateToDiscover effect is emitted`() {
         runTest {
             menuViewModel.menuUiEffects.test {
