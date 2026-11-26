@@ -72,6 +72,7 @@ fun MenuScreen(
     onSettingsClicked: () -> Unit,
     onRoutePlannerClicked: () -> Unit,
     onRoundTripWizardClicked: () -> Unit,
+    onAiRoutePlannerClicked: () -> Unit,
     onDiscoverClicked: () -> Unit,
     onGpxCollectionClicked: () -> Unit,
     onOfflineAreasClicked: () -> Unit,
@@ -96,6 +97,7 @@ fun MenuScreen(
         onSettingsClicked = onSettingsClicked,
         onRoutePlannerClicked = onRoutePlannerClicked,
         onRoundTripWizardClicked = onRoundTripWizardClicked,
+        onAiRoutePlannerClicked = onAiRoutePlannerClicked,
         onDiscoverClicked = onDiscoverClicked,
         onGpxCollectionClicked = onGpxCollectionClicked,
         onOfflineAreasClicked = onOfflineAreasClicked,
@@ -119,6 +121,7 @@ private fun MenuContent(
     onSettingsClicked: () -> Unit,
     onRoutePlannerClicked: () -> Unit,
     onRoundTripWizardClicked: () -> Unit,
+    onAiRoutePlannerClicked: () -> Unit,
     onDiscoverClicked: () -> Unit,
     onGpxCollectionClicked: () -> Unit,
     onOfflineAreasClicked: () -> Unit,
@@ -139,6 +142,7 @@ private fun MenuContent(
                 MenuUiEffects.NavigateToSettings -> onSettingsClicked()
                 MenuUiEffects.NavigateToRoutePlanner -> onRoutePlannerClicked()
                 MenuUiEffects.NavigateToRoundTripWizard -> onRoundTripWizardClicked()
+                MenuUiEffects.NavigateToAiRoutePlanner -> onAiRoutePlannerClicked()
                 MenuUiEffects.NavigateToDiscover -> onDiscoverClicked()
                 MenuUiEffects.NavigateToPlaceHistory -> onPlaceHistoryClicked()
                 MenuUiEffects.NavigateToGpxCollection -> onGpxCollectionClicked()
@@ -252,6 +256,21 @@ private fun MenuContent(
                 ) {
                     TintedRowIcon(
                         drawableResId = R.drawable.ic_cycle,
+                        tint = mokoColor(SharedRes.colors.onPrimary),
+                    )
+                }
+                MenuRowDivider()
+                MenuRow(
+                    title = mokoString(SharedRes.strings.menu_item_ai_route_planner),
+                    valueText = null,
+                    contentDescription = mokoString(SharedRes.strings.menu_a11y_open_ai_route_planner),
+                    testTag = TestTags.MENU_ROW_AI_ROUTE_PLANNER,
+                    onClick = { onEvent(MenuUiEvents.AiRoutePlannerClicked) },
+                    description = mokoString(SharedRes.strings.menu_item_ai_route_planner_description),
+                    iconBackgroundColor = mokoColor(SharedRes.colors.primary),
+                ) {
+                    TintedRowIcon(
+                        drawableResId = R.drawable.ic_auto_awesome,
                         tint = mokoColor(SharedRes.colors.onPrimary),
                     )
                 }
@@ -615,6 +634,7 @@ private fun MenuContentPreview() {
             onSettingsClicked = {},
             onRoutePlannerClicked = {},
             onRoundTripWizardClicked = {},
+            onAiRoutePlannerClicked = {},
             onDiscoverClicked = {},
             onGpxCollectionClicked = {},
             onOfflineAreasClicked = {},
@@ -641,6 +661,7 @@ private fun MenuContentSupporterPreview() {
             onSettingsClicked = {},
             onRoutePlannerClicked = {},
             onRoundTripWizardClicked = {},
+            onAiRoutePlannerClicked = {},
             onDiscoverClicked = {},
             onGpxCollectionClicked = {},
             onOfflineAreasClicked = {},

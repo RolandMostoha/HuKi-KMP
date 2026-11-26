@@ -78,6 +78,7 @@ fun Sheet?.toScreen(): Screen =
         is Sheet.HikingTrails -> Screen.HIKING_TRAILS
         is Sheet.OfflineDownload -> Screen.OFFLINE_DOWNLOAD
         is Sheet.OfflineAreaDraw -> Screen.OFFLINE_AREA_DRAW
+        Sheet.AiRoutePlanner -> Screen.AI_ROUTE_PLANNER
     }
 
 fun OktType.toBlueTrail(): BlueTrail =

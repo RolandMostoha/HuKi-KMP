@@ -25,6 +25,7 @@ import hu.mostoha.mobile.kmp.huki.model.analytics.Layer
 import hu.mostoha.mobile.kmp.huki.model.analytics.PlaceDetailsSource
 import hu.mostoha.mobile.kmp.huki.model.analytics.Screen
 import hu.mostoha.mobile.kmp.huki.model.analytics.SearchSection
+import hu.mostoha.mobile.kmp.huki.model.domain.AiAssistant
 import hu.mostoha.mobile.kmp.huki.model.domain.Alert
 import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.CameraTarget
@@ -69,6 +70,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerSession
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerWaypoint
 import hu.mostoha.mobile.kmp.huki.model.domain.RouteProgress
 import hu.mostoha.mobile.kmp.huki.model.domain.Sheet
+import hu.mostoha.mobile.kmp.huki.model.domain.isModal
 import hu.mostoha.mobile.kmp.huki.model.domain.toLocations
 import hu.mostoha.mobile.kmp.huki.model.mapper.toBlueTrail
 import hu.mostoha.mobile.kmp.huki.model.mapper.toHikeRecommender
@@ -118,6 +120,7 @@ import hu.mostoha.mobile.kmp.huki.service.CrashlyticsService
 import hu.mostoha.mobile.kmp.huki.service.LocationMonitoringService
 import hu.mostoha.mobile.kmp.huki.service.locations
 import hu.mostoha.mobile.kmp.huki.service.locationsWithLastKnown
+import hu.mostoha.mobile.kmp.huki.util.AiRoutePrompt
 import hu.mostoha.mobile.kmp.huki.util.AppLaunchConfig
 import hu.mostoha.mobile.kmp.huki.util.DistanceInfoWindowConfig
 import hu.mostoha.mobile.kmp.huki.util.FeatureFlags
@@ -310,6 +313,7 @@ class MainViewModel(
             is OktUiEvents -> onOktEvent(event)
             is LandscapesUiEvents -> onLandscapesEvent(event)
             is OfflineAreaUiEvents -> onOfflineAreaEvent(event)
+            is AiRoutePlannerUiEvents -> onAiRoutePlannerEvent(event)
             // Map events
             is MainUiEvents.MapCameraChanged -> mapCameraStore.update(event.cameraPosition)
             MainUiEvents.MapMovedByUser -> lastCameraFit = null
@@ -426,6 +430,14 @@ class MainViewModel(
         }
     }
 
+    private fun onAiRoutePlannerEvent(event: AiRoutePlannerUiEvents) {
+        when (event) {
+            AiRoutePlannerUiEvents.AiRoutePlannerClicked -> showSheet(Sheet.AiRoutePlanner)
+            is AiRoutePlannerUiEvents.AiAssistantClicked -> openAiAssistant(event.assistant, event.request)
+            is AiRoutePlannerUiEvents.CopyPromptClicked -> copyAiRoutePrompt(event.request)
+        }
+    }
+
     private fun onOktEvent(event: OktUiEvents) {
         when (event) {
             is OktUiEvents.OktTypeClicked -> openOkt(event.type)
@@ -520,6 +532,22 @@ class MainViewModel(
                     highlightedTrailRouteIds = selectedRouteId?.let { listOf(it) } ?: sheet.routes.map { it.id },
                 ),
             )
+        }
+    }
+
+    private fun openAiAssistant(assistant: AiAssistant, request: String) {
+        if (request.isBlank()) return
+        analyticsService.logEvent(AnalyticsEvent.AiRoutePlannerAssistantOpened(assistant))
+        viewModelScope.launch {
+            sendEffect(MainUiEffects.OpenAiAssistant(assistant, AiRoutePrompt.build(assistant, request)))
+        }
+    }
+
+    private fun copyAiRoutePrompt(request: String) {
+        if (request.isBlank()) return
+        analyticsService.logEvent(AnalyticsEvent.AiRoutePlannerPromptCopied)
+        viewModelScope.launch {
+            sendEffect(MainUiEffects.CopyAiRoutePrompt(AiRoutePrompt.buildForOtherAssistant(request)))
         }
     }
 
@@ -1181,7 +1209,7 @@ class MainViewModel(
                         is IncomingLink.Text -> openTextLink(link)
                         is IncomingLink.GpxFile -> openIncomingGpx(link.uri)
                         is IncomingLink.RoutePlannerImport.Clipboard -> importClipboardRouteLink(link.text)
-                        IncomingLink.RoutePlannerImport.Pending -> Unit
+                        IncomingLink.RoutePlannerImport.Pending -> prepareClipboardImport()
                     }
                 }
         }
@@ -1196,6 +1224,15 @@ class MainViewModel(
     private suspend fun openTextLink(link: IncomingLink.Text) {
         val routeLink = RouteLinkParser.parse(link.text)
         if (routeLink != null) openRouteLink(routeLink) else openLocationLink(link)
+    }
+
+    /**
+     * Modal sheets and alerts are windows of their own that take the focus, and Android only hands the clipboard to
+     * the focused window, so they close before the import reads it.
+     */
+    private fun prepareClipboardImport() {
+        if (_uiState.value.sheet?.isModal() == true) hideSheet()
+        dismissAlert()
     }
 
     private fun importClipboardRouteLink(text: String?) {

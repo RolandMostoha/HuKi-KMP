@@ -253,20 +253,59 @@ No new UI, AI Route Planner screen, paid AI API or backend required.
 
 3. Per-assistant prompt variant + launch (shared `AiAssistant` model, prompt = HuKi AI Instructions + the request):
 
-   | Assistant | Answer format                              | Launch                                             |
-   |-----------|--------------------------------------------|----------------------------------------------------|
-   | ChatGPT   | direct `huki.hu/route` link (1 tap)        | `ACTION_SEND` text to `com.openai.chatgpt` ✅; no app: `chatgpt.com/?q=` |
-   | Gemini    | code block + `huki.hu/route-planner/import` | `ACTION_SEND` text to `com.google.android.apps.bard` ✅ |
-   | Other     | code block + `huki.hu/route-planner/import` | copy prompt                                        |
+   | Assistant | Answer format                               | Launch                                                                   |
+   |-----------|---------------------------------------------|--------------------------------------------------------------------------|
+   | ChatGPT   | direct `huki.hu/route` link (1 tap)         | `ACTION_SEND` text to `com.openai.chatgpt` ✅; no app: `chatgpt.com/?q=` |
+   | Gemini    | code block + `huki.hu/route-planner/import` | `ACTION_SEND` text to `com.google.android.apps.bard` ✅                  |
+   | Other     | code block + `huki.hu/route-planner/import` | copy prompt                                                              |
 
    - **Buttons: ChatGPT and Gemini only.** Decision: on Hungarian phones these two cover most users (ChatGPT is the top AI app, Gemini is built into Android). Claude, Copilot, Meta AI, Perplexity, Grok etc. go through "Copy prompt for another AI" (copy + import works with any assistant); add a button later only if analytics or users ask for one.
    - Gemini rewrites the links it builds into Google searches, so it gets the copy + import variant (Phase 1A findings).
-   - Show only installed assistants (Android `<queries>`, iOS `canOpenURL`); "Copy prompt for another AI" is always there.
+   - "Copy prompt for another AI" is always there. Which assistant buttons show depends on the platform (installed-app detection):
+
+     | | Android | iOS |
+     |---|---|---|
+     | Detection | reliable: `<queries>` for the two packages, then `queryIntentActivities` for the exact package-targeted `ACTION_SEND` `text/plain` (installed **and** takes the prompt) | none: `canOpenURL` works only for custom schemes declared in `LSApplicationQueriesSchemes` (unknown whether ChatGPT / Gemini register any), and is always true for `https` |
+     | Buttons | only installed assistants | always ChatGPT + Gemini |
+     | On tap | `ACTION_SEND` to the package | `UIApplication.open(url, options: [.universalLinksOnly: true])`; `false` = no app took it → ChatGPT: open `chatgpt.com/?q=` in the browser, Gemini: copy the prompt |
+     | To verify | Gemini inside the Google app on some devices (the intent check covers it if it accepts the share) | whether the ChatGPT / Gemini apps claim their links and prefill the prompt (iPhone session, the simulator has no App Store) |
    - Remember the last used assistant, show it first.
    - Analytics: one event per assistant, e.g. `ai_route_planner_opened_gemini`.
    - **Verified on Android (2026-11-23, Pixel 10 emulator):** both apps take the full prompt (~3,000 chars) from a package-targeted `ACTION_SEND` `text/plain` and put it in the composer, not sent: the user reviews it and taps Send. `https://chatgpt.com/?q=` also opens the ChatGPT app prefilled (a ~4,000-char URL arrived complete), the fallback when the app is not installed. Prefer `ACTION_SEND` (official Android mechanism, no URL length limit).
-   - iOS: no `ACTION_SEND`; verify `chatgpt.com/?q=` (Universal Link into the app?) and a Gemini option in Phase 1B / 2, else copy prompt + open the app.
+   - iOS: no `ACTION_SEND`; launch via links with the `.universalLinksOnly` fallback above.
    - Stopgap without UI: one prompt that asks the AI to pick the format itself ("if your chat rewrites links, use the copy steps"). Relies on the AI knowing its own app, so fragile.
+
+4. **Idea chips ("Segítség kell? Ötletek a leíráshoz").** The AI helps most where it knows what HuKi's data doesn't (opening hours, timetables, seasons, what suits a stroller) and turns it into stops. Each chip adds a ready-made line to the prompt (e.g. "Include a restaurant or a hut with food near the middle of the hike"), so it works with every assistant and needs no routing change.
+
+   **Stops only, works with the v1 link:**
+
+   | Idea                          | What the AI adds                                                                                                                        | HuKi tie-in                         |
+   |-------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------|
+   | Food on the way               | Restaurant, hut with kitchen, pastry shop or wine cellar at the right point (lunch mid-way, treat at the end); warns about closing days | –                                   |
+   | Kéktúra stamps                | A hike that collects stamps the user doesn't have yet                                                                                   | OKT feature                         |
+   | Narrow-gauge railway / boat   | Up by forest railway, hike back; boat across the Danube, then a lookout                                                                 | Bundled scenic railway GPX          |
+   | Public transport by timetable | Start and end at stations, warns about the last bus / train                                                                             | –                                   |
+   | Seasons                       | Snowdrops, wild garlic, autumn colours, deer rut, waterfalls after rain; shady valleys and springs on hot days                          | –                                   |
+   | Sunset / sunrise              | West-facing viewpoint at sunset, safe easy descent at dusk                                                                              | –                                   |
+   | Theme collections             | Castle ruins, caves, every lookout tower of a range, educational trails                                                                 | Destinations, educational trail GPX |
+   | End at a bath                 | Thermal bath, lake beach, Balaton                                                                                                       | –                                   |
+   | Wine regions                  | Tokaj, Badacsony, Villány: cellars as stops, back to the station                                                                        | –                                   |
+
+   **Needs a routing profile, not just stops** (a new GraphHopper custom model and a link parameter, e.g. `p=stroller`):
+
+   | Idea | Routing need |
+   |------|--------------|
+   | Stroller / baby friendly | Paved or gravel roads, no steps, no steep paths; playground or a restaurant with a changing table as stops |
+   | Older hikers / easy outings | Gentle slopes, benches, short bail-outs to a bus stop |
+   | Dogs | Water on the way, avoid protected areas that ban dogs, dog-friendly huts |
+
+   **Beyond picking stops:**
+   - Text to route: paste a blog post, a magazine route description or a photo of a trailhead map, get a HuKi link.
+   - A vague memory: "the hike with the iron ladders and the gorge near Dobogókő" → Rám-szakadék.
+   - Stop notes: one sentence per stop ("best view of the Danube Bend"), needs a link parameter (e.g. `&d=` per stop) shown in the planner.
+   - Training goals: "1,000 m of climbing under 15 km", a long training hike before the Kinizsi 100.
+
+   **First picks:** food on the way, timetables, Kéktúra stamps, railways and boats (stops only, things a generic route planner can't do). Stroller is the strongest family idea but needs the routing profile, so it comes after.
 
 ## Phase 3 – Native AI Integrations (postponed)
 

@@ -86,6 +86,11 @@ sealed class Sheet {
         val source: OfflineDownloadSource,
         val highlight: OfflineAreaHighlight? = null,
     ) : Sheet()
+
+    /**
+     * AI Route Planner Modal Sheet is shown expanded above the map.
+     */
+    data object AiRoutePlanner : Sheet()
 }
 
 fun Sheet.isStandard(): Boolean =
@@ -103,4 +108,5 @@ fun Sheet.isModal(): Boolean =
         this is Sheet.Discover ||
         this is Sheet.MapLabelScale ||
         this is Sheet.HikingLayerSettings ||
-        this is Sheet.OfflineDownload
+        this is Sheet.OfflineDownload ||
+        this is Sheet.AiRoutePlanner

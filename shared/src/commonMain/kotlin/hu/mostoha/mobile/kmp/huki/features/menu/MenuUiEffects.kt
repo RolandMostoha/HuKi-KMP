@@ -8,6 +8,7 @@ sealed interface MenuUiEffects : UiEffect {
     data object NavigateToSettings : MenuUiEffects
     data object NavigateToRoutePlanner : MenuUiEffects
     data object NavigateToRoundTripWizard : MenuUiEffects
+    data object NavigateToAiRoutePlanner : MenuUiEffects
     data object NavigateToDiscover : MenuUiEffects
     data object NavigateToPlaceHistory : MenuUiEffects
     data object NavigateToGpxCollection : MenuUiEffects

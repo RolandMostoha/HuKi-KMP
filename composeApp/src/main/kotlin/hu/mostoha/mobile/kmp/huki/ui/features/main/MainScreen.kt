@@ -55,6 +55,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import dev.icerock.moko.permissions.compose.BindEffect
 import hu.mostoha.mobile.huki.shared.SharedRes
+import hu.mostoha.mobile.kmp.huki.features.main.AiRoutePlannerUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.GpxUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.HikingTrailsUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.LandscapesUiEvents
@@ -89,6 +90,7 @@ import hu.mostoha.mobile.kmp.huki.ui.components.MapSidePanel
 import hu.mostoha.mobile.kmp.huki.ui.components.NavigationBarContrastEffect
 import hu.mostoha.mobile.kmp.huki.ui.components.ShowOnLockScreenEffect
 import hu.mostoha.mobile.kmp.huki.ui.components.usesSidePanel
+import hu.mostoha.mobile.kmp.huki.ui.features.airouteplanner.AiRoutePlannerBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.discover.DiscoverBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.gpx.GpxDetailsBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.hikinglayer.HikingLayerSettingsBottomSheet
@@ -114,9 +116,11 @@ import hu.mostoha.mobile.kmp.huki.ui.features.routeplanner.RoutePlannerSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.routeplanner.routePlannerMaxExpandedHeight
 import hu.mostoha.mobile.kmp.huki.ui.features.search.SearchBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.whatsnew.WhatsNewBottomSheet
+import hu.mostoha.mobile.kmp.huki.util.copyAiRoutePrompt
 import hu.mostoha.mobile.kmp.huki.util.mokoString
 import hu.mostoha.mobile.kmp.huki.util.navigateToAppSettings
 import hu.mostoha.mobile.kmp.huki.util.navigateToDirections
+import hu.mostoha.mobile.kmp.huki.util.openAiAssistant
 import hu.mostoha.mobile.kmp.huki.util.openUrl
 import hu.mostoha.mobile.kmp.huki.util.rememberIsNearlyExpanded
 import hu.mostoha.mobile.kmp.huki.util.shareGpxFile
@@ -164,6 +168,8 @@ fun MainScreen(
     onOpenRoundTripWizardConsumed: () -> Unit = {},
     openDiscover: Boolean = false,
     onOpenDiscoverConsumed: () -> Unit = {},
+    openAiRoutePlanner: Boolean = false,
+    onOpenAiRoutePlannerConsumed: () -> Unit = {},
     openMapLabelScale: Boolean = false,
     onOpenMapLabelScaleConsumed: () -> Unit = {},
     openHikingLayerSettings: Boolean = false,
@@ -248,6 +254,13 @@ fun MainScreen(
         if (openDiscover) {
             viewModel.onEvent(MainUiEvents.DiscoverClicked)
             onOpenDiscoverConsumed()
+        }
+    }
+
+    LaunchedEffect(openAiRoutePlanner) {
+        if (openAiRoutePlanner) {
+            viewModel.onEvent(AiRoutePlannerUiEvents.AiRoutePlannerClicked)
+            onOpenAiRoutePlannerConsumed()
         }
     }
 
@@ -1138,6 +1151,8 @@ private fun MainUiEffectHandler(
                 MainUiEffects.RoutePlannerStopDeselected -> onRoutePlannerEvent(RoutePlannerUiEvents.StopDeselected)
                 is MainUiEffects.ShareGpxFile -> context.shareGpxFile(effect.fileUri, effect.fileName)
                 is MainUiEffects.OpenUrl -> context.openUrl(effect.url)
+                is MainUiEffects.OpenAiAssistant -> context.openAiAssistant(effect.assistant, effect.prompt)
+                is MainUiEffects.CopyAiRoutePrompt -> context.copyAiRoutePrompt(effect.prompt)
                 MainUiEffects.NavigateToDestinations -> onNavigateToDestinations()
                 MainUiEffects.NavigateToGpxGuide -> onNavigateToGpxGuide()
                 MainUiEffects.NavigateToGpxCollection -> onNavigateToGpxCollection()
@@ -1251,6 +1266,16 @@ private fun MainModalBottomSheet(
                 settings = uiState.mapUiState.hikingLayerSettings,
                 onEvent = onEvent,
                 onBack = { onEvent(MapScaleUiEvents.MapLabelScaleClicked) },
+                onDismissRequest = dismissSheet,
+            )
+        }
+        Sheet.AiRoutePlanner -> {
+            AiRoutePlannerBottomSheet(
+                sheetState = sheetState,
+                onAssistantClicked = { assistant, request ->
+                    onEvent(AiRoutePlannerUiEvents.AiAssistantClicked(assistant, request))
+                },
+                onCopyPromptClicked = { request -> onEvent(AiRoutePlannerUiEvents.CopyPromptClicked(request)) },
                 onDismissRequest = dismissSheet,
             )
         }

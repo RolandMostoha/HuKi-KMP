@@ -21,6 +21,8 @@ extension MainView {
             }
         case .navigateToDestinations, .navigateToGpxGuide, .navigateToGpxCollection, .navigateToOfflineAreas:
             navigate(for: effect)
+        case .openAiAssistant, .copyAiRoutePrompt:
+            break
         }
     }
 
