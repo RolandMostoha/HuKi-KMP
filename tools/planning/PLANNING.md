@@ -214,14 +214,23 @@ Decision: manual prompt + readable `huki.hu/route` link first (Phase 1A PoC → 
 
 | Status | Phase | Task                                                                                                        |
 |--------|-------|-------------------------------------------------------------------------------------------------------------|
+| `[x]`  | 1A    | Prompt + route link spec (`Name@lat,lon`, coordinates required), `AI_ROUTE_PROMPT.md`                       |
+| `[x]`  | 1A    | Android `/route` App Link → Route Planner (shared parser + mapper, Destinations snap)                       |
+| `[x]`  | 1A    | Gemini workaround: copy + `huki.hu/route-planner/import` (clipboard)                                        |
+| `[x]`  | 1A    | Test runs: ChatGPT 10/10, Gemini (copy + import), Claude                                                    |
+| `[x]`  | 1B    | iOS Universal Links (`applinks:huki.hu`) → Route Planner, import link reads `UIPasteboard`                  |
 | `[ ]`  | 1B    | Better example text                                                                                         |
 | `[ ]`  | 1B    | Better example text                                                                                         |
 | `[ ]`  | 1B    | iOS: read the clipboard once the scene is `.active`, cold start link wins over session restore / What's New |
 | `[ ]`  | 1B    | Validation (near Hungary, swapped lat/lon), web page at `huki.hu/route-planner/import`                      |
 | `[ ]`  | 1B    | Analytics, Crashlytics, Maestro E2E, state restoration of an imported plan                                  |
-| `[ ]`  | 2     | AI Route Planner screen: request field + ChatGPT / Gemini buttons, "Copy prompt for another AI"             |
-| `[ ]`  | 2     | Idea chips: food on the way, timetables, Kéktúra stamps, railways / boats, seasons (prompt lines only)      |
-| `[ ]`  | 2+    | Stroller / easy / dog routing profile (custom model + `p=` link parameter), stop notes (`d=`)               |
+| `[x]`  | 2     | AI Route Planner screen: request field + ChatGPT / Gemini buttons, "Copy prompt for another AI"             |
+| `[x]`  | 2     | Idea chips: food on the way, timetables, Kéktúra stamps, railways / boats, seasons (prompt lines only)      |
+| `[x]`  | 2     | Store review: official ChatGPT mark unaltered (OpenAI's `openai-logos.zip`, black / white by theme)         |
+| `[ ]`  | 2     | Store review: official Gemini mark (Partner Marketing Hub access) or the name only                          |
+| `[ ]`  | 2     | Store listing wording: "works with ChatGPT or Gemini", no "AI-powered", no third-party logos in screenshots |
+| `[x]`  | 2     | iOS 5.1.2(i): "your description goes to the AI you choose" line near the buttons                            |
+| `[ ]`  | 2     | iOS 5.1.2(i): Privacy Policy paragraph on sharing the description with the chosen AI                        |
 
 [AI_ROUTE_PLANNER.md](docs/AI_ROUTE_PLANNER.md)
 

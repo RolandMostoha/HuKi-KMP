@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
@@ -29,12 +30,14 @@ import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
+import hu.mostoha.mobile.kmp.huki.theme.LocalIsDarkTheme
 import hu.mostoha.mobile.kmp.huki.ui.components.HuKiTextFieldDefaults
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.mokoString
 import hu.mostoha.mobile.kmp.huki.util.testTagAsResourceId
 
 private val AssistantButtonHeight = 52.dp
+private const val BLOSSOM_CLEAR_SPACE_SCALE = 2f
 
 @Composable
 fun AiAssistantButtons(
@@ -52,11 +55,7 @@ fun AiAssistantButtons(
                 testTag = TestTags.AI_ROUTE_PLANNER_CHATGPT_BUTTON,
                 modifier = Modifier.weight(1f),
             ) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(SharedRes.images.ic_logo_chatgpt.drawableResId),
-                    contentDescription = null,
-                    modifier = Modifier.size(Dimens.IconSmall),
-                )
+                ChatGptLogo(modifier = Modifier.size(Dimens.IconSmall))
                 AssistantLabel(text = mokoString(SharedRes.strings.ai_route_planner_chatgpt))
                 if (!isChatGptInstalled) WebLabel()
             }
@@ -157,4 +156,22 @@ private fun AiAssistantButtonsPreview() {
             onCopyPromptClicked = {},
         )
     }
+}
+
+/**
+ * OpenAI's Blossom exactly as published, its black or white file by theme, never tinted. The file keeps clear space
+ * around the mark (half of its width), so it is drawn larger than its slot to match the other icons.
+ */
+@Composable
+fun ChatGptLogo(modifier: Modifier = Modifier) {
+    val logo = if (LocalIsDarkTheme.current) {
+        SharedRes.images.ic_logo_chatgpt_white
+    } else {
+        SharedRes.images.ic_logo_chatgpt_black
+    }
+    Image(
+        painter = painterResource(logo.drawableResId),
+        contentDescription = null,
+        modifier = modifier.scale(BLOSSOM_CLEAR_SPACE_SCALE),
+    )
 }
