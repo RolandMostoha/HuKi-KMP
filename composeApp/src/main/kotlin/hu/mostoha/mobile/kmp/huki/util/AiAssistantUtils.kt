@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
@@ -14,7 +15,8 @@ import hu.mostoha.mobile.kmp.huki.model.domain.AiAssistant
 
 private const val CHATGPT_PACKAGE = "com.openai.chatgpt"
 private const val GEMINI_PACKAGE = "com.google.android.apps.bard"
-private const val CHATGPT_WEB_URL = "https://chatgpt.com/?q="
+private const val GOOGLE_APP_PACKAGE = "com.google.android.googlequicksearchbox"
+private const val CHATGPT_WEB_URL = "https://chatgpt.com/?prompt="
 private const val GEMINI_WEB_URL = "https://gemini.google.com/app"
 
 /**
@@ -22,14 +24,8 @@ private const val GEMINI_WEB_URL = "https://gemini.google.com/app"
  * to the clipboard: Gemini's web link can't take it, ChatGPT's may cut a prompt this long.
  */
 fun Context.openAiAssistant(assistant: AiAssistant, prompt: String) {
-    val intent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, prompt)
-        setPackage(assistant.packageName)
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
     try {
-        startActivity(intent)
+        startActivity(assistant.sendIntent(prompt))
     } catch (e: ActivityNotFoundException) {
         Logger.w(throwable = e) { "AiAssistant: ${assistant.value} app not found, opening the web" }
         when (assistant) {
@@ -39,6 +35,7 @@ fun Context.openAiAssistant(assistant: AiAssistant, prompt: String) {
             }
             AiAssistant.GEMINI -> {
                 copyToClipboard(prompt)
+                showToast(resolveMoko(SharedRes.strings.ai_route_planner_paste_in_gemini), Toast.LENGTH_LONG)
                 openUrl(GEMINI_WEB_URL)
             }
         }
@@ -51,8 +48,42 @@ fun Context.openAiAssistant(assistant: AiAssistant, prompt: String) {
 fun Context.copyAiRoutePrompt(prompt: String) {
     copyToClipboard(prompt)
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-        Toast.makeText(this, resolveMoko(SharedRes.strings.ai_route_planner_prompt_copied), Toast.LENGTH_SHORT).show()
+        showToast(resolveMoko(SharedRes.strings.ai_route_planner_prompt_copied), Toast.LENGTH_SHORT)
     }
+}
+
+/**
+ * Needs the assistant packages in the manifest's `<queries>`, otherwise Android 11+ hides them. Without its own app,
+ * Gemini may still be built into the Google app, which then opens Gemini's web links.
+ */
+fun Context.isAiAssistantInstalled(assistant: AiAssistant): Boolean {
+    val canTakePrompt =
+        packageManager.resolveActivity(assistant.sendIntent(prompt = ""), PackageManager.MATCH_DEFAULT_ONLY) != null
+    return when (assistant) {
+        AiAssistant.CHATGPT -> canTakePrompt
+        AiAssistant.GEMINI -> canTakePrompt || opensGeminiWebInGoogleApp()
+    }
+}
+
+/**
+ * The Google app owns Gemini's verified web links, so they open there even though Chrome can also take them.
+ */
+private fun Context.opensGeminiWebInGoogleApp(): Boolean {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(GEMINI_WEB_URL)).addCategory(Intent.CATEGORY_BROWSABLE)
+    return packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+        .any { it.activityInfo.packageName == GOOGLE_APP_PACKAGE }
+}
+
+private fun AiAssistant.sendIntent(prompt: String): Intent =
+    Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, prompt)
+        setPackage(packageName)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+private fun Context.showToast(text: String, duration: Int) {
+    Toast.makeText(this, text, duration).show()
 }
 
 private fun Context.copyToClipboard(text: String) {

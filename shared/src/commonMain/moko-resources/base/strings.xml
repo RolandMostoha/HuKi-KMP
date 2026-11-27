@@ -390,6 +390,8 @@
     <string name="ai_route_planner_gemini">Gemini</string>
     <string name="ai_route_planner_copy_prompt">Copy prompt for another AI</string>
     <string name="ai_route_planner_prompt_copied">Prompt copied</string>
+    <string name="ai_route_planner_paste_in_gemini">Prompt copied – paste it into Gemini</string>
+    <string name="ai_route_planner_web">(web)</string>
     <string name="ai_route_planner_a11y_clear">Clear description</string>
     <string name="ai_route_planner_guide_title">How does it work?</string>
     <string name="ai_route_planner_guide_requirements_title">What do you need?</string>

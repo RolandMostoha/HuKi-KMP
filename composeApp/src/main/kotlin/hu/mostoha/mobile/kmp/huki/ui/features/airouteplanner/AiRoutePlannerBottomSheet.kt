@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Velocity
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.model.domain.AiAssistant
@@ -65,6 +67,7 @@ import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.theme.dividerColor
 import hu.mostoha.mobile.kmp.huki.ui.components.DragHandle
 import hu.mostoha.mobile.kmp.huki.util.TestTags
+import hu.mostoha.mobile.kmp.huki.util.isAiAssistantInstalled
 import hu.mostoha.mobile.kmp.huki.util.mokoString
 import hu.mostoha.mobile.kmp.huki.util.resolveMoko
 import hu.mostoha.mobile.kmp.huki.util.testTagAsResourceId
@@ -90,7 +93,7 @@ private val AiRouteIdeasSaver = listSaver<Set<AiRouteIdea>, String>(
 @Composable
 fun AiRoutePlannerBottomSheet(
     sheetState: SheetState,
-    onAssistantClicked: (assistant: AiAssistant, request: String) -> Unit,
+    onAssistantClicked: (assistant: AiAssistant, request: String, isAppInstalled: Boolean) -> Unit,
     onCopyPromptClicked: (request: String) -> Unit,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
@@ -116,13 +119,21 @@ fun AiRoutePlannerBottomSheet(
         var isGuideVisible by rememberSaveable { mutableStateOf(false) }
         var selectedIdeas by rememberSaveable(stateSaver = AiRouteIdeasSaver) { mutableStateOf(emptySet()) }
         val context = LocalContext.current
+        var installedAssistants by remember { mutableStateOf(context.installedAiAssistants()) }
+        LifecycleResumeEffect(Unit) {
+            installedAssistants = context.installedAiAssistants()
+            onPauseOrDispose {}
+        }
         val example = mokoString(SharedRes.strings.ai_route_planner_input_example)
-        val withRequest = { onRequest: (String) -> Unit ->
+        val withRequestFor = { onRequest: (String) -> Unit ->
             if (description.isBlank() && selectedIdeas.isEmpty()) {
                 missingDescriptionAttempts++
             } else {
                 onRequest(context.buildAiRouteRequest(description, selectedIdeas))
             }
+        }
+        val openAssistant = { assistant: AiAssistant ->
+            withRequestFor { onAssistantClicked(assistant, it, assistant in installedAssistants) }
         }
         BackHandler(enabled = isGuideVisible) { isGuideVisible = false }
         AnimatedContent(
@@ -154,9 +165,10 @@ fun AiRoutePlannerBottomSheet(
                         selectedIdeas = selectedIdeas.toggle(it)
                         missingDescriptionAttempts = 0
                     },
-                    onChatGptClicked = { withRequest { onAssistantClicked(AiAssistant.CHATGPT, it) } },
-                    onGeminiClicked = { withRequest { onAssistantClicked(AiAssistant.GEMINI, it) } },
-                    onCopyPromptClicked = { withRequest(onCopyPromptClicked) },
+                    installedAssistants = installedAssistants,
+                    onChatGptClicked = { openAssistant(AiAssistant.CHATGPT) },
+                    onGeminiClicked = { openAssistant(AiAssistant.GEMINI) },
+                    onCopyPromptClicked = { withRequestFor(onCopyPromptClicked) },
                     onGuideClicked = { isGuideVisible = true },
                     onDismissRequest = onDismissRequest,
                 )
@@ -175,6 +187,7 @@ private fun AiRoutePlannerContent(
     selectedIdeas: Set<AiRouteIdea>,
     onIdeasToggleClicked: () -> Unit,
     onIdeaClicked: (AiRouteIdea) -> Unit,
+    installedAssistants: Set<AiAssistant>,
     onChatGptClicked: () -> Unit,
     onGeminiClicked: () -> Unit,
     onCopyPromptClicked: () -> Unit,
@@ -234,6 +247,8 @@ private fun AiRoutePlannerContent(
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.dividerColor)
         AiAssistantButtons(
+            isChatGptInstalled = AiAssistant.CHATGPT in installedAssistants,
+            isGeminiInstalled = AiAssistant.GEMINI in installedAssistants,
             onChatGptClicked = onChatGptClicked,
             onGeminiClicked = onGeminiClicked,
             onCopyPromptClicked = onCopyPromptClicked,
@@ -330,6 +345,7 @@ private fun AiRoutePlannerContentPreview() {
             selectedIdeas = emptySet(),
             onIdeasToggleClicked = {},
             onIdeaClicked = {},
+            installedAssistants = setOf(AiAssistant.CHATGPT),
             onChatGptClicked = {},
             onGeminiClicked = {},
             onCopyPromptClicked = {},
@@ -352,6 +368,7 @@ private fun AiRoutePlannerContentFilledPreview() {
             selectedIdeas = emptySet(),
             onIdeasToggleClicked = {},
             onIdeaClicked = {},
+            installedAssistants = setOf(AiAssistant.CHATGPT),
             onChatGptClicked = {},
             onGeminiClicked = {},
             onCopyPromptClicked = {},
@@ -376,3 +393,6 @@ private fun guidePageTransition(isOpening: Boolean): ContentTransform {
     return (slideInHorizontally { width -> direction * width } + fadeIn()) togetherWith
         (slideOutHorizontally { width -> -direction * width / GUIDE_EXIT_OFFSET_DIVISOR } + fadeOut())
 }
+
+private fun Context.installedAiAssistants(): Set<AiAssistant> =
+    AiAssistant.entries.filter { isAiAssistantInstalled(it) }.toSet()

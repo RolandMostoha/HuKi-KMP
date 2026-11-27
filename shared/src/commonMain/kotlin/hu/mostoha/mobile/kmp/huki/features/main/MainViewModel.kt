@@ -23,9 +23,9 @@ import hu.mostoha.mobile.kmp.huki.model.analytics.GpxShareSource
 import hu.mostoha.mobile.kmp.huki.model.analytics.GpxSource
 import hu.mostoha.mobile.kmp.huki.model.analytics.Layer
 import hu.mostoha.mobile.kmp.huki.model.analytics.PlaceDetailsSource
+import hu.mostoha.mobile.kmp.huki.model.analytics.RouteLinkSource
 import hu.mostoha.mobile.kmp.huki.model.analytics.Screen
 import hu.mostoha.mobile.kmp.huki.model.analytics.SearchSection
-import hu.mostoha.mobile.kmp.huki.model.domain.AiAssistant
 import hu.mostoha.mobile.kmp.huki.model.domain.Alert
 import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.CameraTarget
@@ -360,7 +360,7 @@ class MainViewModel(
     private fun onAiRoutePlannerEvent(event: AiRoutePlannerUiEvents) {
         when (event) {
             AiRoutePlannerUiEvents.AiRoutePlannerClicked -> showSheet(Sheet.AiRoutePlanner)
-            is AiRoutePlannerUiEvents.AiAssistantClicked -> openAiAssistant(event.assistant, event.request)
+            is AiRoutePlannerUiEvents.AiAssistantClicked -> openAiAssistant(event)
             is AiRoutePlannerUiEvents.CopyPromptClicked -> copyAiRoutePrompt(event.request)
         }
     }
@@ -435,11 +435,13 @@ class MainViewModel(
         }
     }
 
-    private fun openAiAssistant(assistant: AiAssistant, request: String) {
-        if (request.isBlank()) return
-        analyticsService.logEvent(AnalyticsEvent.AiRoutePlannerAssistantOpened(assistant))
+    private fun openAiAssistant(event: AiRoutePlannerUiEvents.AiAssistantClicked) {
+        if (event.request.isBlank()) return
+        val assistant = event.assistant
+        val isWeb = !event.isAppInstalled
+        analyticsService.logEvent(AnalyticsEvent.AiRoutePlannerAssistantOpened(assistant, isWeb))
         viewModelScope.launch {
-            sendEffect(MainUiEffects.OpenAiAssistant(assistant, AiRoutePrompt.build(assistant, request)))
+            sendEffect(MainUiEffects.OpenAiAssistant(assistant, AiRoutePrompt.build(assistant, event.request)))
         }
     }
 
@@ -1031,7 +1033,7 @@ class MainViewModel(
 
     private suspend fun openTextLink(link: IncomingLink.Text) {
         val routeLink = RouteLinkParser.parse(link.text)
-        if (routeLink != null) openRouteLink(routeLink) else openLocationLink(link)
+        if (routeLink != null) openRouteLink(routeLink, RouteLinkSource.LINK) else openLocationLink(link)
     }
 
     /**
@@ -1045,11 +1047,12 @@ class MainViewModel(
 
     private fun importClipboardRouteLink(text: String?) {
         val routeLink = text?.let(RouteLinkParser::parse)
-        if (routeLink != null) openRouteLink(routeLink) else onClipboardRouteLinkMissing()
+        if (routeLink != null) openRouteLink(routeLink, RouteLinkSource.CLIPBOARD) else onClipboardRouteLinkMissing()
     }
 
     private fun onClipboardRouteLinkMissing() {
         crashlyticsService.log("RouteLink: no route link on the clipboard")
+        analyticsService.logEvent(AnalyticsEvent.RouteLinkImportMissing)
         showAlert(
             Alert(
                 title = SharedRes.strings.route_planner_import_missing_title,
@@ -1061,8 +1064,9 @@ class MainViewModel(
     /**
      * Seeded as a session, so the planner takes the link's stops as they are, without my location.
      */
-    private fun openRouteLink(routeLink: RouteLink) {
+    private fun openRouteLink(routeLink: RouteLink, source: RouteLinkSource) {
         incomingLinkStore.markOpened()
+        analyticsService.logEvent(AnalyticsEvent.RouteLinkOpened(source))
         stopFollowing()
         val session = routeLink.toRoutePlannerSession { name ->
             destinationRepository.searchDestinations(name, limit = Int.MAX_VALUE)
