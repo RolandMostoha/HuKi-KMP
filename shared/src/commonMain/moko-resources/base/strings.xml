@@ -385,7 +385,7 @@
     <string name="ai_route_planner_idea_wine_region">Wine region</string>
     <string name="ai_route_planner_idea_stargazing">Stargazing</string>
     <string name="ai_route_planner_idea_wildlife">Wildlife watching</string>
-    <string name="ai_route_planner_app_needed">This feature needs an AI app (e.g. ChatGPT or Gemini) on your phone or in your browser.</string>
+    <string name="ai_route_planner_app_needed">This feature needs an AI app on your phone or in your browser. Your description goes to the AI you choose.</string>
     <string name="ai_route_planner_chatgpt">ChatGPT</string>
     <string name="ai_route_planner_gemini">Gemini</string>
     <string name="ai_route_planner_copy_prompt">Copy prompt for another AI</string>

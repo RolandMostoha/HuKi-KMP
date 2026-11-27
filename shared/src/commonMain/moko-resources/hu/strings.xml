@@ -385,7 +385,7 @@
     <string name="ai_route_planner_idea_wine_region">Borvidék</string>
     <string name="ai_route_planner_idea_stargazing">Csillagnézés</string>
     <string name="ai_route_planner_idea_wildlife">Vadles</string>
-    <string name="ai_route_planner_app_needed">A funkcióhoz egy AI alkalmazás (pl. ChatGPT vagy Gemini) szükséges a telefonodon vagy böngészőben.</string>
+    <string name="ai_route_planner_app_needed">A funkcióhoz egy AI alkalmazás szükséges a telefonodon vagy böngészőben. A leírásod a kiválasztott AI-hoz kerül.</string>
     <string name="ai_route_planner_copy_prompt">Parancs másolása más AI-hoz</string>
     <string name="ai_route_planner_prompt_copied">Parancs kimásolva</string>
     <string name="ai_route_planner_paste_in_gemini">Parancs kimásolva – illeszd be a Gemini-be</string>
