@@ -307,6 +307,19 @@ No new UI, AI Route Planner screen, paid AI API or backend required.
 
    **First picks:** food on the way, timetables, Kéktúra stamps, railways and boats (stops only, things a generic route planner can't do). Stroller is the strongest family idea but needs the routing profile, so it comes after.
 
+5. **Store review and compliance** (before the store release, iOS especially). Handing the prompt to another app is a normal platform pattern, not a rejection reason; the risks are at the edges:
+
+   | Area | Risk | To do |
+   |------|------|-------|
+   | Brand assets | OpenAI's brand guidelines: logo only where it relates to OpenAI services, no altered logos, no implied endorsement. Apple flags third-party logos under 5.2 (intellectual property). We tint the ChatGPT mark and use a re-rendered Gemini PNG | Use the official mark files unchanged, or names only. Check Google's Gemini brand rules. Logo permission: partnercomms@openai.com |
+   | Store listing | Misleading metadata if HuKi looks like it has AI built in | "Works with ChatGPT or Gemini", not "AI-powered"; no third-party logos in screenshots unless they show the real flow |
+   | Apple 5.1.2(i) (Nov 2025) | Disclose and get permission before personal data goes to third-party AI; a privacy policy paragraph alone has been rejected | One line near the buttons ("A leírásod a kiválasztott AI-hoz kerül"), Privacy Policy paragraph. Never send location or other personal data in the prompt. Read the official guideline text first |
+   | Google Play | AI-generated content policy targets apps generating content themselves, likely not us | Re-check the current policy text before release |
+
+   **Brand assets in the app:**
+   - ChatGPT: OpenAI's official Blossom, `OAI_OpenAI-Blossom_Black.svg` / `_White.svg` from `https://cdn.openai.com/brand/openai-logos.zip` (linked from openai.com/brand, downloaded 2026-11-27), unaltered as `ic_logo_chatgpt_black.svg` / `_white.svg`, picked by theme, never tinted.
+   - Gemini: no public official file. Google's Gemini brand assets sit behind a Partner Marketing Hub account (partnermarketinghub.withgoogle.com). The current `ic_logo_gemini@3x.png` is self-rendered, replace it with an official file or show the name only.
+
 ## Phase 3 – Native AI Integrations (postponed)
 
 Thin adapters on top of the Phase 1B import use case. Re-evaluate availability before starting.

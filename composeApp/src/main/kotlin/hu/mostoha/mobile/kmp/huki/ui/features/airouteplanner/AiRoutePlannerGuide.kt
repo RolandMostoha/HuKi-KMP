@@ -22,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,9 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -159,11 +156,7 @@ private fun GuideRequirementsCard() {
                 verticalArrangement = Arrangement.spacedBy(Dimens.SmallMedium),
             ) {
                 GuideAssistantPill(text = mokoString(SharedRes.strings.ai_route_planner_chatgpt)) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(SharedRes.images.ic_logo_chatgpt.drawableResId),
-                        contentDescription = null,
-                        modifier = Modifier.size(Dimens.IconExtraSmall),
-                    )
+                    ChatGptLogo(modifier = Modifier.size(Dimens.IconExtraSmall))
                 }
                 GuideAssistantPill(text = mokoString(SharedRes.strings.ai_route_planner_gemini)) {
                     Image(
