@@ -38,6 +38,8 @@ private val AssistantButtonHeight = 52.dp
 
 @Composable
 fun AiAssistantButtons(
+    isChatGptInstalled: Boolean,
+    isGeminiInstalled: Boolean,
     onChatGptClicked: () -> Unit,
     onGeminiClicked: () -> Unit,
     onCopyPromptClicked: () -> Unit,
@@ -56,6 +58,7 @@ fun AiAssistantButtons(
                     modifier = Modifier.size(Dimens.IconSmall),
                 )
                 AssistantLabel(text = mokoString(SharedRes.strings.ai_route_planner_chatgpt))
+                if (!isChatGptInstalled) WebLabel()
             }
             AssistantButton(
                 onClick = onGeminiClicked,
@@ -68,6 +71,7 @@ fun AiAssistantButtons(
                     modifier = Modifier.size(Dimens.IconSmall),
                 )
                 AssistantLabel(text = mokoString(SharedRes.strings.ai_route_planner_gemini))
+                if (!isGeminiInstalled) WebLabel()
             }
         }
         TextButton(
@@ -122,6 +126,16 @@ private fun AssistantButton(
 }
 
 @Composable
+private fun WebLabel() {
+    Text(
+        text = mokoString(SharedRes.strings.ai_route_planner_web),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = Dimens.ExtraSmall),
+    )
+}
+
+@Composable
 private fun AssistantLabel(text: String) {
     Text(
         text = text,
@@ -135,6 +149,12 @@ private fun AssistantLabel(text: String) {
 @Composable
 private fun AiAssistantButtonsPreview() {
     HuKiTheme {
-        AiAssistantButtons(onChatGptClicked = {}, onGeminiClicked = {}, onCopyPromptClicked = {})
+        AiAssistantButtons(
+            isChatGptInstalled = true,
+            isGeminiInstalled = false,
+            onChatGptClicked = {},
+            onGeminiClicked = {},
+            onCopyPromptClicked = {},
+        )
     }
 }

@@ -26,7 +26,10 @@ object RouteLinkParser {
      * Zero-width characters chat apps put into long links to let them wrap, they come along when the text is copied.
      */
     private val INVISIBLE_CHARACTERS = Regex("[\u200B\u200C\u200D\u2060\uFEFF\uFFFC]")
-    private val LINK = Regex("""(?i)https?://(www\.)?huki\.hu/route/?\?\S+""")
+    /**
+     * Stops at `]`, so a Markdown link with the URL as its own text (`[url](url)`) yields one link, not both glued.
+     */
+    private val LINK = Regex("""(?i)https?://(www\.)?huki\.hu/route/?\?[^\s\]<>"]+""")
     private val NAMED_STOP = Regex("""^(.*?)\s*@\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$""")
     private val COORDINATE_STOP = Regex("""^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$""")
 

@@ -103,6 +103,21 @@ class RouteLinkMapperTest {
     }
 
     @Test
+    fun `Given a loop link ending close to its start - When mapped - Then no extra end is added`() {
+        val nearStart = Location(MUFLON_KO.latitude + 0.0001, MUFLON_KO.longitude + 0.0001)
+        val routeLink = routeLink(
+            RouteLinkStop(null, MUFLON_KO),
+            RouteLinkStop("Három-kő", HAROM_KO_AI),
+            RouteLinkStop(null, nearStart),
+            isLoop = true,
+        )
+
+        val actual = routeLink.toRoutePlannerSession(findDestinations)
+
+        actual.waypoints.map { it.location } shouldBe listOf(MUFLON_KO, HAROM_KO_DESTINATION, nearStart, null)
+    }
+
+    @Test
     fun `Given more stops than the planner allows - When mapped as a loop - Then the stops are capped`() {
         val stops = (1..20).map { RouteLinkStop("Stop $it", Location(47.0 + it / 100.0, 19.0)) }
         val routeLink = RouteLink(name = null, stops = stops, isLoop = true)

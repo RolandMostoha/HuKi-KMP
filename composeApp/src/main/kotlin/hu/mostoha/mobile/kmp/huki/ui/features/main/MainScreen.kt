@@ -1272,8 +1272,8 @@ private fun MainModalBottomSheet(
         Sheet.AiRoutePlanner -> {
             AiRoutePlannerBottomSheet(
                 sheetState = sheetState,
-                onAssistantClicked = { assistant, request ->
-                    onEvent(AiRoutePlannerUiEvents.AiAssistantClicked(assistant, request))
+                onAssistantClicked = { assistant, request, isAppInstalled ->
+                    onEvent(AiRoutePlannerUiEvents.AiAssistantClicked(assistant, request, isAppInstalled))
                 },
                 onCopyPromptClicked = { request -> onEvent(AiRoutePlannerUiEvents.CopyPromptClicked(request)) },
                 onDismissRequest = dismissSheet,

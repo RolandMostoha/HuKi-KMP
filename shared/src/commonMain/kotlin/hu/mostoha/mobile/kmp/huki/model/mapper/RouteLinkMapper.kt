@@ -22,6 +22,11 @@ import kotlin.uuid.Uuid
 private const val DESTINATION_MATCH_RADIUS_METERS = 3000.0
 
 /**
+ * Two stops this close are the same place, e.g. the start repeated at the end of a loop.
+ */
+private const val SAME_PLACE_RADIUS_METERS = 100.0
+
+/**
  * Stops without coordinates break the schema and stay empty for the user to pick, names alone are ambiguous.
  * The trailing empty waypoint is the planner's add-stop row.
  */
@@ -29,8 +34,8 @@ fun RouteLink.toRoutePlannerSession(findDestinations: (name: String) -> List<Des
     val linkStops = stops.take(RoutePlanConstants.MAX_WAYPOINT_COUNT - if (isLoop) 1 else 0)
     val resolvedStops = linkStops.map { it.toRoutePlannerWaypoint(findDestinations) }
     val start = resolvedStops.first()
-    // An assistant may close the loop itself by repeating the start as the last stop
-    val isClosed = start.location == resolvedStops.last().location
+    // An assistant may close the loop itself by repeating the start as the last stop, its coordinates a bit off
+    val isClosed = resolvedStops.size > 1 && start.isSamePlaceAs(resolvedStops.last())
     val loopEnd = if (isLoop && start.location != null && !isClosed) {
         listOf(start.copy(id = Uuid.random().toString()))
     } else {
@@ -69,4 +74,10 @@ private fun Location.inLatitudeFirstOrder(): Location {
     val swapped = Location(latitude = longitude, longitude = latitude)
     val hungary = RoutePlanConstants.HUKI_ROUTING_BOUNDING_BOX
     return if (!hungary.contains(this) && hungary.contains(swapped)) swapped else this
+}
+
+private fun RoutePlannerWaypoint.isSamePlaceAs(other: RoutePlannerWaypoint): Boolean {
+    val location = location ?: return false
+    val otherLocation = other.location ?: return false
+    return location.distanceBetween(otherLocation).inMeters <= SAME_PLACE_RADIUS_METERS
 }

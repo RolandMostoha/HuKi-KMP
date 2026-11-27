@@ -27,6 +27,7 @@ import hu.mostoha.mobile.kmp.huki.model.analytics.HikeRecommender
 import hu.mostoha.mobile.kmp.huki.model.analytics.Layer
 import hu.mostoha.mobile.kmp.huki.model.analytics.MyLocationMode
 import hu.mostoha.mobile.kmp.huki.model.analytics.PlaceDetailsSource
+import hu.mostoha.mobile.kmp.huki.model.analytics.RouteLinkSource
 import hu.mostoha.mobile.kmp.huki.model.analytics.Screen
 import hu.mostoha.mobile.kmp.huki.model.analytics.SearchSection
 import hu.mostoha.mobile.kmp.huki.model.domain.AiAssistant
@@ -1525,7 +1526,7 @@ class MainViewModelTest {
             advanceUntilIdle()
 
             viewModel.mainUiEffects.test {
-                viewModel.onEvent(AiRoutePlannerUiEvents.AiAssistantClicked(AiAssistant.GEMINI, " 10 km loop in the Pilis "))
+                viewModel.onEvent(AiRoutePlannerUiEvents.AiAssistantClicked(AiAssistant.GEMINI, " 10 km loop in the Pilis ", isAppInstalled = true))
 
                 awaitItem() shouldBe MainUiEffects.OpenAiAssistant(
                     AiAssistant.GEMINI,
@@ -1533,7 +1534,27 @@ class MainViewModelTest {
                 )
                 ensureAllEventsConsumed()
             }
-            analyticsService.loggedEvents shouldContain AnalyticsEvent.AiRoutePlannerAssistantOpened(AiAssistant.GEMINI)
+            analyticsService.loggedEvents shouldContain AnalyticsEvent.AiRoutePlannerAssistantOpened(AiAssistant.GEMINI, isWeb = false)
+        }
+    }
+
+    @Test
+    fun `Given an assistant without its app - When it is clicked - Then the web fallback is logged`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(
+                AiRoutePlannerUiEvents.AiAssistantClicked(AiAssistant.CHATGPT, "10 km loop", isAppInstalled = false),
+            )
+            advanceUntilIdle()
+
+            analyticsService.loggedEvents shouldContain AnalyticsEvent.AiRoutePlannerAssistantOpened(
+                AiAssistant.CHATGPT,
+                isWeb = true,
+            )
+            AnalyticsEvent.AiRoutePlannerAssistantOpened(AiAssistant.CHATGPT, isWeb = true).name shouldBe
+                "ai_route_planner_opened_chatgpt_web"
         }
     }
 
@@ -1562,7 +1583,7 @@ class MainViewModelTest {
             advanceUntilIdle()
 
             viewModel.mainUiEffects.test {
-                viewModel.onEvent(AiRoutePlannerUiEvents.AiAssistantClicked(AiAssistant.CHATGPT, "  "))
+                viewModel.onEvent(AiRoutePlannerUiEvents.AiAssistantClicked(AiAssistant.CHATGPT, "  ", isAppInstalled = true))
                 advanceUntilIdle()
 
                 expectNoEvents()
@@ -4485,6 +4506,7 @@ class MainViewModelTest {
                 listOf(Location(47.5, 19.0), Location(47.7, 18.9), Location(47.5, 19.0), null)
             viewModel.uiState.value.myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
             incomingLinkStore.pendingLink.value shouldBe null
+            analyticsService.loggedEvents shouldContain AnalyticsEvent.RouteLinkOpened(RouteLinkSource.LINK)
         }
     }
 
@@ -4503,6 +4525,7 @@ class MainViewModelTest {
             val restored = viewModel.uiState.value.sheet.shouldBeInstanceOf<Sheet.RoutePlanner>().restored!!
             restored.waypoints.map { it.placeName } shouldBe listOf("Start", "Stop", null)
             viewModel.uiState.value.myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
+            analyticsService.loggedEvents shouldContain AnalyticsEvent.RouteLinkOpened(RouteLinkSource.CLIPBOARD)
         }
     }
 
@@ -4534,6 +4557,7 @@ class MainViewModelTest {
                 message = SharedRes.strings.route_planner_import_missing_message,
             )
             viewModel.uiState.value.sheet shouldBe null
+            analyticsService.loggedEvents shouldContain AnalyticsEvent.RouteLinkImportMissing
         }
     }
 

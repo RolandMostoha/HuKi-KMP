@@ -62,6 +62,12 @@ class RouteLinkParserTest {
                         "&s=Muflon-k%C5%91@48.0575,20.48208).\nEnjoy!",
                     RouteLink(name = null, stops = listOf(HEREG_RET_STOP, MUFLON_KO_STOP), isLoop = false),
                 ),
+                // Markdown link with the URL as its own text, as ChatGPT copies a plain clickable link
+                TestCase(
+                    "[https://huki.hu/route?v=1&s=Muflon-k%C5%91@48.0575,20.48208&s=H%C3%A1rom-k%C5%91@48.06032,20.47315]" +
+                        "(https://huki.hu/route?v=1&s=Muflon-k%C5%91@48.0575,20.48208&s=H%C3%A1rom-k%C5%91@48.06032,20.47315)",
+                    RouteLink(name = null, stops = listOf(MUFLON_KO_STOP, HAROM_KO_STOP), isLoop = false),
+                ),
                 // Copied from ChatGPT, with the zero-width characters it wraps long links with
                 TestCase(
                     "https://huki.hu/route?v=1&s=Muflon-k%C5%⁠￼91@48.0575,20.48208" +
