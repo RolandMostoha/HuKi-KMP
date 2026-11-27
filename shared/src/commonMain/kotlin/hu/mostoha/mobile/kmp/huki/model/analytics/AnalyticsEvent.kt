@@ -237,12 +237,20 @@ sealed interface AnalyticsEvent {
         override val name = "menu_ai_route_planner_clicked"
     }
 
-    data class AiRoutePlannerAssistantOpened(val assistant: AiAssistant) : AnalyticsEvent {
-        override val name = "ai_route_planner_opened_${assistant.value}"
+    data class AiRoutePlannerAssistantOpened(val assistant: AiAssistant, val isWeb: Boolean) : AnalyticsEvent {
+        override val name = "ai_route_planner_opened_${assistant.value}" + if (isWeb) "_web" else ""
     }
 
     data object AiRoutePlannerPromptCopied : AnalyticsEvent {
         override val name = "ai_route_planner_prompt_copied"
+    }
+
+    data class RouteLinkOpened(val source: RouteLinkSource) : AnalyticsEvent {
+        override val name = "route_link_opened_${source.value}"
+    }
+
+    data object RouteLinkImportMissing : AnalyticsEvent {
+        override val name = "route_link_import_missing"
     }
 
     data class RoundTripCreated(val routeProfile: RouteProfile) : AnalyticsEvent {
