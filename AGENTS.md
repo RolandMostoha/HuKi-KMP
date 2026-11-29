@@ -93,7 +93,7 @@ Chores is a checklist which should be checked for every "feature complete" code 
   - Android API reference: https://docs.mapbox.com/android/maps/api/latest/
   - iOS: MapBox is used with SwiftUI
   - iOS API reference: https://docs.mapbox.com/ios/maps/api/latest/documentation/mapboxmaps/
-  - **Base layers**: `OUTDOORS` (classic style), `STANDARD` and `SATELLITE` (Standard Satellite), `TUHU` (turistautak.hu) and `MAPNIK` (`tile.openstreetmap.org`): raster tiles on an empty style, `RasterBaseMap`.
+  - **Base layers**: `OUTDOORS` (classic style), `CITY` (shown as Standard) and `SATELLITE` (Standard Satellite), `TUHU` (turistautak.hu), `MAPNIK` (`tile.openstreetmap.org`) and `OPEN_TOPO` (`tile.opentopomap.org`, zoom ≤17): raster tiles on an empty style, `RasterBaseMap`.
     - Raster base maps: light only, from 150% Map label scale it loads one zoom level lower at 2x (raster tiles only scale in powers of two). Selecting TuHu hides the hiking overlay, leaving it shows the overlay again.
   - **Overlays** (`OverlayLayer`, drawn in `MapUiState.visibleOverlays` order): hiking trails (`tile.openstreetmap.hu/tt`, on by default), Freemap trails (`outdoor.tiles.freemap.sk/o/hiking`, Europe-wide, off by default, zoom 9–18: 19+ needs a Freemap premium token) and bike routes (Waymarked Trails cycling, off by default).
   - **Dark mode** Outdoors → custom, graded with a LUT (tools/python/generate_dark_map_lut.py). Standard and Standard-Satellite have official dark variants.

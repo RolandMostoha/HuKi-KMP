@@ -23,7 +23,7 @@ struct OverlaysMapContent: MapContent {
             case .outdoors:
                 rasterLayer(overlay, id: "\(overlay.layerId)-outdoors")
                     .slot(Slot(stringLiteral: outdoorsSlotId))
-            case .tuhu, .mapnik:
+            case .tuhu, .mapnik, .openTopo:
                 rasterLayer(overlay, id: "\(overlay.layerId)-\(baseLayer.rasterBaseMap?.id ?? "raster")")
             default:
                 rasterLayer(overlay, id: overlay.layerId)

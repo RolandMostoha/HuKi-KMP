@@ -20,6 +20,7 @@
 - Mapbox base map: nothing, its servers send proper headers.
 - TuHu base map (`map.turistautak.hu`): nothing, it sends `Cache-Control: max-age=21600` (6 hours).
 - Mapnik base map (`tile.openstreetmap.org`): nothing, it sends `Cache-Control: max-age` (~1 day) with a week of `stale-while-revalidate`.
+- OpenTopo base map (`tile.opentopomap.org`): nothing, it sends `Cache-Control: max-age=604800` (7 days).
 - Bike routes layer (`tile.waymarkedtrails.org/cycling`): nothing, it sends `Expires` (3 hours).
 - Hiking layer (`tile.openstreetmap.hu/tt`): add `Cache-Control` to simulate expiration dates
 - Freemap trails layer (`outdoor.tiles.freemap.sk/o/hiking`): it sends `Cache-Control: no-cache`, which is replaced by the same 14 days

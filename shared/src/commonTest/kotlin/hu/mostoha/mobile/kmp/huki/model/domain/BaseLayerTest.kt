@@ -22,11 +22,13 @@ class BaseLayerTest {
                 TestCase(BaseLayer.SATELLITE, isDarkMode = true, result = true),
                 TestCase(BaseLayer.TUHU, isDarkMode = true, result = false),
                 TestCase(BaseLayer.MAPNIK, isDarkMode = true, result = false),
+                TestCase(BaseLayer.OPEN_TOPO, isDarkMode = true, result = false),
                 TestCase(BaseLayer.OUTDOORS, isDarkMode = false, result = false),
                 TestCase(BaseLayer.CITY, isDarkMode = false, result = false),
                 TestCase(BaseLayer.SATELLITE, isDarkMode = false, result = false),
                 TestCase(BaseLayer.TUHU, isDarkMode = false, result = false),
                 TestCase(BaseLayer.MAPNIK, isDarkMode = false, result = false),
+                TestCase(BaseLayer.OPEN_TOPO, isDarkMode = false, result = false),
             )
     }
 

@@ -213,6 +213,7 @@ Token hardening in the LocationIQ dashboard: one token per platform, daily reque
 - Turistautak - https://turistautak.openstreetmap.hu/
 - TuHu (turistautak.hu) - Base map - https://turistautak.hu/
 - OpenStreetMap Mapnik (tile.openstreetmap.org) - Base map - https://operations.osmfoundation.org/policies/tiles/
+- OpenTopoMap (tile.opentopomap.org) - Base map (CC-BY-SA) - https://opentopomap.org/about
 - Waymarked Trails - Bike routes overlay (CC BY-SA 3.0) - https://waymarkedtrails.org/
 - Freemap Slovakia - Europe-wide hiking trails overlay - https://www.freemap.sk/
 - Location IQ - Search engine -  https://locationiq.com/

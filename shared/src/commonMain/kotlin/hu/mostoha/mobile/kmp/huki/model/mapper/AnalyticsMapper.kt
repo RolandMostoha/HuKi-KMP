@@ -27,6 +27,7 @@ fun BaseLayer.toLayer(): Layer =
         BaseLayer.SATELLITE -> Layer.SATELLITE
         BaseLayer.TUHU -> Layer.TUHU
         BaseLayer.MAPNIK -> Layer.MAPNIK
+        BaseLayer.OPEN_TOPO -> Layer.OPEN_TOPO
     }
 
 fun MyLocationStatus.toMyLocationMode(): MyLocationMode? =

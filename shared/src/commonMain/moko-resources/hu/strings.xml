@@ -56,10 +56,11 @@
     <string name="layers_title">Térképrétegek</string>
     <string name="layers_base_layers_title">Alap térkép</string>
     <string name="layers_base_outdoors_title">Természet</string>
-    <string name="layers_base_city_title">Városi</string>
+    <string name="layers_base_city_title">Általános</string>
     <string name="layers_base_satellite_title">Műhold</string>
     <string name="layers_base_tuhu_title">TuHu</string>
     <string name="layers_base_mapnik_title">Mapnik</string>
+    <string name="layers_base_open_topo_title">OpenTopo</string>
     <string name="layers_overlay_layers_title">Fedő rétegek</string>
     <string name="layers_overlay_hiking_title">Túraútvonalak</string>
     <string name="layers_overlay_gpx_title">GPX Réteg</string>

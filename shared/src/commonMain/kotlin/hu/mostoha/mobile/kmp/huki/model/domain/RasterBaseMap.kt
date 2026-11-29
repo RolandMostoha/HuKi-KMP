@@ -68,5 +68,18 @@ class RasterBaseMap(
             maxZoom = 19L,
             attribution = "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors</a>",
         )
+
+        val OPEN_TOPO = RasterBaseMap(
+            id = "opentopo",
+            tiles = listOf(
+                "https://a.tile.opentopomap.org/{z}/{x}/{y}.png",
+                "https://b.tile.opentopomap.org/{z}/{x}/{y}.png",
+                "https://c.tile.opentopomap.org/{z}/{x}/{y}.png",
+            ),
+            minZoom = 0L,
+            maxZoom = 17L,
+            attribution = "<a href=\"https://opentopomap.org/about\">© OpenTopoMap (CC-BY-SA)</a> " +
+                "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap</a>, SRTM",
+        )
     }
 }

@@ -6,6 +6,7 @@ enum class Layer(val value: String) {
     SATELLITE("satellite"),
     TUHU("tuhu"),
     MAPNIK("mapnik"),
+    OPEN_TOPO("open_topo"),
     HIKING("hiking"),
     BIKE("bike"),
     FREEMAP("freemap"),

@@ -43,6 +43,13 @@ enum class BaseLayer(
         hasDarkVariant = false,
         rasterBaseMap = RasterBaseMap.MAPNIK,
     ),
+    OPEN_TOPO(
+        title = SharedRes.strings.layers_base_open_topo_title,
+        image = SharedRes.images.ic_layers_opentopo,
+        provider = "opentopomap.org",
+        hasDarkVariant = false,
+        rasterBaseMap = RasterBaseMap.OPEN_TOPO,
+    ),
     ;
 
     /**

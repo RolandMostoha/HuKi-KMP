@@ -73,9 +73,9 @@
 |--------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `[x]`  | Layers | Add freemap slovakia                                                                                                                                                                                           |
 | `[x]`  | Layers | Create better names for layers to make them distinguishable Mapnik-Outdoors etc.                                                                                                                               |
-| `[R]`  | Layers | Add OpenTopo as base map                                                                                                                                                                                       |
+| `[x]`  | Layers | Add OpenTopo as base map                                                                                                                                                                                       |
+| `[R]`  | Layers | Update licences, add Mapnik, Freemap. Reduce WMT desc text so it is max 2 lines.                                                                                                                               |
 | `[R]`  | Layers | In dark mode some of the labels are barely readable ![img.png](img.png)                                                                                                                                        |
-| `[R]`  | Layers | Update licences, add Mapnik, Freemap. Reduce WMT desc text ![img.png](img.png)                                                                                                                                 |
 | `[R]`  | Layers | For Light only maps (TuHu, Mapnik, OpenTopo), force-use light themed colors drawn on map. (or re-color them with mapbox tools and add an option to settings for light-only-maps)                               |
 | `[R]`  | Layers | When GPX layer is clicked, raise a dialog / actions menu with: 3 most recent GPX files (+ show all) + 1 button "Import from file system". If there is no GPX in collection, raise the import flow right after. |
 

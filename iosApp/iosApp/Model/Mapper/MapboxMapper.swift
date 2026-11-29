@@ -93,7 +93,7 @@ extension Shared.BaseLayer {
             return .standard(lightPreset: lightPreset)
         case .satellite:
             return .standardSatellite(lightPreset: lightPreset)
-        case .tuhu, .mapnik:
+        case .tuhu, .mapnik, .openTopo:
             return MapStyle(json: RasterBaseMap.companion.STYLE_JSON)
         }
     }

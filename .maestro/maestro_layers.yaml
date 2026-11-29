@@ -41,6 +41,12 @@ appId: ${APP_ID}
 - swipe:
     from:
       id: LAYERS_ITEM_MAPNIK
+    direction: LEFT
+- tapOn:
+    id: LAYERS_ITEM_OPEN_TOPO
+- swipe:
+    from:
+      id: LAYERS_ITEM_OPEN_TOPO
     direction: RIGHT
 - tapOn:
     id: LAYERS_ITEM_OUTDOORS

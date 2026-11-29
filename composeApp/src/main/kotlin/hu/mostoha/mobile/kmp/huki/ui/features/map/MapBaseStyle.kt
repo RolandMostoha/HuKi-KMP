@@ -74,7 +74,7 @@ fun MapBaseStyle(
                 },
             )
         }
-        BaseLayer.TUHU, BaseLayer.MAPNIK -> {
+        BaseLayer.TUHU, BaseLayer.MAPNIK, BaseLayer.OPEN_TOPO -> {
             val rasterBaseMap = requireNotNull(baseLayer.rasterBaseMap)
             val tileSize = rasterBaseMap.tileSize(tileScaleFactor)
             GenericStyle(
