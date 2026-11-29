@@ -19,6 +19,7 @@ data class MapUiState(
     val labelScale: MapLabelScale = UserPreferences.DEFAULTS.mapLabelScale,
     val hikingLayerVisible: Boolean = true,
     val bikeLayerVisible: Boolean = false,
+    val freemapLayerVisible: Boolean = false,
     val gpxLayerVisible: Boolean = false,
     val gpxRouteVisible: Boolean = true,
     val gpxDetails: GpxDetails? = null,
@@ -58,10 +59,12 @@ data class MapUiState(
         }
 
     /**
-     * In drawing order, bike routes on top of the hiking trails. Open Landscapes hide the bike routes too.
+     * In drawing order: Freemap under the Hungarian hiking trails, which cover the same trails in Hungary, bike routes
+     * on top. Open Landscapes hide Freemap and the bike routes too.
      */
     val visibleOverlays: List<OverlayLayer>
         get() = buildList {
+            if (freemapLayerVisible && landscapes == null) add(OverlayLayer.FREEMAP_HIKING)
             if (hikingLayerVisible) add(OverlayLayer.TURISTAUTAK)
             if (bikeLayerVisible && landscapes == null) add(OverlayLayer.WAYMARKED_CYCLING)
         }

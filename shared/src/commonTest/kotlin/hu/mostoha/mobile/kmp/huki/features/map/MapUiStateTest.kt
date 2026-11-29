@@ -50,6 +50,18 @@ class MapUiStateTest {
                     input = MapUiState(hikingLayerVisible = false, bikeLayerVisible = true, landscapes = LANDSCAPES),
                     result = emptyList(),
                 ),
+                TestCase(
+                    input = MapUiState(hikingLayerVisible = false, freemapLayerVisible = true),
+                    result = listOf(OverlayLayer.FREEMAP_HIKING),
+                ),
+                TestCase(
+                    input = MapUiState(hikingLayerVisible = true, bikeLayerVisible = true, freemapLayerVisible = true),
+                    result = listOf(OverlayLayer.FREEMAP_HIKING, OverlayLayer.TURISTAUTAK, OverlayLayer.WAYMARKED_CYCLING),
+                ),
+                TestCase(
+                    input = MapUiState(hikingLayerVisible = false, freemapLayerVisible = true, landscapes = LANDSCAPES),
+                    result = emptyList(),
+                ),
             )
     }
 }

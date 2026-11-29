@@ -64,6 +64,8 @@
     <string name="layers_overlay_hiking_title">Túraútvonalak</string>
     <string name="layers_overlay_gpx_title">GPX Réteg</string>
     <string name="layers_overlay_bike_title">Kerékpárutak</string>
+    <string name="layers_overlay_freemap_title">EU Túraútvonalak</string>
+    <string name="layers_provider_own_file">Saját fájl</string>
     <string name="layers_a11y_fab">Rétegek</string>
 
     <string name="gpx_details_travel_time">Menetidő</string>

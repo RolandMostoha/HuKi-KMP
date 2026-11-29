@@ -41,6 +41,7 @@ fun MainUiState.toMainSession(
         myLocationStatus = myLocationState.myLocationStatus,
         hikingLayerVisible = mapUiState.hikingLayerVisible,
         bikeLayerVisible = mapUiState.bikeLayerVisible,
+        freemapLayerVisible = mapUiState.freemapLayerVisible,
         feature = toFeatureSession(routePlannerSession),
     )
 
@@ -94,6 +95,7 @@ fun MainSession.toMainSessionSnapshot(): MainSessionSnapshot =
         },
         hikingLayerVisible = hikingLayerVisible,
         bikeLayerVisible = bikeLayerVisible,
+        freemapLayerVisible = freemapLayerVisible,
         feature = feature?.toFeatureSnapshot(),
     )
 
@@ -152,6 +154,7 @@ fun MainSessionSnapshot.toMainSession(): MainSession? {
         myLocationStatus = status,
         hikingLayerVisible = hikingLayerVisible,
         bikeLayerVisible = bikeLayerVisible,
+        freemapLayerVisible = freemapLayerVisible,
         feature = feature?.let { it.toFeatureSession() ?: return null },
     )
 }

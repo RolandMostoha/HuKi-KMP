@@ -108,6 +108,7 @@ sealed interface MainUiEvents {
     data class BaseLayerSelected(val baseLayer: BaseLayer) : MainUiEvents
     data object HikingLayerSelected : MainUiEvents
     data object BikeLayerSelected : MainUiEvents
+    data object FreemapLayerSelected : MainUiEvents
 
     /**
      * Map label scale events

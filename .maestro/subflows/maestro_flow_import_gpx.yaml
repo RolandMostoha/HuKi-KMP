@@ -16,7 +16,8 @@ appId: ${APP_ID}
       - tapOn:
           id: GPX_DETAILS_CLOSE_BUTTON
 - tapOn: "Layers"
-- tapOn: "Gpx Layer"
+- tapOn:
+    id: LAYERS_ITEM_GPX
 
 # Open test GPX from File Picker
 - runFlow:

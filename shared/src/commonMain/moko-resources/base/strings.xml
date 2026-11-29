@@ -64,6 +64,8 @@
     <string name="layers_overlay_hiking_title">Hiking Trails</string>
     <string name="layers_overlay_gpx_title">GPX Layer</string>
     <string name="layers_overlay_bike_title">Bike Routes</string>
+    <string name="layers_overlay_freemap_title">EU Hiking Trails</string>
+    <string name="layers_provider_own_file">Your file</string>
     <string name="layers_a11y_fab">Layers</string>
 
     <string name="gpx_details_travel_time">Travel Time</string>

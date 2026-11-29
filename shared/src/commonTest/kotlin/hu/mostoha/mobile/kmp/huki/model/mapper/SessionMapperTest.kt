@@ -63,6 +63,15 @@ class SessionMapperTest {
     }
 
     @Test
+    fun `Given a session saved before the Freemap layer - When decoded - Then the Freemap layer is hidden`() {
+        val json = SESSION.copy(freemapLayerVisible = true).encodeSession().replace(",\"freemapLayerVisible\":true", "")
+
+        val actual = decodeSession(json)
+
+        actual?.freemapLayerVisible shouldBe false
+    }
+
+    @Test
     fun `Given a route planner session saved before the wizard - When decoded - Then it is a planner session`() {
         val planner = FeatureSession.RoutePlanner(RoutePlannerSession(RoutePlannerProfile.BIKE, WAYPOINTS))
         val json = SESSION.copy(feature = planner).encodeSession()
@@ -103,6 +112,7 @@ class SessionMapperTest {
             myLocationStatus = MyLocationStatus.Default,
             hikingLayerVisible = true,
             bikeLayerVisible = false,
+            freemapLayerVisible = false,
             feature = null,
         )
         private val OKT_FEATURE = FeatureSession.Okt(
@@ -140,6 +150,10 @@ class SessionMapperTest {
             listOf(
                 TestCase(input = SESSION, result = SESSION),
                 TestCase(input = SESSION.copy(bikeLayerVisible = true), result = SESSION.copy(bikeLayerVisible = true)),
+                TestCase(
+                    input = SESSION.copy(freemapLayerVisible = true),
+                    result = SESSION.copy(freemapLayerVisible = true),
+                ),
                 TestCase(
                     input = SESSION.copy(myLocationStatus = MyLocationStatus.FollowingLiveCompass),
                     result = SESSION.copy(myLocationStatus = MyLocationStatus.FollowingLiveCompass),

@@ -201,7 +201,13 @@ class MainViewModel(
      */
     val sessionSnapshots: Flow<String> = combine(_uiState, routePlannerSession) { uiState, routePlanner ->
         val session = uiState.toMainSession(mapCameraStore.cameraPosition, cameraPadding, routePlanner)
-        Triple(session.myLocationStatus, session.hikingLayerVisible to session.bikeLayerVisible, session.feature)
+        listOf(
+            session.myLocationStatus,
+            session.hikingLayerVisible,
+            session.bikeLayerVisible,
+            session.freemapLayerVisible,
+            session.feature,
+        )
     }
         .distinctUntilChanged()
         .map { sessionSnapshot() }
@@ -301,6 +307,7 @@ class MainViewModel(
             is MainUiEvents.BaseLayerSelected -> selectBaseLayer(event.baseLayer)
             MainUiEvents.HikingLayerSelected -> toggleHikingLayer()
             MainUiEvents.BikeLayerSelected -> toggleBikeLayer()
+            MainUiEvents.FreemapLayerSelected -> toggleFreemapLayer()
             // Map label scale events
             MainUiEvents.MapLabelScaleClicked -> showSheet(Sheet.MapLabelScale)
             is MainUiEvents.MapLabelScaleChanged -> previewMapLabelScale(event.factor)
@@ -908,7 +915,11 @@ class MainViewModel(
         mapCameraStore.update(session.camera)
         cameraPadding = session.cameraPadding
         _uiState.updateMapUiState {
-            it.copy(hikingLayerVisible = session.hikingLayerVisible, bikeLayerVisible = session.bikeLayerVisible)
+            it.copy(
+                hikingLayerVisible = session.hikingLayerVisible,
+                bikeLayerVisible = session.bikeLayerVisible,
+                freemapLayerVisible = session.freemapLayerVisible,
+            )
         }
         when (val feature = session.feature) {
             is FeatureSession.Gpx -> restoreGpx(feature)
@@ -1233,6 +1244,11 @@ class MainViewModel(
     private fun toggleBikeLayer() {
         analyticsService.logEvent(AnalyticsEvent.LayerSelected(Layer.BIKE))
         _uiState.updateMapUiState { it.copy(bikeLayerVisible = it.bikeLayerVisible.not()) }
+    }
+
+    private fun toggleFreemapLayer() {
+        analyticsService.logEvent(AnalyticsEvent.LayerSelected(Layer.FREEMAP))
+        _uiState.updateMapUiState { it.copy(freemapLayerVisible = it.freemapLayerVisible.not()) }
     }
 
     private fun switchGpxLayer() {

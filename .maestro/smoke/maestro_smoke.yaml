@@ -95,8 +95,10 @@ appId: ${APP_ID}
 # Layers
 - tapOn: "Layers"
 - assertVisible: "Base Map"
-- tapOn: "Satellite"
-- tapOn: "Hiking Trails"
+- tapOn:
+    id: LAYERS_ITEM_SATELLITE
+- tapOn:
+    id: LAYERS_ITEM_HIKING
 - tapOn: "Close"
 - extendedWaitUntil:
     visible:

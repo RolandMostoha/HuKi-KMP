@@ -1150,6 +1150,26 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `When FreemapLayerSelected - Then uiState has switched Freemap layer visibility`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.uiState.test {
+                awaitItem().mapUiState.freemapLayerVisible shouldBe false
+
+                viewModel.onEvent(MainUiEvents.FreemapLayerSelected)
+
+                awaitItem().mapUiState.freemapLayerVisible shouldBe true
+
+                viewModel.onEvent(MainUiEvents.FreemapLayerSelected)
+
+                awaitItem().mapUiState.freemapLayerVisible shouldBe false
+            }
+        }
+    }
+
+    @Test
     fun `When BikeLayerSelected - Then uiState has switched bike layer visibility`() {
         runTest {
             val viewModel = createViewModel(grantedPermission = true)
@@ -2753,6 +2773,18 @@ class MainViewModelTest {
             viewModel.onEvent(MainUiEvents.BikeLayerSelected)
 
             analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.LayerSelected(Layer.BIKE))
+        }
+    }
+
+    @Test
+    fun `Given Freemap layer selection - When onEvent - Then Freemap layer analytics event is logged`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MainUiEvents.FreemapLayerSelected)
+
+            analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.LayerSelected(Layer.FREEMAP))
         }
     }
 

@@ -47,10 +47,12 @@ import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
+import hu.mostoha.mobile.kmp.huki.theme.providerPillColor
 
 @Composable
 fun LayersItem(
     title: String,
+    provider: String,
     @DrawableRes imageRes: Int,
     selected: Boolean,
     modifier: Modifier = Modifier,
@@ -120,7 +122,22 @@ fun LayersItem(
             )
             LayersItemLabel(title = title, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
         }
+        LayersProviderPill(text = provider, modifier = Modifier.padding(top = Dimens.ExtraSmall))
     }
+}
+
+@Composable
+private fun LayersProviderPill(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        modifier = modifier
+            .background(providerPillColor, CircleShape)
+            .padding(horizontal = Dimens.Small, vertical = 2.dp),
+    )
 }
 
 @Composable
@@ -161,6 +178,7 @@ private fun LayersItemCheckmarkPreview() {
     HuKiTheme {
         LayersItem(
             title = "Hiking Trails",
+            provider = "openstreetmap.hu",
             imageRes = SharedRes.images.ic_layers_hiking.drawableResId,
             selected = true,
             showCheckmark = true,
@@ -175,6 +193,7 @@ private fun LayersItemPreview() {
     HuKiTheme {
         LayersItem(
             title = "Satellite",
+            provider = "Mapbox",
             imageRes = SharedRes.images.ic_layers_satellite.drawableResId,
             selected = true,
             onClick = {},

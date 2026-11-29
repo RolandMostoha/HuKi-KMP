@@ -22,4 +22,5 @@
 - Mapnik base map (`tile.openstreetmap.org`): nothing, it sends `Cache-Control: max-age` (~1 day) with a week of `stale-while-revalidate`.
 - Bike routes layer (`tile.waymarkedtrails.org/cycling`): nothing, it sends `Expires` (3 hours).
 - Hiking layer (`tile.openstreetmap.hu/tt`): add `Cache-Control` to simulate expiration dates
+- Freemap trails layer (`outdoor.tiles.freemap.sk/o/hiking`): it sends `Cache-Control: no-cache`, which is replaced by the same 14 days
 - Fix: `OverlayTileCacheInterceptor` (Android + iOS) adds `Cache-Control: max-age` of 14 days

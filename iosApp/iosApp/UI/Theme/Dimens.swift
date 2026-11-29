@@ -145,8 +145,8 @@ enum Dimens {
 
     static let discoverDetentHeight: CGFloat = 400
 
-    static let layersDetentHeight: CGFloat = 410
-    static let layersPadDetentHeight: CGFloat = 450
+    static let layersDetentHeight: CGFloat = 460
+    static let layersPadDetentHeight: CGFloat = 500
 
     static let mapLabelScaleDetentHeight: CGFloat = 200
 

@@ -20,6 +20,7 @@ class OverlayTileCachePolicyTest {
 
     companion object {
         private const val TILE_URL = "https://b.tile.openstreetmap.hu/tt/15/18011/11536.png"
+        private const val FREEMAP_TILE_URL = "https://outdoor.tiles.freemap.sk/o/hiking/14/9108/5614"
         private const val MAX_AGE_14_DAYS = "max-age=1209600"
         private val SERVER_HEADERS = mapOf("etag" to "\"52b-65e6d6ccbb680\"")
 
@@ -59,6 +60,24 @@ class OverlayTileCachePolicyTest {
                     url = "https://a.tile.openstreetmap.hu/ttszin/15/18011/11536.png",
                     code = 200,
                     headers = SERVER_HEADERS,
+                    result = null,
+                ),
+                TestCase(
+                    url = FREEMAP_TILE_URL,
+                    code = 200,
+                    headers = mapOf("Cache-Control" to "no-cache"),
+                    result = mapOf("cache-control" to MAX_AGE_14_DAYS),
+                ),
+                TestCase(
+                    url = FREEMAP_TILE_URL,
+                    code = 200,
+                    headers = SERVER_HEADERS + ("cache-control" to "no-cache"),
+                    result = SERVER_HEADERS + ("cache-control" to MAX_AGE_14_DAYS),
+                ),
+                TestCase(
+                    url = FREEMAP_TILE_URL,
+                    code = 200,
+                    headers = mapOf("cache-control" to "no-store"),
                     result = null,
                 ),
                 TestCase(

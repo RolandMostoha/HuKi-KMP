@@ -240,6 +240,12 @@ object TestTags {
     const val SUPPORT_ANIMAL_CHOOSER = "SUPPORT_ANIMAL_CHOOSER"
     const val SUPPORT_ANIMAL_CHOICE = "SUPPORT_ANIMAL_CHOICE"
 
+    const val LAYERS_ITEM = "LAYERS_ITEM"
+    const val LAYERS_ITEM_HIKING = "${LAYERS_ITEM}_HIKING"
+    const val LAYERS_ITEM_FREEMAP = "${LAYERS_ITEM}_FREEMAP"
+    const val LAYERS_ITEM_GPX = "${LAYERS_ITEM}_GPX"
+    const val LAYERS_ITEM_BIKE = "${LAYERS_ITEM}_BIKE"
+
     const val PLACE_HISTORY_SCREEN_ROOT = "PLACE_HISTORY_SCREEN_ROOT"
     const val PLACE_HISTORY_BACK_BUTTON = "PLACE_HISTORY_BACK_BUTTON"
     const val PLACE_HISTORY_LIST = "PLACE_HISTORY_LIST"
@@ -259,4 +265,6 @@ object TestTags {
     fun supportTier(animal: String) = "${SUPPORT_TIER}_$animal"
 
     fun supportAnimalChoice(animal: String) = "${SUPPORT_ANIMAL_CHOICE}_$animal"
+
+    fun layersBaseLayerItem(baseLayer: String) = "${LAYERS_ITEM}_$baseLayer"
 }

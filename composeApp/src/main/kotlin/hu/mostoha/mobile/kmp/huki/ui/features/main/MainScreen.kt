@@ -849,10 +849,12 @@ private fun MainModalBottomSheet(uiState: MainUiState, sheetState: SheetState, o
                 selectedBaseLayer = uiState.mapUiState.baseLayer,
                 isHikingLayerSelected = uiState.mapUiState.hikingLayerVisible,
                 isBikeLayerSelected = uiState.mapUiState.bikeLayerVisible,
+                isFreemapLayerSelected = uiState.mapUiState.freemapLayerVisible,
                 isGpxLayerSelected = uiState.mapUiState.gpxLayerVisible,
                 onBaseLayerSelected = { onEvent(MainUiEvents.BaseLayerSelected(it)) },
                 onHikingLayerSelected = { onEvent(MainUiEvents.HikingLayerSelected) },
                 onBikeLayerSelected = { onEvent(MainUiEvents.BikeLayerSelected) },
+                onFreemapLayerSelected = { onEvent(MainUiEvents.FreemapLayerSelected) },
                 onGpxLayerSelected = { onEvent(GpxUiEvents.GpxLayerSelected) },
                 onDismissRequest = dismissSheet,
             )

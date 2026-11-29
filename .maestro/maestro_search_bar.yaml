@@ -42,7 +42,8 @@ appId: ${APP_ID}
 
 # Import test GPX (status is Following, so any hide below is GPX-driven)
 - tapOn: "Layers"
-- tapOn: "Gpx Layer"
+- tapOn:
+    id: LAYERS_ITEM_GPX
 - runFlow:
     when:
       platform: Android
@@ -91,7 +92,8 @@ appId: ${APP_ID}
 
 # Hide the GPX layer -> SearchBar returns
 - tapOn: "Layers"
-- tapOn: "Gpx Layer"
+- tapOn:
+    id: LAYERS_ITEM_GPX
 - tapOn: "Close"
 - assertVisible:
     id: MAIN_SEARCH_BAR

@@ -9,6 +9,7 @@ object OverlayTileCachePolicy {
     private const val EXPIRES = "expires"
     private const val HTTP_OK = 200
     private const val HTTP_NOT_MODIFIED = 304
+    private const val NO_CACHE = "no-cache"
 
     private val urlPrefixes: List<Pair<String, Duration>> = OverlayLayer.entries.flatMap { layer ->
         val cacheMaxAge = layer.cacheMaxAge ?: return@flatMap emptyList()
@@ -16,9 +17,9 @@ object OverlayTileCachePolicy {
     }
 
     /**
-     * Returns [headers] extended with a `Cache-Control: max-age` for overlay tile responses, or null if unchanged.
-     * Headers the server already sends win. Never throws: it runs on every Mapbox response, and a Kotlin exception
-     * crashes iOS.
+     * Returns [headers] with a `Cache-Control: max-age` for overlay tile responses, or null if unchanged. A lifetime
+     * the server sends wins, a bare `no-cache` is replaced to skip a revalidation request per tile on every view. Never
+     * throws: it runs on every Mapbox response, and a Kotlin exception crashes iOS.
      */
     fun headersWithCacheControl(url: String, code: Int, headers: Map<String, String>): Map<String, String>? =
         runCatching { cacheHeaders(url, code, headers) }
@@ -28,9 +29,15 @@ object OverlayTileCachePolicy {
     private fun cacheHeaders(url: String, code: Int, headers: Map<String, String>): Map<String, String>? {
         if (code != HTTP_OK && code != HTTP_NOT_MODIFIED) return null
         val cacheMaxAge = urlPrefixes.firstOrNull { (prefix, _) -> url.startsWith(prefix) }?.second ?: return null
-        if (headers.keys.any { it.equals(CACHE_CONTROL, ignoreCase = true) || it.equals(EXPIRES, ignoreCase = true) }) {
-            return null
-        }
-        return headers + (CACHE_CONTROL to "max-age=${cacheMaxAge.inWholeSeconds}")
+        if (headers.any { (key, value) -> isServerLifetime(key, value) }) return null
+        return headers.filterKeys { !it.equals(CACHE_CONTROL, ignoreCase = true) } +
+            (CACHE_CONTROL to "max-age=${cacheMaxAge.inWholeSeconds}")
     }
+
+    private fun isServerLifetime(key: String, value: String): Boolean =
+        when {
+            key.equals(EXPIRES, ignoreCase = true) -> true
+            key.equals(CACHE_CONTROL, ignoreCase = true) -> !value.trim().equals(NO_CACHE, ignoreCase = true)
+            else -> false
+        }
 }

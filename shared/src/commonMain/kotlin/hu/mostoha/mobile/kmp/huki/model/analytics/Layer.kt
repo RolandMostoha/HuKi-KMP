@@ -8,4 +8,5 @@ enum class Layer(val value: String) {
     MAPNIK("mapnik"),
     HIKING("hiking"),
     BIKE("bike"),
+    FREEMAP("freemap"),
 }

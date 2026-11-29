@@ -231,6 +231,7 @@ extension MainView {
             selectedBaseLayer: uiState.mapUiState.baseLayer,
             isHikingLayerSelected: uiState.mapUiState.hikingLayerVisible,
             isBikeLayerSelected: uiState.mapUiState.bikeLayerVisible,
+            isFreemapLayerSelected: uiState.mapUiState.freemapLayerVisible,
             isGpxLayerSelected: uiState.mapUiState.gpxLayerVisible,
             onBaseLayerSelected: { baseLayer in
                 viewModel.onEvent(event: MainUiEventsBaseLayerSelected(baseLayer: baseLayer))
@@ -240,6 +241,9 @@ extension MainView {
             },
             onBikeLayerSelected: {
                 viewModel.onEvent(event: MainUiEventsBikeLayerSelected())
+            },
+            onFreemapLayerSelected: {
+                viewModel.onEvent(event: MainUiEventsFreemapLayerSelected())
             },
             onGpxLayerSelected: {
                 viewModel.onEvent(event: GpxUiEventsGpxLayerSelected())

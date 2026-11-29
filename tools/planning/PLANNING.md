@@ -35,10 +35,11 @@
 | Status | Feature                                                                                                        |
 |--------|----------------------------------------------------------------------------------------------------------------|
 | `[ ]`  | SwiftUi previews don't work atm, because of Mapbox startup init breaks it                                      |
-| `[ ]`  | iOS: Swipe gesture back handler to                                                                             |
+| `[R]`  | iOS: Swipe gesture back handler, so e.g. from Menu-Settings you could swipe from left to go back               |
 | `[ ]`  | App store preview video (optional)                                                                             |
 | `[ ]`  | App store header picture/video (optional)                                                                      |
-| `[ ]`  | iPhone duo / proper iPad support                                                                               |
+| `[R]`  | iPhone duo / proper iPad support                                                                               |
+| `[R]`  | iOS 27 SDK (Xcode 27) required from **2027-04** (ITMS-90725) → bump CI Xcode, AGENTS.md, check Mapbox          |
 | `[ ]`  | Distribution cert expires **2027-08-20** → re-export `.p12` and update the secret (or migrate to `match` then) |
 | `[?]`  | Android remove shadows from UI elements -> Material recommends separate by colors, not shadows.                |
 
@@ -55,6 +56,7 @@
 
 | Status | Scope          | Bug                                                                                                                                                                                                        |
 |--------|----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `[R]`  | RoutePlanner   | WP remover X button is too small, barely visible. Perhaps recolor to red and increase size?                                                                                                                |
 | `[ ]`  | Landscapes&OKT | Slow down the section / landscape animations, moving from section to section happens too quickly                                                                                                           |
 | `[ ]`  | GPX            | Design: Use pills for distance and travel time ![gpx_distance_time_pills.png](images/gpx_distance_time_pills.png)                                                                                          |
 | `[ ]`  | Android-Design | Theming, coloring fixes, i like ios colors more ![android_theming_ios_colors_1.png](images/android_theming_ios_colors_1.png). ![android_theming_ios_colors_2.png](images/android_theming_ios_colors_2.png) |
@@ -69,7 +71,13 @@
 
 | Status | Scope  | Task                                                                                                                                                                                                           |
 |--------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `[ ]`  | Layers | When GPX layer is clicked, raise a dialog / actions menu with: 3 most recent GPX files (+ show all) + 1 button "Import from file system". If there is no GPX in collection, raise the import flow right after. |
+| `[x]`  | Layers | Add freemap slovakia                                                                                                                                                                                           |
+| `[x]`  | Layers | Create better names for layers to make them distinguishable Mapnik-Outdoors etc.                                                                                                                               |
+| `[R]`  | Layers | Add OpenTopo as base map                                                                                                                                                                                       |
+| `[R]`  | Layers | In dark mode some of the labels are barely readable ![img.png](img.png)                                                                                                                                        |
+| `[R]`  | Layers | Update licences, add Mapnik, Freemap. Reduce WMT desc text ![img.png](img.png)                                                                                                                                 |
+| `[R]`  | Layers | For Light only maps (TuHu, Mapnik, OpenTopo), force-use light themed colors drawn on map. (or re-color them with mapbox tools and add an option to settings for light-only-maps)                               |
+| `[R]`  | Layers | When GPX layer is clicked, raise a dialog / actions menu with: 3 most recent GPX files (+ show all) + 1 button "Import from file system". If there is no GPX in collection, raise the import flow right after. |
 
 ### FEATURE: Landscape orientation
 
@@ -78,7 +86,7 @@
 | `[ ]`  | Android: Add Previews to Landscape / Tablet view                                                                               |
 | `[ ]`  | iOS-Landscape: Mapbox scale bar should be less wide (Android works fine, Mapbox had a built-in option)                         |
 | `[ ]`  | iOS-Landscape: Mode, use Glass Panel for Layers Sheets instead of full screen sheet.                                           |
-| `[ ]`  | iOS-iPad: Use overlay side panels instead of Sheets -> they show up in the center of the screen covering lots of usable space  |
+| `[R]`  | iOS-iPad: Use overlay side panels instead of Sheets -> they show up in the center of the screen covering lots of usable space  |
 | `[ ]`  | Add extra padding to floating action in iPad mode, there is a lot of space                                                     |
 | `[ ]`  | Landscapes/Categories sheet: proper landscape support on both platforms (rotation while open, detents/heights, camera padding) |
 | `[?]`  | iOS-Landscape: Move the sheet to left to match Apple Maps behavior, so Map is more visible in the right side                   |
@@ -175,6 +183,7 @@
 
 | Status | Scope  | Task                                                                                |
 |--------|--------|-------------------------------------------------------------------------------------|
+| `[ ]`  | Guides | Add more hiking trail signs ![img_1.png](img_1.png)                                 |
 | `[ ]`  | Guides | Add "Problem on route" to Guides section.                                           |
 | `[ ]`  | Guides | Add a section for "Slope coloring" and "Travel Time calculation" to Guides section. |
 
@@ -220,6 +229,22 @@ In this example, HuKI can process the stops suggested by ChatGPT and creates a r
 
 Decision: manual prompt + readable `huki.hu/route` link first (Phase 1A PoC → 1B), native AI integrations (AppFunctions, App Intents, MCP) postponed.
 
+| Status | Phase | Task                                                                                                        |
+|--------|-------|-------------------------------------------------------------------------------------------------------------|
+| `[x]`  | 1A    | Prompt + route link spec (`Name@lat,lon`, coordinates required), `AI_ROUTE_PROMPT.md`                       |
+| `[x]`  | 1A    | Android `/route` App Link → Route Planner (shared parser + mapper, Destinations snap)                       |
+| `[x]`  | 1A    | Gemini workaround: copy + `huki.hu/route-planner/import` (clipboard)                                        |
+| `[x]`  | 1A    | Test runs: ChatGPT 10/10, Gemini (copy + import), Claude                                                    |
+| `[x]`  | 1B    | iOS Universal Links (`applinks:huki.hu`) → Route Planner, import link reads `UIPasteboard`                  |
+| `[ ]`  | 1B    | Better example text                                                                                         |
+| `[ ]`  | 1B    | Better example text                                                                                         |
+| `[ ]`  | 1B    | iOS: read the clipboard once the scene is `.active`, cold start link wins over session restore / What's New |
+| `[ ]`  | 1B    | Validation (near Hungary, swapped lat/lon), web page at `huki.hu/route-planner/import`                      |
+| `[ ]`  | 1B    | Analytics, Crashlytics, Maestro E2E, state restoration of an imported plan                                  |
+| `[ ]`  | 2     | AI Route Planner screen: request field + ChatGPT / Gemini buttons, "Copy prompt for another AI"             |
+| `[ ]`  | 2     | Idea chips: food on the way, timetables, Kéktúra stamps, railways / boats, seasons (prompt lines only)      |
+| `[ ]`  | 2+    | Stroller / easy / dog routing profile (custom model + `p=` link parameter), stop notes (`d=`)               |
+
 [AI_ROUTE_PLANNER.md](AI_ROUTE_PLANNER.md)
 
 ### Hosting our own tile server for hiking layer
@@ -250,6 +275,12 @@ Decision: manual prompt + readable `huki.hu/route` link first (Phase 1A PoC → 
 ### FEATURE: Full offline mode with downloaded Mapbox layers + Hiking layer
 
 Hiking layer https://data2.openstreetmap.hu/ - TuraReteg.sqlitedb
+
+Concerns:
+
+- Can we support full offline for Hungary or region-based, GPX-based, manual user selection?
+- We have multiple vector and raster based tiles - users should select which one they want?
+- How tile servers will allow big chunks of downloads? - only allow for mapbox, or check download policy?
 
 ### FEATURE: Route recording and saving it as GPX file
 

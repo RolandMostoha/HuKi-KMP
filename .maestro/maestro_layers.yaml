@@ -14,17 +14,34 @@ appId: ${APP_ID}
     timeout: 10000
 - tapOn: "Layers"
 - assertVisible: "Base Map"
-- tapOn: "Satellite"
-- tapOn: "Hiking Trails"
-- tapOn: "Bike Routes"
-- tapOn: "Bike Routes"
-- tapOn: "TuHu"
+- tapOn:
+    id: LAYERS_ITEM_SATELLITE
+- tapOn:
+    id: LAYERS_ITEM_HIKING
+- tapOn:
+    id: LAYERS_ITEM_FREEMAP
+- tapOn:
+    id: LAYERS_ITEM_FREEMAP
 - swipe:
-    from: "TuHu"
+    from:
+      id: LAYERS_ITEM_FREEMAP
     direction: LEFT
-- tapOn: "Mapnik"
+- tapOn:
+    id: LAYERS_ITEM_BIKE
+- tapOn:
+    id: LAYERS_ITEM_BIKE
+- tapOn:
+    id: LAYERS_ITEM_TUHU
 - swipe:
-    from: "Mapnik"
+    from:
+      id: LAYERS_ITEM_TUHU
+    direction: LEFT
+- tapOn:
+    id: LAYERS_ITEM_MAPNIK
+- swipe:
+    from:
+      id: LAYERS_ITEM_MAPNIK
     direction: RIGHT
-- tapOn: "Outdoors"
+- tapOn:
+    id: LAYERS_ITEM_OUTDOORS
 - tapOn: "Close"

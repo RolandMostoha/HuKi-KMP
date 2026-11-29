@@ -25,6 +25,13 @@ val secondarySheetColor: Color
     @Composable @ReadOnlyComposable
     get() = if (LocalIsDarkTheme.current) DarkSecondarySheet else LightSecondarySheet
 
+private val LightProviderPill = Color(0xFFF2F3EC)
+private val DarkProviderPill = Color(0xFF3D4038)
+
+val providerPillColor: Color
+    @Composable @ReadOnlyComposable
+    get() = if (LocalIsDarkTheme.current) DarkProviderPill else LightProviderPill
+
 val LightMapInfoWindow = Color.White
 val DarkMapInfoWindow = Color.Black
 

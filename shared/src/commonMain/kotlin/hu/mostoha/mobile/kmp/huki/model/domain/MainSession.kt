@@ -8,6 +8,7 @@ data class MainSession(
     val myLocationStatus: MyLocationStatus,
     val hikingLayerVisible: Boolean,
     val bikeLayerVisible: Boolean,
+    val freemapLayerVisible: Boolean,
     val feature: FeatureSession?,
 )
 

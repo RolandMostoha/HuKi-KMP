@@ -3,6 +3,7 @@ import SwiftUI
 
 struct LayersItemView: View {
     let title: String
+    let provider: String
     let image: UIImage
     let selected: Bool
     var showsCheckmark = false
@@ -41,10 +42,22 @@ struct LayersItemView: View {
                     label(weight: .semibold).hidden()
                     label(weight: selected ? .semibold : .regular)
                 }
+                providerPill
             }
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var providerPill: some View {
+        Text(provider)
+            .font(.caption)
+            .fontWeight(.semibold)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2)
+            .background(Color(.tertiarySystemFill), in: .capsule)
     }
 
     private func label(weight: Font.Weight) -> some View {
@@ -62,6 +75,7 @@ struct LayersItemView: View {
     HStack {
         LayersItemView(
             title: "Hiking Trails",
+            provider: "openstreetmap.hu",
             image: SharedRes.images().ic_layers_hiking.toUIImage()!,
             selected: true,
             showsCheckmark: true,
@@ -69,6 +83,7 @@ struct LayersItemView: View {
         )
         LayersItemView(
             title: "Satellite",
+            provider: "Mapbox",
             image: SharedRes.images().ic_layers_satellite.toUIImage()!,
             selected: true,
             onClick: {}

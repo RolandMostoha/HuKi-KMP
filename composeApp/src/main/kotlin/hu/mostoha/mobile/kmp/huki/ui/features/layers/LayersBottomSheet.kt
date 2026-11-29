@@ -20,16 +20,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
+import hu.mostoha.mobile.kmp.huki.model.domain.OverlayLayer
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.theme.dividerColor
 import hu.mostoha.mobile.kmp.huki.ui.components.DragHandle
+import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.mokoString
 
 @Composable
@@ -38,10 +41,12 @@ fun LayersBottomSheet(
     selectedBaseLayer: BaseLayer,
     isHikingLayerSelected: Boolean,
     isBikeLayerSelected: Boolean,
+    isFreemapLayerSelected: Boolean,
     isGpxLayerSelected: Boolean,
     onBaseLayerSelected: (BaseLayer) -> Unit,
     onHikingLayerSelected: () -> Unit,
     onBikeLayerSelected: () -> Unit,
+    onFreemapLayerSelected: () -> Unit,
     onGpxLayerSelected: () -> Unit,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
@@ -95,9 +100,11 @@ fun LayersBottomSheet(
                 BaseLayer.entries.forEach { baseLayer ->
                     LayersItem(
                         title = mokoString(baseLayer.title),
+                        provider = baseLayer.provider,
                         imageRes = baseLayer.image.drawableResId,
                         selected = baseLayer == selectedBaseLayer,
                         onClick = { onBaseLayerSelected(baseLayer) },
+                        modifier = Modifier.testTag(TestTags.layersBaseLayerItem(baseLayer.name)),
                     )
                 }
             }
@@ -107,29 +114,50 @@ fun LayersBottomSheet(
                     color = MaterialTheme.colorScheme.dividerColor,
                 )
                 LayersSectionTitle(text = mokoString(SharedRes.strings.layers_overlay_layers_title))
-                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Large)) {
-                    LayersItem(
-                        title = mokoString(SharedRes.strings.layers_overlay_bike_title),
-                        imageRes = SharedRes.images.ic_layers_bike.drawableResId,
-                        selected = isBikeLayerSelected,
-                        showCheckmark = true,
-                        onClick = onBikeLayerSelected,
-                    )
-                    LayersItem(
-                        title = mokoString(SharedRes.strings.layers_overlay_hiking_title),
-                        imageRes = SharedRes.images.ic_layers_hiking.drawableResId,
-                        selected = isHikingLayerSelected,
-                        showCheckmark = true,
-                        onClick = onHikingLayerSelected,
-                    )
-                    LayersItem(
-                        title = mokoString(SharedRes.strings.layers_overlay_gpx_title),
-                        imageRes = SharedRes.images.ic_layers_gpx.drawableResId,
-                        selected = isGpxLayerSelected,
-                        showCheckmark = true,
-                        onClick = onGpxLayerSelected,
-                    )
-                }
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = Dimens.Large),
+            ) {
+                LayersItem(
+                    title = mokoString(SharedRes.strings.layers_overlay_hiking_title),
+                    provider = OverlayLayer.TURISTAUTAK.provider,
+                    imageRes = SharedRes.images.ic_layers_hiking.drawableResId,
+                    selected = isHikingLayerSelected,
+                    showCheckmark = true,
+                    onClick = onHikingLayerSelected,
+                    modifier = Modifier.testTag(TestTags.LAYERS_ITEM_HIKING),
+                )
+                LayersItem(
+                    title = mokoString(SharedRes.strings.layers_overlay_freemap_title),
+                    provider = OverlayLayer.FREEMAP_HIKING.provider,
+                    imageRes = SharedRes.images.ic_layers_freemap.drawableResId,
+                    selected = isFreemapLayerSelected,
+                    showCheckmark = true,
+                    onClick = onFreemapLayerSelected,
+                    modifier = Modifier.testTag(TestTags.LAYERS_ITEM_FREEMAP),
+                )
+                LayersItem(
+                    title = mokoString(SharedRes.strings.layers_overlay_gpx_title),
+                    provider = mokoString(SharedRes.strings.layers_provider_own_file),
+                    imageRes = SharedRes.images.ic_layers_gpx.drawableResId,
+                    selected = isGpxLayerSelected,
+                    showCheckmark = true,
+                    onClick = onGpxLayerSelected,
+                    modifier = Modifier.testTag(TestTags.LAYERS_ITEM_GPX),
+                )
+                LayersItem(
+                    title = mokoString(SharedRes.strings.layers_overlay_bike_title),
+                    provider = OverlayLayer.WAYMARKED_CYCLING.provider,
+                    imageRes = SharedRes.images.ic_layers_bike.drawableResId,
+                    selected = isBikeLayerSelected,
+                    showCheckmark = true,
+                    onClick = onBikeLayerSelected,
+                    modifier = Modifier.testTag(TestTags.LAYERS_ITEM_BIKE),
+                )
             }
         }
     }
@@ -157,11 +185,13 @@ private fun LayersBottomSheetPreview() {
             ),
             isHikingLayerSelected = true,
             isBikeLayerSelected = true,
+            isFreemapLayerSelected = true,
             isGpxLayerSelected = false,
             selectedBaseLayer = BaseLayer.TUHU,
             onBaseLayerSelected = {},
             onHikingLayerSelected = {},
             onBikeLayerSelected = {},
+            onFreemapLayerSelected = {},
             onGpxLayerSelected = {},
             onDismissRequest = {},
         )
