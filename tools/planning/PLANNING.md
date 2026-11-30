@@ -260,7 +260,7 @@ Decision: manual prompt + readable `huki.hu/route` link first (Phase 1A PoC → 
 
 | Goal                   | Gain       | Why                                                                                                                                                                         |
 |------------------------|------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Caching                | None       | Already solved by `OverlayTileCacheInterceptor`. Own server could set `Cache-Control` itself and drop the interceptor.                                                      |
+| Caching                | None       | Already solved by `TileHttpInterceptor`. Own server could set `Cache-Control` itself and drop the interceptor.                                                              |
 | Response time          | Medium     | Current server: HTTP/1.1, TLS 1.2, no HTTP/3, ~130 ms per tile. On weak trail signal the extra round trips add seconds to first loads. No gain offline or for cached tiles. |
 | Reliability            | Big        | Today the layer depends on a single volunteer server (Ubuntu 16.04). If it goes down, the main feature breaks.                                                              |
 | Load on the volunteers | Big        | All HuKi traffic moves off their server.                                                                                                                                    |

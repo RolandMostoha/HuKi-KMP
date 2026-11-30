@@ -2,11 +2,14 @@ import MapboxCommon
 import Shared
 
 /// Sees every Mapbox HTTP request: each one must reach its continuation, or map loading stalls.
-final class OverlayTileCacheInterceptor: HttpServiceInterceptorInterface {
+final class TileHttpInterceptor: HttpServiceInterceptorInterface {
     func onRequest(
         for request: HttpRequest,
         continuation: @escaping HttpServiceInterceptorRequestContinuation
     ) {
+        if let headers = TileUserAgentPolicy.shared.headersWithUserAgent(url: request.url, headers: request.headers) {
+            request.headers = headers
+        }
         continuation(HttpRequestOrResponse.fromHttpRequest(request))
     }
 

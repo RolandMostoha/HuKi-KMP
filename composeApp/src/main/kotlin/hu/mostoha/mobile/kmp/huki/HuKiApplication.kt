@@ -21,7 +21,7 @@ import hu.mostoha.mobile.kmp.huki.service.AnalyticsService
 import hu.mostoha.mobile.kmp.huki.service.BillingService
 import hu.mostoha.mobile.kmp.huki.service.CrashlyticsDecoratorService
 import hu.mostoha.mobile.kmp.huki.service.CrashlyticsService
-import hu.mostoha.mobile.kmp.huki.util.OverlayTileCacheInterceptor
+import hu.mostoha.mobile.kmp.huki.util.TileHttpInterceptor
 import hu.mostoha.mobile.kmp.huki.util.setDebugBuild
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
@@ -39,7 +39,7 @@ class HuKiApplication : Application() {
         AndroidComposeUiFlags.isOutOfFrameSchedulerForTextInputEventsEnabled = false
         setDebugBuild(BuildConfig.DEBUG)
         MapboxOptions.accessToken = Secrets.MAPBOX_ACCESS_TOKEN
-        HttpServiceFactory.setHttpServiceInterceptor(OverlayTileCacheInterceptor())
+        HttpServiceFactory.setHttpServiceInterceptor(TileHttpInterceptor())
 
         initKoin {
             androidContext(this@HuKiApplication)

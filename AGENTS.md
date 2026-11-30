@@ -98,7 +98,8 @@ Chores is a checklist which should be checked for every "feature complete" code 
   - **Overlays** (`OverlayLayer`, drawn in `MapUiState.visibleOverlays` order): hiking trails (`tile.openstreetmap.hu/tt`, on by default), Freemap trails (`outdoor.tiles.freemap.sk/o/hiking`, Europe-wide, off by default, zoom 9–18: 19+ needs a Freemap premium token) and bike routes (Waymarked Trails cycling, off by default).
   - **Dark mode** Outdoors → custom, graded with a LUT (tools/python/generate_dark_map_lut.py). Standard and Standard-Satellite have official dark variants.
     - `OutdoorsDarkStyle` recolors the layers the LUT can't (roads, paths, rail, water labels, hillshade) with paints solved to grade into target colours: regenerate them with `--outdoors-paints` whenever the LUT changes.
-  - **Tile cache**: Mapbox's default disk cache (1 GB). `OverlayTileCacheInterceptor` (Android + iOS) adds a 14-day `Cache-Control` to the hiking and Freemap overlay tiles, whose servers send none or `no-cache`. Details: `tools/docs/MAP_TILE_CACHE.md`.
+  - **Tile cache**: Mapbox's default disk cache (1 GB). `TileHttpInterceptor` (Android + iOS) adds a 14-day `Cache-Control` to the hiking and Freemap overlay tiles, whose servers send none or `no-cache`. Details: `tools/docs/MAP_TILE_CACHE.md`.
+  - **Tile User-Agent**: `TileHttpInterceptor` sends `HuKi/<version> (<platform>; +https://huki.hu)` (`TileUserAgentPolicy`) to every overlay and raster base map tile server. Mapbox's own requests are untouched. Android Mapbox HTTP goes through Cronet, invisible to Android Studio's Network Inspector.
 - **Location**: `LocationMonitoringService` (commonMain) is the shared location source — a `locationUpdates` stream plus a one-shot `lastKnownLocation()`.
   - Android: backed by Mapbox's `LocationService`. It uses Google's Fused Location Provider automatically when `play-services-location` is on the classpath.
   - iOS: backed by CoreLocation (`CLLocationManager`).

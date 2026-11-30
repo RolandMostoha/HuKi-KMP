@@ -13,8 +13,9 @@ import com.mapbox.common.HttpServiceInterceptorResponseContinuation
 /**
  * Sees every Mapbox HTTP request: each one must reach its continuation, or map loading stalls.
  */
-class OverlayTileCacheInterceptor : HttpServiceInterceptorInterface {
+class TileHttpInterceptor : HttpServiceInterceptorInterface {
     override fun onRequest(request: HttpRequest, continuation: HttpServiceInterceptorRequestContinuation) {
+        TileUserAgentPolicy.headersWithUserAgent(request.url, request.headers)?.let { request.headers = HashMap(it) }
         continuation.run(HttpRequestOrResponse(request))
     }
 

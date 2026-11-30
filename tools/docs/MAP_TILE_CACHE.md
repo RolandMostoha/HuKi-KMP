@@ -24,5 +24,5 @@
 - Bike routes layer (`tile.waymarkedtrails.org/cycling`): nothing, it sends `Expires` (3 hours).
 - Hiking layer (`tile.openstreetmap.hu/tt`): add `Cache-Control` to simulate expiration dates
 - Freemap trails layer (`outdoor.tiles.freemap.sk/o/hiking`): it sends `Cache-Control: no-cache`, which is replaced by the same 14 days
-- Fix: `OverlayTileCacheInterceptor` (Android + iOS) adds `Cache-Control: max-age` of 14 days
+- Fix: `TileHttpInterceptor` (Android + iOS) adds `Cache-Control: max-age` of 14 days
   - A server lifetime wins: `Expires`, a non-zero `max-age` / `s-maxage` or `no-store`. Any other `Cache-Control` (`no-cache`, `must-revalidate`, `max-age=0`) is replaced.
