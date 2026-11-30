@@ -170,9 +170,7 @@ struct MapView: View {
                     }
                     proxy.viewport?.addStatusObserver(viewportObserver)
                 }
-                .onDisappear {
-                    proxy.viewport?.removeStatusObserver(viewportObserver)
-                }
+                .onDisappear { proxy.viewport?.removeStatusObserver(viewportObserver) }
                 .accessibilityIdentifier(TestTags.shared.MAP_MAPBOX)
                 .task {
                     for await effect in mapUiEffects {
@@ -218,6 +216,7 @@ struct MapView: View {
                     cameraCenter = cameraState.center
                 }
                 .mapLabelScale(uiState.mapUiState.labelScale, map: proxy.map)
+                .outdoorsDarkStyle(baseLayer: uiState.mapUiState.baseLayer, map: proxy.map)
                 .task(id: [isBaseLabelsHidden, proxy.map != nil]) {
                     await syncBaseLabelsVisibility(proxy: proxy)
                 }

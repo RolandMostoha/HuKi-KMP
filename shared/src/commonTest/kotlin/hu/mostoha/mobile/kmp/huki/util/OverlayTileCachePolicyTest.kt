@@ -81,6 +81,30 @@ class OverlayTileCachePolicyTest {
                     result = null,
                 ),
                 TestCase(
+                    url = FREEMAP_TILE_URL,
+                    code = 200,
+                    headers = mapOf("Cache-Control" to "no-cache, must-revalidate"),
+                    result = mapOf("cache-control" to MAX_AGE_14_DAYS),
+                ),
+                TestCase(
+                    url = FREEMAP_TILE_URL,
+                    code = 200,
+                    headers = mapOf("Cache-Control" to "public, no-cache"),
+                    result = mapOf("cache-control" to MAX_AGE_14_DAYS),
+                ),
+                TestCase(
+                    url = FREEMAP_TILE_URL,
+                    code = 200,
+                    headers = mapOf("Cache-Control" to "public, s-maxage=300"),
+                    result = null,
+                ),
+                TestCase(
+                    url = FREEMAP_TILE_URL,
+                    code = 200,
+                    headers = mapOf("Cache-Control" to "no-cache, max-age=0"),
+                    result = mapOf("cache-control" to MAX_AGE_14_DAYS),
+                ),
+                TestCase(
                     url = "https://tile.waymarkedtrails.org/cycling/15/18011/11536.png",
                     code = 200,
                     headers = SERVER_HEADERS,

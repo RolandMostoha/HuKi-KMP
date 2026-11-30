@@ -65,6 +65,7 @@ import hu.mostoha.mobile.kmp.huki.features.main.MainUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.OktUiEvents
 import hu.mostoha.mobile.kmp.huki.features.map.MapUiEffects
 import hu.mostoha.mobile.kmp.huki.features.map.MapUiState
+import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.CameraTarget
 import hu.mostoha.mobile.kmp.huki.model.domain.ContentPadding
 import hu.mostoha.mobile.kmp.huki.model.mapper.MarkerIcons
@@ -306,6 +307,7 @@ fun MapContent(
                 }
             }
             BaseLabelsVisibilityEffect(isHidden = mapUiState.isBaseLabelsHidden)
+            OutdoorsDarkStyleEffect(isActive = isDarkMode && mapUiState.baseLayer == BaseLayer.OUTDOORS)
             mapUiState.landscapes?.let { landscapes ->
                 LandscapesLayer(landscapes = landscapes, onEvent = onEvent)
             }

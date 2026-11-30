@@ -23,6 +23,10 @@ we want. Solve for it with:
 
     python3 tools/python/generate_dark_map_lut.py --solve '#6BBA6F'
 
+`OutdoorsDarkStyle.kt` recolors a few style layers the same way; print its paint constants with:
+
+    python3 tools/python/generate_dark_map_lut.py --outdoors-paints
+
 Note the LUT cuts saturation to `SATURATION_SCALE`, so vivid targets are outside its output gamut
 and the solver returns the closest reachable colour, printing both so the gap is visible.
 """
@@ -95,6 +99,54 @@ DARK_INK_LIFT = 0.9
 DARK_INK_TINT_RELIEF = 1.0
 
 
+# Transit / POI labels and badges (hsl(230, 50%, 60%)) share their lightness with the green fills, so
+# saturated non-green colours below the cap count as ink and land on a light, still coloured tone.
+# The cap keeps water-shadow hsl(224, 79%, 69%) and the lighter fills dark.
+COLORED_INK_MIN_LIGHTNESS = 0.60
+COLORED_INK_MAX_LIGHTNESS = 0.68
+COLORED_INK_MIN_SATURATION = 0.25
+COLORED_INK_FULL_SATURATION = 0.40
+COLORED_INK_GREEN_HUES = (60, 140)
+COLORED_INK_GREEN_FEATHER = 15
+COLORED_INK_TARGET = 0.76
+COLORED_INK_SATURATION_SCALE = 0.6
+
+
+# POI and peak labels (hsl(340, 10%, 38%)) and the POI icon discs (about hsl(330, 9%, 50%)) are a
+# pinkish grey too dull for the colored ink rule, so they landed on a mid grey that sinks into the
+# lighter roads. Contours and buildings are the same grey at hue 50-60, so only this hue band lifts.
+GREY_INK_HUES = (300, 20)
+GREY_INK_HUE_FEATHER = 15
+GREY_INK_MIN_SATURATION = 0.03
+GREY_INK_MAX_LIGHTNESS = 0.52
+GREY_INK_FADE_LIGHTNESS = 0.58
+
+
+def smoothstep(edge0, edge1, x):
+    t = max(0.0, min(1.0, (x - edge0) / (edge1 - edge0)))
+    return t * t * (3 - 2 * t)
+
+
+def colored_inkiness(hue, saturation, lightness):
+    low, high = COLORED_INK_GREEN_HUES
+    green = smoothstep(low - COLORED_INK_GREEN_FEATHER, low, hue) * (
+        1 - smoothstep(high, high + COLORED_INK_GREEN_FEATHER, hue)
+    )
+    vivid = smoothstep(COLORED_INK_MIN_SATURATION, COLORED_INK_FULL_SATURATION, saturation)
+    dark_enough = 1 - smoothstep(COLORED_INK_MIN_LIGHTNESS, COLORED_INK_MAX_LIGHTNESS, lightness)
+    return (1 - green) * vivid * dark_enough
+
+
+def grey_inkiness(hue, saturation, lightness):
+    start, end = GREY_INK_HUES
+    # The band wraps through 0: hues between its ends are outside it
+    outside = 0 if hue >= start or hue <= end else min(hue - end, start - hue)
+    in_band = 1 - smoothstep(0, GREY_INK_HUE_FEATHER, outside)
+    tinted = smoothstep(0, GREY_INK_MIN_SATURATION, saturation)
+    dark_enough = 1 - smoothstep(GREY_INK_MAX_LIGHTNESS, GREY_INK_FADE_LIGHTNESS, lightness)
+    return in_band * tinted * dark_enough
+
+
 def darken(r, g, b):
     hue, saturation, lightness = rgb_to_hsl(r, g, b)
 
@@ -109,6 +161,11 @@ def darken(r, g, b):
 
     muted = saturation * SATURATION_SCALE
     tint_amount = TINT_AMOUNT * (1 - DARK_INK_TINT_RELIEF * inkiness)
+
+    colored = max(colored_inkiness(hue, saturation, lightness), grey_inkiness(hue, saturation, lightness))
+    inverted = max(inverted, inverted * (1 - colored) + COLORED_INK_TARGET * colored)
+    muted = muted * (1 - colored) + saturation * COLORED_INK_SATURATION_SCALE * colored
+    tint_amount *= 1 - colored
 
     out = hsl_to_rgb(hue, muted, inverted)
 
@@ -238,8 +295,28 @@ def solve(target):
     return best[1], best[2]
 
 
+# The colours OutdoorsDarkStyle.kt's paints render as; `--outdoors-paints` solves them into its constants.
+OUTDOORS_DARK_TARGETS = {
+    "ROAD_FILL": "#3d4047",
+    "ROAD_FILL_MINOR": "#33363b",
+    "ROAD_CASING": "#000000",
+    "MOTORWAY": "#8a5e48",
+    "TRUNK": "#7d6843",
+    "PATH_CASING": "#6b6f77",
+    "RAIL": "#80838a",
+    "RAIL_LOW_ZOOM": "#4b504c",
+    "WATER_LABEL": "#9fc6ea",
+    "HILLSHADE_SHADOW": "#000000",
+    "HILLSHADE_HIGHLIGHT": "#9a9ea6",
+}
+
+
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "--solve":
+    if len(sys.argv) == 2 and sys.argv[1] == "--outdoors-paints":
+        for name, target in OUTDOORS_DARK_TARGETS.items():
+            source, _ = solve(parse_hex(target))
+            print(f'    private const val {name} = "{format_hex(tuple(c / 255 for c in source))}"')
+    elif len(sys.argv) == 3 and sys.argv[1] == "--solve":
         wanted = parse_hex(sys.argv[2])
         source, graded = solve(wanted)
         source = tuple(channel / 255 for channel in source)

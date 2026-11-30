@@ -17,16 +17,17 @@ struct OverlaysMapContent: MapContent {
             SlotLayer(id: outdoorsSlotId)
                 .position(.below(MapConstants.shared.OUTDOORS_HIKING_LAYER_BELOW_ID))
         }
-        // Own ids per slot and raster base map, so switching re-adds the layers above the new base layer.
+        // Own ids per slot and raster base map, so switching re-adds the layers above the new base layer. The overlay
+        // list is in the ids too: a layer added later lands at the anchor, not after its siblings, so all are re-added
         ForEvery(overlays, id: \.layerId) { overlay in
             switch baseLayer {
             case .outdoors:
-                rasterLayer(overlay, id: "\(overlay.layerId)-outdoors")
+                rasterLayer(overlay, id: layerId(overlay, placement: "outdoors"))
                     .slot(Slot(stringLiteral: outdoorsSlotId))
             case .tuhu, .mapnik, .openTopo:
-                rasterLayer(overlay, id: "\(overlay.layerId)-\(baseLayer.rasterBaseMap?.id ?? "raster")")
+                rasterLayer(overlay, id: layerId(overlay, placement: baseLayer.rasterBaseMap?.id ?? "raster"))
             default:
-                rasterLayer(overlay, id: overlay.layerId)
+                rasterLayer(overlay, id: layerId(overlay, placement: "middle"))
                     .slot(.middle)
             }
         }
@@ -43,6 +44,11 @@ struct OverlaysMapContent: MapContent {
         // RasterSource has no attribution modifier
         source.attribution = overlay.attribution
         return source
+    }
+
+    private func layerId(_ overlay: OverlayLayer, placement: String) -> String {
+        let order = overlays.map(\.layerId).joined(separator: "+")
+        return "\(overlay.layerId)-\(placement)-\(order)"
     }
 
     private func rasterLayer(_ overlay: OverlayLayer, id: String) -> RasterLayer {

@@ -9,7 +9,8 @@ object OverlayTileCachePolicy {
     private const val EXPIRES = "expires"
     private const val HTTP_OK = 200
     private const val HTTP_NOT_MODIFIED = 304
-    private const val NO_CACHE = "no-cache"
+    private const val NO_STORE = "no-store"
+    private val maxAgeDirectives = setOf("max-age", "s-maxage")
 
     private val urlPrefixes: List<Pair<String, Duration>> = OverlayLayer.entries.flatMap { layer ->
         val cacheMaxAge = layer.cacheMaxAge ?: return@flatMap emptyList()
@@ -18,8 +19,8 @@ object OverlayTileCachePolicy {
 
     /**
      * Returns [headers] with a `Cache-Control: max-age` for overlay tile responses, or null if unchanged. A lifetime
-     * the server sends wins, a bare `no-cache` is replaced to skip a revalidation request per tile on every view. Never
-     * throws: it runs on every Mapbox response, and a Kotlin exception crashes iOS.
+     * the server sends wins, one without (e.g. `no-cache`) is replaced to skip a revalidation request per tile.
+     * Never throws: it runs on every Mapbox response, and a Kotlin exception crashes iOS.
      */
     fun headersWithCacheControl(url: String, code: Int, headers: Map<String, String>): Map<String, String>? =
         runCatching { cacheHeaders(url, code, headers) }
@@ -37,7 +38,13 @@ object OverlayTileCachePolicy {
     private fun isServerLifetime(key: String, value: String): Boolean =
         when {
             key.equals(EXPIRES, ignoreCase = true) -> true
-            key.equals(CACHE_CONTROL, ignoreCase = true) -> !value.trim().equals(NO_CACHE, ignoreCase = true)
+            key.equals(CACHE_CONTROL, ignoreCase = true) -> value.split(",").any(::isLifetimeDirective)
             else -> false
         }
+
+    private fun isLifetimeDirective(directive: String): Boolean {
+        val name = directive.substringBefore("=").trim().lowercase()
+        val seconds = directive.substringAfter("=", missingDelimiterValue = "").trim().toLongOrNull()
+        return name == NO_STORE || (name in maxAgeDirectives && seconds != null && seconds > 0)
+    }
 }
