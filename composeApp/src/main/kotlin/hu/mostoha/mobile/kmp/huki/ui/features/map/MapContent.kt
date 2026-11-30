@@ -88,6 +88,7 @@ import hu.mostoha.mobile.kmp.huki.model.mapper.zoom
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.LocalIsDarkTheme
 import hu.mostoha.mobile.kmp.huki.theme.LocalThemedContext
+import hu.mostoha.mobile.kmp.huki.theme.MapInkTheme
 import hu.mostoha.mobile.kmp.huki.theme.MapLighting
 import hu.mostoha.mobile.kmp.huki.theme.SharedDimens.MY_LOCATION_PUCK_SCALE
 import hu.mostoha.mobile.kmp.huki.theme.SlopeColorScale
@@ -132,7 +133,7 @@ fun MapContent(
     )
     val insetPadding = WindowInsets.safeDrawing.asPaddingValues()
     val isDarkMode = LocalIsDarkTheme.current
-    val themedContext = LocalThemedContext.current ?: LocalContext.current
+    val isDarkMap = mapUiState.baseLayer.isDarkMap(isDarkMode)
     val mapViewportState = rememberMapViewportState {
         setCameraOptions(MapConstants.HUNGARY_CAMERA_POSITION.toCameraOptions())
     }
@@ -262,84 +263,87 @@ fun MapContent(
                 )
             },
         ) {
-            val primaryColor = mokoColor(SharedRes.colors.primary)
-            val mapStrokeColor = mokoColor(SharedRes.colors.mapStroke)
-            val accuracyRingColor = mokoColor(SharedRes.colors.accuracyRing)
+            MapInkTheme(isDarkMap = isDarkMap) {
+                val primaryColor = mokoColor(SharedRes.colors.primary)
+                val mapStrokeColor = mokoColor(SharedRes.colors.mapStroke)
+                val accuracyRingColor = mokoColor(SharedRes.colors.accuracyRing)
+                val mapContext = LocalThemedContext.current ?: LocalContext.current
 
-            MapEffect(Unit) { mapView ->
-                mapView.mapboxMap.subscribeStyleLoaded { styleLoaded.complete(Unit) }
-                if (mapView.mapboxMap.isStyleLoaded()) styleLoaded.complete(Unit)
-                mapView.location.updateSettings {
-                    enabled = true
-                    puckBearingEnabled = true
-                    puckBearing = PuckBearing.HEADING
-                    showAccuracyRing = true
-                }
-                val positionListener = object : OnIndicatorPositionChangedListener {
-                    override fun onIndicatorPositionChanged(point: Point) {
-                        onEvent(MainUiEvents.MyLocationReceived)
-                        mapView.location.removeOnIndicatorPositionChangedListener(this)
+                MapEffect(Unit) { mapView ->
+                    mapView.mapboxMap.subscribeStyleLoaded { styleLoaded.complete(Unit) }
+                    if (mapView.mapboxMap.isStyleLoaded()) styleLoaded.complete(Unit)
+                    mapView.location.updateSettings {
+                        enabled = true
+                        puckBearingEnabled = true
+                        puckBearing = PuckBearing.HEADING
+                        showAccuracyRing = true
+                    }
+                    val positionListener = object : OnIndicatorPositionChangedListener {
+                        override fun onIndicatorPositionChanged(point: Point) {
+                            onEvent(MainUiEvents.MyLocationReceived)
+                            mapView.location.removeOnIndicatorPositionChangedListener(this)
+                        }
+                    }
+                    mapView.location.addOnIndicatorPositionChangedListener(positionListener)
+                    mapView.viewport.addStatusObserver { from, to, reason ->
+                        Logger.d { "Mapbox: Viewport status: from=$from, to=$to, reason=$reason" }
+                        if (from.isFollow() && (to.isIdle() || to.isOverview())) {
+                            onEvent(MainUiEvents.FollowingDisabled)
+                        }
+                        mapView.viewport.releaseFinishedFollowTransition(to, reason)
                     }
                 }
-                mapView.location.addOnIndicatorPositionChangedListener(positionListener)
-                mapView.viewport.addStatusObserver { from, to, reason ->
-                    Logger.d { "Mapbox: Viewport status: from=$from, to=$to, reason=$reason" }
-                    if (from.isFollow() && (to.isIdle() || to.isOverview())) {
-                        onEvent(MainUiEvents.FollowingDisabled)
-                    }
-                    mapView.viewport.releaseFinishedFollowTransition(to, reason)
+                MapEffect(mapUiState.labelScale) { mapView ->
+                    mapView.mapboxMap.symbolScaleBehavior = mapUiState.labelScale.toSymbolScaleBehavior()
                 }
-            }
-            MapEffect(mapUiState.labelScale) { mapView ->
-                mapView.mapboxMap.symbolScaleBehavior = mapUiState.labelScale.toSymbolScaleBehavior()
-            }
-            MapEffect(isDarkMode) { mapView ->
-                mapView.location.updateSettings {
-                    locationPuck = LocationPuck2D(
-                        topImage = themedContext.toImageHolder(SharedRes.images.ic_my_location_top_image),
-                        bearingImage = themedContext.toImageHolder(SharedRes.images.ic_my_location_bearing),
-                        shadowImage = themedContext.toImageHolder(SharedRes.images.ic_my_location_shadow),
-                        scaleExpression = literal(MY_LOCATION_PUCK_SCALE).toJson(),
+                MapEffect(isDarkMap) { mapView ->
+                    mapView.location.updateSettings {
+                        locationPuck = LocationPuck2D(
+                            topImage = mapContext.toImageHolder(SharedRes.images.ic_my_location_top_image),
+                            bearingImage = mapContext.toImageHolder(SharedRes.images.ic_my_location_bearing),
+                            shadowImage = mapContext.toImageHolder(SharedRes.images.ic_my_location_shadow),
+                            scaleExpression = literal(MY_LOCATION_PUCK_SCALE).toJson(),
+                        )
+                        this.accuracyRingColor = accuracyRingColor.toArgb()
+                        // A transparent border hides the whole accuracy ring in Mapbox, so the fill color masks it
+                        this.accuracyRingBorderColor = accuracyRingColor.toArgb()
+                    }
+                }
+                BaseLabelsVisibilityEffect(isHidden = mapUiState.isBaseLabelsHidden)
+                OutdoorsDarkStyleEffect(isActive = isDarkMode && mapUiState.baseLayer == BaseLayer.OUTDOORS)
+                mapUiState.landscapes?.let { landscapes ->
+                    LandscapesLayer(landscapes = landscapes, onEvent = onEvent)
+                }
+                mapUiState.okt?.let { okt ->
+                    OktLayer(okt = okt, onEvent = onEvent)
+                }
+                if (mapUiState.gpxLayerVisible) {
+                    GpxLayer(
+                        mapUiState = mapUiState,
+                        onEvent = onEvent,
+                        routeColor = primaryColor,
+                        routeStrokeColor = mapStrokeColor,
+                        isDarkMap = isDarkMap,
                     )
-                    this.accuracyRingColor = accuracyRingColor.toArgb()
-                    // A transparent border hides the whole accuracy ring in Mapbox, so the fill color masks it instead
-                    this.accuracyRingBorderColor = accuracyRingColor.toArgb()
                 }
+                if (mapUiState.routePlan != null || mapUiState.routePlanMarkers.isNotEmpty()) {
+                    RoutePlanLayer(
+                        routePlan = mapUiState.routePlan,
+                        markers = mapUiState.routePlanMarkers,
+                        selectedMarker = mapUiState.selectedRoutePlanMarker,
+                        isRoutePlanLoading = mapUiState.isRoutePlanLoading,
+                        routeColor = primaryColor,
+                        routeStrokeColor = mapStrokeColor,
+                        onMarkerDropped = { from, to -> onEvent(MainUiEvents.RoutePlanMarkerDragged(from, to)) },
+                        onMarkerClick = { onEvent(MainUiEvents.RoutePlanMarkerClicked(it)) },
+                    )
+                }
+                PlaceMarkersLayer(mapUiState = mapUiState, onEvent = onEvent)
             }
-            BaseLabelsVisibilityEffect(isHidden = mapUiState.isBaseLabelsHidden)
-            OutdoorsDarkStyleEffect(isActive = isDarkMode && mapUiState.baseLayer == BaseLayer.OUTDOORS)
-            mapUiState.landscapes?.let { landscapes ->
-                LandscapesLayer(landscapes = landscapes, onEvent = onEvent)
-            }
-            mapUiState.okt?.let { okt ->
-                OktLayer(okt = okt, onEvent = onEvent)
-            }
-            if (mapUiState.gpxLayerVisible) {
-                GpxLayer(
-                    mapUiState = mapUiState,
-                    onEvent = onEvent,
-                    routeColor = primaryColor,
-                    routeStrokeColor = mapStrokeColor,
-                    isDarkMode = isDarkMode,
-                )
-            }
-            if (mapUiState.routePlan != null || mapUiState.routePlanMarkers.isNotEmpty()) {
-                RoutePlanLayer(
-                    routePlan = mapUiState.routePlan,
-                    markers = mapUiState.routePlanMarkers,
-                    selectedMarker = mapUiState.selectedRoutePlanMarker,
-                    isRoutePlanLoading = mapUiState.isRoutePlanLoading,
-                    routeColor = primaryColor,
-                    routeStrokeColor = mapStrokeColor,
-                    onMarkerDropped = { from, to -> onEvent(MainUiEvents.RoutePlanMarkerDragged(from, to)) },
-                    onMarkerClick = { onEvent(MainUiEvents.RoutePlanMarkerClicked(it)) },
-                )
-            }
-            PlaceMarkersLayer(mapUiState = mapUiState, onEvent = onEvent)
         }
         MapAltitude(
             altitude = altitude,
-            isDarkMap = mapUiState.baseLayer.isDarkMap(isDarkMode),
+            isDarkMap = isDarkMap,
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(insetPadding)
@@ -451,7 +455,7 @@ private fun GpxLayer(
     onEvent: (MainUiEvents) -> Unit,
     routeColor: Color,
     routeStrokeColor: Color,
-    isDarkMode: Boolean,
+    isDarkMap: Boolean,
 ) {
     val gpxDetails = mapUiState.gpxDetails ?: return
     if (mapUiState.gpxRouteVisible) {
@@ -492,10 +496,10 @@ private fun GpxLayer(
     WaypointMarkerOrder.sort(gpxDetails.waypoints).forEach { waypoint ->
         val jelSymbol = MarkerIcons.waypointJelSymbol(waypoint.type, gpxDetails.jelSymbol)
         val waypointIconImage = if (jelSymbol != null) {
-            rememberJelMarkerIconImage(MarkerIcons.jelMarkerFrame(isDarkMode, mapUiState.baseLayer), jelSymbol)
+            rememberJelMarkerIconImage(MarkerIcons.jelMarkerFrame(isDarkMap, mapUiState.baseLayer), jelSymbol)
         } else {
-            val symbol = MarkerIcons.waypointSymbol(waypoint.type, isDarkMode, mapUiState.baseLayer)
-            rememberIconImage(key = symbol to isDarkMode, painter = mokoPainter(symbol))
+            val symbol = MarkerIcons.waypointSymbol(waypoint.type, isDarkMap, mapUiState.baseLayer)
+            rememberIconImage(key = symbol to isDarkMap, painter = mokoPainter(symbol))
         }
         PointAnnotation(waypoint.location.toPoint()) {
             interactionsState.onClicked {

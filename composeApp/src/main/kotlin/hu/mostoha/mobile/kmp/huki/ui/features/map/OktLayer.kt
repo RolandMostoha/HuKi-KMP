@@ -58,6 +58,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.OktMarkerType
 import hu.mostoha.mobile.kmp.huki.model.mapper.toInfoWindowTitle
 import hu.mostoha.mobile.kmp.huki.model.mapper.toLocation
 import hu.mostoha.mobile.kmp.huki.model.mapper.toPoint
+import hu.mostoha.mobile.kmp.huki.theme.AppThemeOnMap
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.theme.MapLighting
@@ -139,10 +140,12 @@ fun OktLayer(okt: OktUiState, onEvent: (OktUiEvents) -> Unit) {
                     .priority(MapConstants.INFO_WINDOW_PRIORITY.toLong())
                     .build(),
             ) {
-                OktInfoWindow(
-                    info = info,
-                    onPlaceDetailsClick = { onEvent(OktUiEvents.OktInfoWindowPlaceDetailsClicked) },
-                )
+                AppThemeOnMap {
+                    OktInfoWindow(
+                        info = info,
+                        onPlaceDetailsClick = { onEvent(OktUiEvents.OktInfoWindowPlaceDetailsClicked) },
+                    )
+                }
             }
         }
     }

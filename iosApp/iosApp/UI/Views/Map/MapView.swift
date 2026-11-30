@@ -29,6 +29,10 @@ struct MapView: View {
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
 
     private var isDarkMode: Bool { colorScheme == .dark }
+    /// Light-only base maps keep light markers and lines, whatever the app theme is.
+    var mapColorScheme: ColorScheme {
+        uiState.mapUiState.baseLayer.isDarkMap(isDarkMode: isDarkMode) ? .dark : .light
+    }
 
     private let viewportObserver = ViewportObserver()
     private let strings = Strings()
@@ -68,32 +72,32 @@ struct MapView: View {
                         return true
                     }
                     if let landscapes = uiState.mapUiState.landscapes {
-                        LandscapesMapContent(strings: strings, landscapes: landscapes, isDarkMode: isDarkMode,
-                                             onEvent: onLandscapesEvent)
+                        LandscapesMapContent(strings: strings, landscapes: landscapes,
+                                             isDarkMode: mapColorScheme == .dark, onEvent: onLandscapesEvent)
                     }
                     OverlaysMapContent(baseLayer: uiState.mapUiState.baseLayer,
                                        overlays: uiState.mapUiState.visibleOverlays)
                     if let okt = uiState.mapUiState.okt {
                         OktMapContent(
                             strings: strings,
-                            okt: okt, colorScheme: colorScheme,
+                            okt: okt, colorScheme: mapColorScheme,
                             onLineClicked: onOktLineClicked,
                             onMarkerClicked: onOktMarkerClicked,
                             onInfoWindowPlaceDetailsClicked: onOktInfoWindowPlaceDetailsClicked
                         )
                     }
-                    PlaceMarkersMapContent(mapUiState: uiState.mapUiState, colorScheme: colorScheme,
+                    PlaceMarkersMapContent(mapUiState: uiState.mapUiState, colorScheme: mapColorScheme,
                                            onRouteStopClicked: onRouteStopClicked)
                     if uiState.mapUiState.gpxLayerVisible, let gpxDetails = uiState.mapUiState.gpxDetails {
                         if uiState.mapUiState.gpxRouteVisible {
-                            GpxRouteMapContent(gpxDetails: gpxDetails, colorScheme: colorScheme,
+                            GpxRouteMapContent(gpxDetails: gpxDetails, colorScheme: mapColorScheme,
                                                slopeColorsVisible: uiState.mapUiState.gpxSlopeColorsVisible)
                         }
                         GpxWaypointsMapContent(
                             waypoints: gpxDetails.waypoints,
                             jelSymbol: gpxDetails.jelSymbol,
                             baseLayer: uiState.mapUiState.baseLayer,
-                            colorScheme: colorScheme,
+                            colorScheme: mapColorScheme,
                             onWaypointClicked: onWaypointClicked
                         )
                         ForEvery(uiState.mapUiState.distanceInfoWindows, id: \.id) { info in
@@ -123,22 +127,14 @@ struct MapView: View {
                     }
                     if isRoutePlanVisible {
                         RoutePlanMapContent(
-                            mapUiState: uiState.mapUiState, colorScheme: colorScheme,
+                            mapUiState: uiState.mapUiState, colorScheme: mapColorScheme,
                             onMarkerDragChanged: { isDraggingRoutePlanMarker = $0 },
                             onMarkerDropped: { dropRoutePlanMarker($0, from: $1, to: $2, map: proxy.map) },
                             onMarkerTapped: { onRoutePlanMarkerClicked($0.location) }
                         )
                     }
                     if uiState.myLocationState.permissionState == PermissionState.granted {
-                        Puck2D(bearing: PuckBearingSource.puck)
-                            .showsAccuracyRing(true)
-                            .accuracyRingColor(SharedRes.colors().accuracyRing.getUIColor())
-                            // A transparent border hides the whole accuracy ring, so the fill color masks it instead
-                            .accuracyRingBorderColor(SharedRes.colors().accuracyRing.getUIColor())
-                            .topImage(SharedRes.images().ic_my_location_top_image.appearanceImage(for: colorScheme))
-                            .bearingImage(SharedRes.images().ic_my_location_bearing.appearanceImage(for: colorScheme))
-                            .shadowImage(SharedRes.images().ic_my_location_shadow.appearanceImage(for: colorScheme))
-                            .scale(SharedDimens.shared.MY_LOCATION_PUCK_SCALE)
+                        myLocationPuck
                     }
                 }
                 .mapStyle(uiState.mapUiState.baseLayer.mapStyle(isDarkMode: isDarkMode))
@@ -274,6 +270,7 @@ struct MapView: View {
 }
 
 extension MapView {
+
     // Mirrors the Mapbox compass: always shown while the live compass drives the bearing,
     // otherwise only once the camera is rotated away from north.
     var isCompassVisible: Bool {

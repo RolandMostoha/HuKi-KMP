@@ -132,6 +132,7 @@ struct LandscapesMapContent: MapContent {
                     .accessibilityAddTraits(.isButton)
                     .accessibilityLabel(destination.name)
                     .accessibilityIdentifier(TestTags.shared.LANDSCAPES_DESTINATION_MARKER)
+                    .environment(\.colorScheme, isDarkMode ? .dark : .light)
             }
             .allowOverlap(true)
             .allowOverlapWithPuck(true)

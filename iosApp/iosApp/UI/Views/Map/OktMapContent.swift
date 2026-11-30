@@ -61,6 +61,7 @@ struct OktMapContent: MapContent {
                     }
                     .accessibilityAddTraits(.isButton)
                     .accessibilityLabel(strings.get(desc: marker.toInfoWindowTitle()))
+                    .environment(\.colorScheme, colorScheme)
             }
             .allowOverlap(true)
             .allowOverlapWithPuck(true)

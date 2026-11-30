@@ -18,6 +18,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.DistanceInfoWindowData
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxDetails
 import hu.mostoha.mobile.kmp.huki.model.domain.WaypointType
 import hu.mostoha.mobile.kmp.huki.model.mapper.toPoint
+import hu.mostoha.mobile.kmp.huki.theme.AppThemeOnMap
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.SharedDimens
 
@@ -62,9 +63,11 @@ fun DistanceInfoWindowAnnotation(
             .ignoreCameraPadding(true)
             .build(),
     ) {
-        DistanceInfoWindow(
-            info = info,
-            modifier = modifier.clickable { onEvent(GpxUiEvents.DistanceInfoWindowDismissed) },
-        )
+        AppThemeOnMap {
+            DistanceInfoWindow(
+                info = info,
+                modifier = modifier.clickable { onEvent(GpxUiEvents.DistanceInfoWindowDismissed) },
+            )
+        }
     }
 }

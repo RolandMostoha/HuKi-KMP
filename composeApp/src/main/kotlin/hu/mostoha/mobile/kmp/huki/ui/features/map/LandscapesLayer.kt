@@ -61,10 +61,13 @@ import hu.mostoha.mobile.kmp.huki.features.map.LandscapesUiState
 import hu.mostoha.mobile.kmp.huki.model.domain.Destination
 import hu.mostoha.mobile.kmp.huki.model.domain.DestinationType
 import hu.mostoha.mobile.kmp.huki.model.domain.Landscape
+import hu.mostoha.mobile.kmp.huki.model.domain.ThemeMode
 import hu.mostoha.mobile.kmp.huki.model.mapper.toPoint
+import hu.mostoha.mobile.kmp.huki.theme.AppThemeOnMap
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.theme.LocalIsDarkTheme
+import hu.mostoha.mobile.kmp.huki.theme.MapInkTheme
 import hu.mostoha.mobile.kmp.huki.theme.MapLighting
 import hu.mostoha.mobile.kmp.huki.theme.OutdoorsColorTheme
 import hu.mostoha.mobile.kmp.huki.util.MapConstants
@@ -143,12 +146,14 @@ fun LandscapesLayer(landscapes: LandscapesUiState, onEvent: (LandscapesUiEvents)
                     .priority(MapConstants.INFO_WINDOW_PRIORITY.toLong())
                     .build(),
             ) {
-                DestinationInfoWindow(
-                    destination = destination,
-                    onPlaceDetailsClick = { onEvent(LandscapesUiEvents.LandscapesInfoWindowPlaceDetailsClicked) },
-                    onRouteClick = { onEvent(LandscapesUiEvents.LandscapesInfoWindowRouteClicked) },
-                    onWebsiteClick = { onEvent(LandscapesUiEvents.LandscapesInfoWindowWebsiteClicked) },
-                )
+                AppThemeOnMap {
+                    DestinationInfoWindow(
+                        destination = destination,
+                        onPlaceDetailsClick = { onEvent(LandscapesUiEvents.LandscapesInfoWindowPlaceDetailsClicked) },
+                        onRouteClick = { onEvent(LandscapesUiEvents.LandscapesInfoWindowRouteClicked) },
+                        onWebsiteClick = { onEvent(LandscapesUiEvents.LandscapesInfoWindowWebsiteClicked) },
+                    )
+                }
             }
         }
     }
@@ -376,6 +381,24 @@ private fun DestinationMarkerViewPreview() {
             DestinationMarkerView(type = DestinationType.RIVER, isSelected = true)
             DestinationMarkerView(type = DestinationType.PEAK, isSelected = false)
             DestinationMarkerView(type = DestinationType.CAVE, isSelected = true)
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun DestinationMarkerViewLightOnlyMapPreview() {
+    HuKiTheme(themeMode = ThemeMode.DARK) {
+        MapInkTheme(isDarkMap = false) {
+            Row(
+                modifier = Modifier
+                    .background(Color.White)
+                    .padding(Dimens.Large),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
+            ) {
+                DestinationMarkerView(type = DestinationType.RIVER, isSelected = false)
+                DestinationMarkerView(type = DestinationType.PEAK, isSelected = true)
+            }
         }
     }
 }

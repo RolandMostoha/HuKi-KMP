@@ -43,6 +43,7 @@ struct RoutePlanMapContent: MapContent {
                     onDropped: { from, target in onMarkerDropped(waypoint, from, target) },
                     onTapped: { onMarkerTapped(waypoint) }
                 )
+                .environment(\.colorScheme, colorScheme)
             }
             .allowOverlap(true)
             .allowOverlapWithPuck(true)

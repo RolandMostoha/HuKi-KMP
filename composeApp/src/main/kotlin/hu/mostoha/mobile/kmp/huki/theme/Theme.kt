@@ -26,6 +26,13 @@ val LocalIsDarkTheme = staticCompositionLocalOf { false }
  */
 val LocalThemedContext = staticCompositionLocalOf<Context?> { null }
 
+private val LocalAppTheme = staticCompositionLocalOf<AppTheme?> { null }
+
+private data class AppTheme(
+    val isDark: Boolean,
+    val themedContext: Context?,
+)
+
 private fun lightColors(context: Context): ColorScheme =
     lightColorScheme(
         primary = SharedRes.colors.primary.toComposeColor(context),
@@ -82,6 +89,29 @@ fun HuKiTheme(
             content = content,
         )
     }
+}
+
+@Composable
+fun MapInkTheme(isDarkMap: Boolean, content: @Composable () -> Unit) {
+    val appTheme = AppTheme(isDark = LocalIsDarkTheme.current, themedContext = LocalThemedContext.current)
+    val baseContext = LocalContext.current
+    val mapContext = remember(baseContext, isDarkMap) { baseContext.withNightMode(isDarkMap) }
+    CompositionLocalProvider(
+        LocalAppTheme provides appTheme,
+        LocalThemedContext provides mapContext,
+        LocalIsDarkTheme provides isDarkMap,
+        content = content,
+    )
+}
+
+@Composable
+fun AppThemeOnMap(content: @Composable () -> Unit) {
+    val appTheme = LocalAppTheme.current ?: return content()
+    CompositionLocalProvider(
+        LocalThemedContext provides appTheme.themedContext,
+        LocalIsDarkTheme provides appTheme.isDark,
+        content = content,
+    )
 }
 
 /**
