@@ -46,7 +46,7 @@ class AiRoutePromptTest {
         AiAssistant.entries.forEach { assistant ->
             val actual = AiRoutePrompt.build(assistant, "10 km-es kör")
 
-            actual shouldContain "a stop on the way back, on a\n   different trail, keeps the return from retracing the way out"
+            actual shouldContain "add at least one stop on the\n   way back (a spring, hut, rock or village on the return trail)"
         }
     }
 
