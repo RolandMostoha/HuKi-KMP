@@ -25,6 +25,7 @@ private const val GEMINI_WEB_URL = "https://gemini.google.com/app"
  */
 fun Context.openAiAssistant(assistant: AiAssistant, prompt: String) {
     try {
+        AiRouteClipboard.markSeen(this)
         startActivity(assistant.sendIntent(prompt))
     } catch (e: ActivityNotFoundException) {
         Logger.w(throwable = e) { "AiAssistant: ${assistant.value} app not found, opening the web" }
@@ -88,6 +89,7 @@ private fun Context.showToast(text: String, duration: Int) {
 
 private fun Context.copyToClipboard(text: String) {
     getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(null, text))
+    AiRouteClipboard.markSeen(this)
 }
 
 private val AiAssistant.packageName: String

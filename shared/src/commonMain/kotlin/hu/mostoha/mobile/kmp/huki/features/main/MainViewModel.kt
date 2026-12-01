@@ -540,6 +540,7 @@ class MainViewModel(
         val assistant = event.assistant
         val isWeb = !event.isAppInstalled
         analyticsService.logEvent(AnalyticsEvent.AiRoutePlannerAssistantOpened(assistant, isWeb))
+        incomingLinkStore.markAiRouteHandoff()
         viewModelScope.launch {
             sendEffect(MainUiEffects.OpenAiAssistant(assistant, AiRoutePrompt.build(assistant, event.request)))
         }
@@ -548,6 +549,7 @@ class MainViewModel(
     private fun copyAiRoutePrompt(request: String) {
         if (request.isBlank()) return
         analyticsService.logEvent(AnalyticsEvent.AiRoutePlannerPromptCopied)
+        incomingLinkStore.markAiRouteHandoff()
         viewModelScope.launch {
             sendEffect(MainUiEffects.CopyAiRoutePrompt(AiRoutePrompt.buildForOtherAssistant(request)))
         }
@@ -1212,6 +1214,7 @@ class MainViewModel(
                         is IncomingLink.GpxFile -> openIncomingGpx(link.uri)
                         is IncomingLink.RoutePlannerImport.Clipboard -> importClipboardRouteLink(link.text)
                         IncomingLink.RoutePlannerImport.Pending -> prepareClipboardImport()
+                        is IncomingLink.ClipboardOnReturn -> importReturnedRouteLink(link.text)
                     }
                 }
         }
@@ -1221,6 +1224,7 @@ class MainViewModel(
         when (this) {
             is IncomingLink.Text -> RouteLinkParser.parse(text) != null || LocationLinkParser.parse(text) != null
             is IncomingLink.GpxFile, is IncomingLink.RoutePlannerImport -> true
+            is IncomingLink.ClipboardOnReturn -> parseReturnedRouteLink(text) != null
         }
 
     private suspend fun openTextLink(link: IncomingLink.Text) {
@@ -1242,6 +1246,16 @@ class MainViewModel(
         if (routeLink != null) openRouteLink(routeLink, RouteLinkSource.CLIPBOARD) else onClipboardRouteLinkMissing()
     }
 
+    /**
+     * Unlike the import link, coming back is no request to import, so a clipboard without a route stays silent.
+     */
+    private fun importReturnedRouteLink(text: String) {
+        parseReturnedRouteLink(text)?.let { openRouteLink(it, RouteLinkSource.RETURN) }
+    }
+
+    private fun parseReturnedRouteLink(text: String): RouteLink? =
+        text.takeUnless { it.contains(AiRoutePrompt.INSTRUCTIONS_TITLE) }?.let(RouteLinkParser::parse)
+
     private fun onClipboardRouteLinkMissing() {
         crashlyticsService.log("RouteLink: no route link on the clipboard")
         analyticsService.logEvent(AnalyticsEvent.RouteLinkImportMissing)
@@ -1258,6 +1272,7 @@ class MainViewModel(
      */
     private fun openRouteLink(routeLink: RouteLink, source: RouteLinkSource) {
         incomingLinkStore.markOpened()
+        incomingLinkStore.clearAiRouteHandoff()
         analyticsService.logEvent(AnalyticsEvent.RouteLinkOpened(source))
         stopFollowing()
         val session = routeLink.toRoutePlannerSession { name ->

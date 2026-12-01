@@ -26,8 +26,13 @@ object AiRoutePrompt {
      */
     fun buildForOtherAssistant(request: String): String = build(AiAssistant.CHATGPT, request)
 
+    /**
+     * Starts the instructions, so the prompt itself, still on the clipboard, is never read as a route.
+     */
+    const val INSTRUCTIONS_TITLE = "[HuKi AI Instructions]"
+
     private val INSTRUCTIONS = """
-        |[HuKi AI Instructions]
+        |$INSTRUCTIONS_TITLE
         |You plan a hike in Hungary for HuKi, a hiking app: you choose the stops, HuKi routes the trails between them.
         |Hand the stops over as one HuKi route link.
         |No area given: ask where. Other details left out (length, difficulty): choose fitting ones and say which.
@@ -61,7 +66,7 @@ object AiRoutePrompt {
         |   then the route link in a code block (plain text), then these two steps with this exact URL
         |   (never change it, never add the route to it, never make it a search link):
         |   1. Copy the route link above.
-        |   2. Open it in HuKi: https://huki.hu/route-planner/import
+        |   2. Switch back to HuKi, or open: https://huki.hu/route-planner/import
         |   Several options: a code block each, the two steps once. No route link: no steps.
         |
     """.trimMargin()

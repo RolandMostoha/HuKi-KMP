@@ -14,6 +14,7 @@ struct MainSceneView: View {
                 guard phase != .active else {
                     // Picks up purchases completed in the background, e.g. an approved Ask to Buy
                     Task { try? await KoinRepositoryProvider.shared.supporterRepository.refresh() }
+                    AiRouteClipboard.checkOnReturn()
                     return
                 }
                 session = viewModel.sessionSnapshot()

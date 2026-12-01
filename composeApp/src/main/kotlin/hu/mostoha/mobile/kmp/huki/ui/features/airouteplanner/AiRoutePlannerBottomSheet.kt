@@ -113,6 +113,7 @@ fun AiRoutePlannerBottomSheet(
             )
         },
     ) {
+        AiRouteClipboardReturnEffect()
         var description by rememberSaveable { mutableStateOf("") }
         var missingDescriptionAttempts by rememberSaveable { mutableIntStateOf(0) }
         var isIdeasExpanded by rememberSaveable { mutableStateOf(false) }
