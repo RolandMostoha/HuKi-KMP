@@ -43,6 +43,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.HikeRecommendation
 import hu.mostoha.mobile.kmp.huki.model.domain.IncomingLink
 import hu.mostoha.mobile.kmp.huki.model.domain.Location
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
+import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MyLocationStatus
 import hu.mostoha.mobile.kmp.huki.model.domain.NonGpxFileException
 import hu.mostoha.mobile.kmp.huki.model.domain.OsmType
@@ -1232,7 +1233,7 @@ class MainViewModelTest {
             val viewModel = createViewModel(grantedPermission = true)
             advanceUntilIdle()
 
-            viewModel.onEvent(MainUiEvents.MapLabelScaleClicked)
+            viewModel.onEvent(MapScaleUiEvents.MapLabelScaleClicked)
 
             viewModel.uiState.value.sheet shouldBe Sheet.MapLabelScale
         }
@@ -1244,7 +1245,7 @@ class MainViewModelTest {
             val viewModel = createViewModel(grantedPermission = true)
             advanceUntilIdle()
 
-            viewModel.onEvent(MainUiEvents.MapLabelScaleChanged(factor = 1.4f))
+            viewModel.onEvent(MapScaleUiEvents.MapLabelScaleChanged(factor = 1.4f))
             advanceUntilIdle()
 
             viewModel.uiState.value.mapUiState.labelScale shouldBe MapLabelScale(followSystem = false, factor = 1.4f)
@@ -1258,13 +1259,42 @@ class MainViewModelTest {
             val viewModel = createViewModel(grantedPermission = true)
             advanceUntilIdle()
 
-            viewModel.onEvent(MainUiEvents.MapLabelScaleCommitted(factor = 1.5f))
+            viewModel.onEvent(MapScaleUiEvents.MapLabelScaleCommitted(factor = 1.5f))
             advanceUntilIdle()
 
             val expected = MapLabelScale(followSystem = false, factor = 1.5f)
             viewModel.uiState.value.mapUiState.labelScale shouldBe expected
             verifySuspend { settingsRepository.setMapLabelScale(expected) }
             analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.MapLabelScaleSelected(percent = 150))
+        }
+    }
+
+    @Test
+    fun `Given stored map tile scale - When view model created - Then uiState has the stored tile scale`() {
+        runTest {
+            every { settingsRepository.settings } returns flowOf(
+                UserPreferences.DEFAULTS.copy(mapTileScale = MapTileScale.LARGE),
+            )
+
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.uiState.value.mapUiState.tileScale shouldBe MapTileScale.LARGE
+        }
+    }
+
+    @Test
+    fun `When MapTileScaleSelected - Then tile scale is saved and logged`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MapScaleUiEvents.MapTileScaleSelected(MapTileScale.LARGE))
+            advanceUntilIdle()
+
+            viewModel.uiState.value.mapUiState.tileScale shouldBe MapTileScale.LARGE
+            verifySuspend { settingsRepository.setMapTileScale(MapTileScale.LARGE) }
+            analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.MapTileScaleSelected(MapTileScale.LARGE))
         }
     }
 

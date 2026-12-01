@@ -16,12 +16,7 @@ class RasterBaseMap(
      */
     val attribution: String,
 ) {
-    /**
-     * Mapbox only uses the tile size to pick a whole zoom level, so raster tiles scale in powers of two: a doubled size
-     * loads the next lower level at 2x, any size in between flips between 1x and 2x with the camera zoom.
-     */
-    fun tileSize(scaleFactor: Float): Long =
-        if (scaleFactor >= LARGE_TILES_MIN_SCALE_FACTOR) BASE_TILE_SIZE * 2L else BASE_TILE_SIZE.toLong()
+    fun tileSize(tileScale: MapTileScale): Long = BASE_TILE_SIZE.toLong() * tileScale.factor
 
     /**
      * A source's tile size can't change, so every scale gets its own source and layer.
@@ -31,7 +26,6 @@ class RasterBaseMap(
     companion object {
         const val BACKGROUND_LAYER_ID = "background"
         private const val BASE_TILE_SIZE = 256
-        private const val LARGE_TILES_MIN_SCALE_FACTOR = 1.5f
 
         /**
          * Only a background, shared by every raster base map, so switching between them or changing the tile scale

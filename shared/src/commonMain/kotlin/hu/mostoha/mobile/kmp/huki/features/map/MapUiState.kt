@@ -6,6 +6,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.GpxDetails
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxWaypoint
 import hu.mostoha.mobile.kmp.huki.model.domain.Location
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
+import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.OverlayLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.PlaceDetails
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlan
@@ -17,6 +18,7 @@ data class MapUiState(
     val baseLayer: BaseLayer = UserPreferences.DEFAULTS.baseLayer,
     val rotationEnabled: Boolean = UserPreferences.DEFAULTS.mapRotationEnabled,
     val labelScale: MapLabelScale = UserPreferences.DEFAULTS.mapLabelScale,
+    val tileScale: MapTileScale = UserPreferences.DEFAULTS.mapTileScale,
     val hikingLayerVisible: Boolean = true,
     val bikeLayerVisible: Boolean = false,
     val freemapLayerVisible: Boolean = false,

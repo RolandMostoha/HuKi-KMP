@@ -63,6 +63,7 @@ import hu.mostoha.mobile.kmp.huki.features.main.MainUiEffects
 import hu.mostoha.mobile.kmp.huki.features.main.MainUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.MainUiState
 import hu.mostoha.mobile.kmp.huki.features.main.MainViewModel
+import hu.mostoha.mobile.kmp.huki.features.main.MapScaleUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.OktUiEvents
 import hu.mostoha.mobile.kmp.huki.features.map.MapUiEffects
 import hu.mostoha.mobile.kmp.huki.features.routeplanner.RoutePlannerUiEffects
@@ -203,7 +204,7 @@ fun MainScreen(
 
     LaunchedEffect(openMapLabelScale) {
         if (openMapLabelScale) {
-            viewModel.onEvent(MainUiEvents.MapLabelScaleClicked)
+            viewModel.onEvent(MapScaleUiEvents.MapLabelScaleClicked)
             onOpenMapLabelScaleConsumed()
         }
     }
@@ -856,6 +857,7 @@ private fun MainModalBottomSheet(uiState: MainUiState, sheetState: SheetState, o
                 onBikeLayerSelected = { onEvent(MainUiEvents.BikeLayerSelected) },
                 onFreemapLayerSelected = { onEvent(MainUiEvents.FreemapLayerSelected) },
                 onGpxLayerSelected = { onEvent(GpxUiEvents.GpxLayerSelected) },
+                onSettingsClick = { onEvent(MapScaleUiEvents.MapLabelScaleClicked) },
                 onDismissRequest = dismissSheet,
             )
         }
@@ -885,8 +887,10 @@ private fun MainModalBottomSheet(uiState: MainUiState, sheetState: SheetState, o
             MapLabelScaleBottomSheet(
                 sheetState = sheetState,
                 labelScale = uiState.mapUiState.labelScale,
-                onFactorChanged = { onEvent(MainUiEvents.MapLabelScaleChanged(it)) },
-                onFactorCommitted = { onEvent(MainUiEvents.MapLabelScaleCommitted(it)) },
+                tileScale = uiState.mapUiState.tileScale,
+                onFactorChanged = { onEvent(MapScaleUiEvents.MapLabelScaleChanged(it)) },
+                onFactorCommitted = { onEvent(MapScaleUiEvents.MapLabelScaleCommitted(it)) },
+                onTileScaleSelected = { onEvent(MapScaleUiEvents.MapTileScaleSelected(it)) },
                 onDismissRequest = dismissSheet,
             )
         }

@@ -12,6 +12,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
@@ -26,9 +27,10 @@ fun <T> ConnectedToggleGroup(
     label: @Composable (T) -> String,
     modifier: Modifier = Modifier,
     optionModifier: (T) -> Modifier = { Modifier },
+    containerColor: Color = MaterialTheme.colorScheme.surface,
 ) {
     val colors = ToggleButtonDefaults.colors(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = containerColor,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         checkedContainerColor = MaterialTheme.colorScheme.primary,
         checkedContentColor = MaterialTheme.colorScheme.onPrimary,

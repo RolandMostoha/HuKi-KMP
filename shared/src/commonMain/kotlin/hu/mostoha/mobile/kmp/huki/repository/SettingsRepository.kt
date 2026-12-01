@@ -2,6 +2,7 @@ package hu.mostoha.mobile.kmp.huki.repository
 
 import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
+import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.ThemeMode
 import hu.mostoha.mobile.kmp.huki.model.domain.UserPreferences
 import kotlinx.coroutines.flow.Flow
@@ -18,6 +19,9 @@ interface SettingsRepository {
     suspend fun setBaseLayer(baseLayer: BaseLayer)
 
     suspend fun setMapLabelScale(mapLabelScale: MapLabelScale)
+
+    suspend fun setMapTileScale(mapTileScale: MapTileScale)
+
     suspend fun setGpxDistancesVisible(visible: Boolean)
 
     suspend fun setGpxSlopeColorsVisible(visible: Boolean)

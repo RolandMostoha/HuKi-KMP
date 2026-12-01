@@ -42,6 +42,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.LandscapeOutlines
 import hu.mostoha.mobile.kmp.huki.model.domain.Location
 import hu.mostoha.mobile.kmp.huki.model.domain.MainSession
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
+import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MyLocationStatus
 import hu.mostoha.mobile.kmp.huki.model.domain.NonGpxFileException
 import hu.mostoha.mobile.kmp.huki.model.domain.OktInfoWindowData
@@ -308,10 +309,7 @@ class MainViewModel(
             MainUiEvents.HikingLayerSelected -> toggleHikingLayer()
             MainUiEvents.BikeLayerSelected -> toggleBikeLayer()
             MainUiEvents.FreemapLayerSelected -> toggleFreemapLayer()
-            // Map label scale events
-            MainUiEvents.MapLabelScaleClicked -> showSheet(Sheet.MapLabelScale)
-            is MainUiEvents.MapLabelScaleChanged -> previewMapLabelScale(event.factor)
-            is MainUiEvents.MapLabelScaleCommitted -> commitMapLabelScale(event.factor)
+            is MapScaleUiEvents -> onMapScaleEvent(event)
             is GpxUiEvents -> onGpxEvent(event)
         }
     }
@@ -334,6 +332,15 @@ class MainViewModel(
             GpxUiEvents.GpxOverviewClicked -> showGpxOverview()
             is GpxUiEvents.GpxWaypointClicked -> selectWaypoint(event.waypoint)
             GpxUiEvents.DistanceInfoWindowDismissed -> dismissDistanceInfoWindow()
+        }
+    }
+
+    private fun onMapScaleEvent(event: MapScaleUiEvents) {
+        when (event) {
+            MapScaleUiEvents.MapLabelScaleClicked -> showSheet(Sheet.MapLabelScale)
+            is MapScaleUiEvents.MapLabelScaleChanged -> previewMapLabelScale(event.factor)
+            is MapScaleUiEvents.MapLabelScaleCommitted -> commitMapLabelScale(event.factor)
+            is MapScaleUiEvents.MapTileScaleSelected -> selectMapTileScale(event.tileScale)
         }
     }
 
@@ -1137,6 +1144,7 @@ class MainViewModel(
                         mapUiState = mapUiState.copy(
                             rotationEnabled = settings.mapRotationEnabled,
                             labelScale = settings.mapLabelScale,
+                            tileScale = settings.mapTileScale,
                         ),
                     )
                 }
@@ -1231,6 +1239,14 @@ class MainViewModel(
         _uiState.updateMapUiState { it.copy(labelScale = scale) }
         viewModelScope.launch {
             settingsRepository.setMapLabelScale(scale)
+        }
+    }
+
+    private fun selectMapTileScale(tileScale: MapTileScale) {
+        analyticsService.logEvent(AnalyticsEvent.MapTileScaleSelected(tileScale))
+        _uiState.updateMapUiState { it.copy(tileScale = tileScale) }
+        viewModelScope.launch {
+            settingsRepository.setMapTileScale(tileScale)
         }
     }
 

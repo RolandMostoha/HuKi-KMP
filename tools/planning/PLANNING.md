@@ -76,6 +76,7 @@
 | `[x]`  | Layers | Add OpenTopo as base map                                                                                                                                                                                       |
 | `[x]`  | Layers | In dark mode some of the labels are barely readable ![img.png](img.png)                                                                                                                                        |
 | `[x]`  | Layers | For Light only maps (TuHu, Mapnik, OpenTopo), force-use light themed colors drawn on map. (or re-color them with mapbox tools and add an option to settings for light-only-maps)                               |
+| `[x]`  | Layers | Layer settings panel (Layers gear + Settings): label scale for vector layers, Normal / Large tile scale for raster layers, sharper Freemap tiles (@2x / @4x)                                                   |
 | `[R]`  | Layers | Update licences, add Mapnik, Freemap. Reduce WMT desc text so it is max 2 lines.                                                                                                                               |
 | `[R]`  | Layers | When GPX layer is clicked, raise a dialog / actions menu with: 3 most recent GPX files (+ show all) + 1 button "Import from file system". If there is no GPX in collection, raise the import flow right after. |
 | `[ ]`  | Layers | Make the foresty-small roads visible from higher zoom levels - got a complaint that in Mapnik they are more visible                                                                                            |
@@ -100,10 +101,11 @@
 
 ### FEATURE: Search
 
-| Status | Scope  | Task                                                                                   |
-|--------|--------|----------------------------------------------------------------------------------------|
-| `[ ]`  | Search | No mic/voice icon. Search by voice Consider adding one between the text and hamburger. |
-| `[ ]`  | Search | In-memory LRU cache keyed by Request                                                   |
+| Status | Scope  | Task                                                                                                                                                                                                                                                                            |
+|--------|--------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `[ ]`  | Search | No mic/voice icon. Search by voice Consider adding one between the text and hamburger.                                                                                                                                                                                          |
+| `[ ]`  | Search | In-memory LRU cache keyed by Request                                                                                                                                                                                                                                            |
+| `[R]`  | Search | Search outside Hungary: `countrycodes=hu,sk,at,si,hr,rs,ro,ua,de` (REFINE THESE) + Hungary bounding box as `viewbox` (no `bounded`) so Hungarian results rank first. Today `countrycodes=hu` finds no foreign places (e.g. Rysy); name-only link resolving uses the same search |
 
 ### FEATURE: Destinations
 

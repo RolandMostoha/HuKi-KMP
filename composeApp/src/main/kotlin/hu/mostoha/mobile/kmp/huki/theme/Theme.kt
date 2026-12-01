@@ -41,6 +41,9 @@ private fun lightColors(context: Context): ColorScheme =
         onSecondary = SharedRes.colors.onSecondary.toComposeColor(context),
         background = LightBackground,
         primaryContainer = SharedRes.colors.primaryContainer.toComposeColor(context),
+        // Material's default secondary container is lilac, e.g. on the Slider track and selected segments
+        secondaryContainer = SharedRes.colors.primaryContainer.toComposeColor(context),
+        onSecondaryContainer = SharedRes.colors.primaryStrong.toComposeColor(context),
         surface = LightBackground,
         surfaceTint = LightBackground,
         surfaceVariant = LightSurfaceVariant,
@@ -54,6 +57,9 @@ private fun darkColors(context: Context): ColorScheme =
         onSecondary = SharedRes.colors.onSecondary.toComposeColor(context),
         background = DarkBackground,
         primaryContainer = SharedRes.colors.primaryContainer.toComposeColor(context),
+        // Material's default secondary container is lilac, e.g. on the Slider track and selected segments
+        secondaryContainer = SharedRes.colors.primaryContainer.toComposeColor(context),
+        onSecondaryContainer = SharedRes.colors.primaryStrong.toComposeColor(context),
         surface = DarkBackground,
         surfaceTint = DarkBackground,
         surfaceVariant = DarkSurfaceVariant,

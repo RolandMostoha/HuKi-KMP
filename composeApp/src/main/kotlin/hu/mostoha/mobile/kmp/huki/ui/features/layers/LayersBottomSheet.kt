@@ -1,5 +1,6 @@
 package hu.mostoha.mobile.kmp.huki.ui.features.layers
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,7 +23,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
@@ -34,6 +39,7 @@ import hu.mostoha.mobile.kmp.huki.theme.dividerColor
 import hu.mostoha.mobile.kmp.huki.ui.components.DragHandle
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.mokoString
+import hu.mostoha.mobile.kmp.huki.util.testTagAsResourceId
 
 @Composable
 fun LayersBottomSheet(
@@ -48,6 +54,7 @@ fun LayersBottomSheet(
     onBikeLayerSelected: () -> Unit,
     onFreemapLayerSelected: () -> Unit,
     onGpxLayerSelected: () -> Unit,
+    onSettingsClick: () -> Unit,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -69,23 +76,29 @@ fun LayersBottomSheet(
         ) {
             Column(modifier = Modifier.padding(horizontal = Dimens.Large)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    LayersHeaderButton(
+                        iconResId = R.drawable.ic_settings,
+                        contentDescription = mokoString(SharedRes.strings.map_label_scale_title),
+                        onClick = onSettingsClick,
+                        modifier = Modifier.testTagAsResourceId(TestTags.LAYERS_SETTINGS_BUTTON),
+                    )
                     Text(
                         text = mokoString(SharedRes.strings.layers_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = Dimens.Small)
+                            .semantics { heading() },
                     )
-                    IconButton(
+                    LayersHeaderButton(
+                        iconResId = R.drawable.ic_close,
+                        contentDescription = mokoString(SharedRes.strings.a11y_close),
                         onClick = onDismissRequest,
-                        colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        ),
-                    ) {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_close),
-                            contentDescription = mokoString(SharedRes.strings.a11y_close),
-                        )
-                    }
+                    )
                 }
                 LayersSectionTitle(text = mokoString(SharedRes.strings.layers_base_layers_title))
             }
@@ -164,6 +177,25 @@ fun LayersBottomSheet(
 }
 
 @Composable
+private fun LayersHeaderButton(
+    @DrawableRes iconResId: Int,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    IconButton(
+        onClick = onClick,
+        colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        modifier = modifier,
+    ) {
+        Icon(
+            imageVector = ImageVector.vectorResource(iconResId),
+            contentDescription = contentDescription,
+        )
+    }
+}
+
+@Composable
 private fun LayersSectionTitle(text: String) {
     Text(
         text = text,
@@ -193,6 +225,7 @@ private fun LayersBottomSheetPreview() {
             onBikeLayerSelected = {},
             onFreemapLayerSelected = {},
             onGpxLayerSelected = {},
+            onSettingsClick = {},
             onDismissRequest = {},
         )
     }

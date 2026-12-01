@@ -201,7 +201,7 @@ fun MapContent(
                     baseLayer = mapUiState.baseLayer,
                     isDarkMode = isDarkMode,
                     overlays = mapUiState.visibleOverlays,
-                    tileScaleFactor = mapUiState.labelScale.effectiveFactor(density.fontScale),
+                    tileScale = mapUiState.tileScale,
                 )
             },
             mapViewportState = mapViewportState,

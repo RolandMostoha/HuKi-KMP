@@ -5,12 +5,18 @@ import SwiftUI
 struct OverlaysMapContent: MapContent {
     let baseLayer: Shared.BaseLayer
     let overlays: [OverlayLayer]
+    let tileScale: MapTileScale
 
     private let outdoorsSlotId = "overlays-slot"
 
+    private var scaledOverlays: [ScaledOverlay] {
+        overlays.map { ScaledOverlay(overlay: $0, tileScale: tileScale) }
+    }
+
     var body: some MapContent {
-        ForEvery(overlays, id: \.layerId) { overlay in
-            source(overlay)
+        let scaledOverlays = scaledOverlays
+        ForEvery(scaledOverlays) { scaled in
+            source(scaled)
         }
         if baseLayer == .outdoors && !overlays.isEmpty {
             // Classic styles have no slots, and only a slot layer can be placed at a custom position.
@@ -19,24 +25,26 @@ struct OverlaysMapContent: MapContent {
         }
         // Own ids per slot and raster base map, so switching re-adds the layers above the new base layer. The overlay
         // list is in the ids too: a layer added later lands at the anchor, not after its siblings, so all are re-added
-        ForEvery(overlays, id: \.layerId) { overlay in
+        let order = scaledOverlays.map(\.id).joined(separator: "+")
+        ForEvery(scaledOverlays) { scaled in
             switch baseLayer {
             case .outdoors:
-                rasterLayer(overlay, id: layerId(overlay, placement: "outdoors"))
+                rasterLayer(scaled, id: "\(scaled.id)-outdoors-\(order)")
                     .slot(Slot(stringLiteral: outdoorsSlotId))
             case .tuhu, .mapnik, .openTopo:
-                rasterLayer(overlay, id: layerId(overlay, placement: baseLayer.rasterBaseMap?.id ?? "raster"))
+                rasterLayer(scaled, id: "\(scaled.id)-\(baseLayer.rasterBaseMap?.id ?? "raster")-\(order)")
             default:
-                rasterLayer(overlay, id: layerId(overlay, placement: "middle"))
+                rasterLayer(scaled, id: "\(scaled.id)-middle-\(order)")
                     .slot(.middle)
             }
         }
     }
 
-    private func source(_ overlay: OverlayLayer) -> RasterSource {
-        var source = RasterSource(id: overlay.layerId)
-            .tiles(overlay.tiles)
-            .tileSize(Double(overlay.tileSize))
+    private func source(_ scaled: ScaledOverlay) -> RasterSource {
+        let overlay = scaled.overlay
+        var source = RasterSource(id: scaled.id)
+            .tiles(overlay.scaledTiles(tileScale: scaled.tileScale))
+            .tileSize(Double(overlay.scaledTileSize(tileScale: scaled.tileScale)))
             .minzoom(Double(overlay.minZoom))
             .maxzoom(Double(overlay.maxZoom))
             .prefetchZoomDelta(Double(overlay.prefetchZoomDelta))
@@ -46,13 +54,16 @@ struct OverlaysMapContent: MapContent {
         return source
     }
 
-    private func layerId(_ overlay: OverlayLayer, placement: String) -> String {
-        let order = overlays.map(\.layerId).joined(separator: "+")
-        return "\(overlay.layerId)-\(placement)-\(order)"
-    }
-
-    private func rasterLayer(_ overlay: OverlayLayer, id: String) -> RasterLayer {
-        RasterLayer(id: id, source: overlay.layerId)
+    private func rasterLayer(_ scaled: ScaledOverlay, id: String) -> RasterLayer {
+        RasterLayer(id: id, source: scaled.id)
             .rasterEmissiveStrength(MapLighting.shared.OVERLAY_EMISSIVE_STRENGTH)
     }
+}
+
+// A source's tile size can't change, so the tile size is part of its id
+private struct ScaledOverlay: Identifiable {
+    let overlay: OverlayLayer
+    let tileScale: MapTileScale
+
+    var id: String { overlay.sourceId(tileScale: tileScale) }
 }

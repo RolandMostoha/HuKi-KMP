@@ -11,7 +11,6 @@ struct SettingsView: View {
     @StateObject private var holder = ViewModelHolder(KoinViewModelProvider.shared.getSettingsViewModel)
     private var viewModel: SettingsViewModel { holder.viewModel }
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private let strings = Strings()
 
@@ -35,7 +34,6 @@ struct SettingsView: View {
                     SettingsMapLabelScaleRow(
                         title: strings.get(id: SharedRes.strings().map_label_scale_title),
                         description: strings.get(id: SharedRes.strings().settings_map_label_scale_description),
-                        value: mapLabelScaleValue(uiState.mapLabelScale),
                         onClick: { viewModel.onEvent(event: SettingsUiEventsMapLabelScaleClicked.shared) }
                     )
                 }
@@ -102,11 +100,6 @@ struct SettingsView: View {
                 }
             }
         }
-    }
-
-    private func mapLabelScaleValue(_ labelScale: MapLabelScale) -> String {
-        let percent = labelScale.effectivePercent(systemScale: dynamicTypeSize.mapboxSymbolScale)
-        return strings.get(id: SharedRes.strings().map_label_scale_percent, args: [percent])
     }
 
     private func handleEffect(_ effect: SettingsUiEffects) {

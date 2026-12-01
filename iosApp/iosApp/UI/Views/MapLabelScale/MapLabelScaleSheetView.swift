@@ -4,8 +4,10 @@ import SwiftUI
 struct MapLabelScaleSheetView: View {
     let strings: Strings
     let labelScale: MapLabelScale
+    let tileScale: MapTileScale
     let onFactorChanged: (Float) -> Void
     let onFactorCommitted: (Float) -> Void
+    let onTileScaleSelected: (MapTileScale) -> Void
     let onDismissRequest: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -35,6 +37,10 @@ struct MapLabelScaleSheetView: View {
                         accessibilityIdentifier: TestTags.shared.MAP_LABEL_SCALE_CLOSE_BUTTON
                     )
                 }
+                sectionHeader(
+                    title: strings.get(id: SharedRes.strings().map_text_size_title),
+                    info: strings.get(id: SharedRes.strings().map_text_size_info)
+                )
                 HStack(spacing: 12) {
                     Image(systemName: "textformat.size.smaller")
                         .accessibilityHidden(true)
@@ -47,7 +53,7 @@ struct MapLabelScaleSheetView: View {
                         step: 1 / Double(MapLabelScale.companion.FACTOR_STEPS),
                         onEditingChanged: onEditingChanged
                     )
-                    .accessibilityLabel(strings.get(id: SharedRes.strings().map_label_scale_title))
+                    .accessibilityLabel(strings.get(id: SharedRes.strings().map_text_size_title))
                     .accessibilityValue(percentText)
                     .accessibilityIdentifier(TestTags.shared.MAP_LABEL_SCALE_SLIDER)
                     Image(systemName: "textformat.size.larger")
@@ -58,12 +64,12 @@ struct MapLabelScaleSheetView: View {
                         .frame(minWidth: SharedDimens.shared.MAP_LABEL_SCALE_PERCENT_MIN_WIDTH, alignment: .trailing)
                         .accessibilityHidden(true)
                 }
-                Label(
-                    strings.get(id: SharedRes.strings().map_label_scale_info),
-                    systemImage: "info.circle"
+                sectionHeader(
+                    title: strings.get(id: SharedRes.strings().map_tile_scale_title),
+                    info: strings.get(id: SharedRes.strings().map_tile_scale_info)
                 )
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .padding(.top, 8)
+                tileScalePicker
             }
             .padding(.horizontal, 20)
             .padding(.top, 20)
@@ -74,6 +80,45 @@ struct MapLabelScaleSheetView: View {
         .accessibilityIdentifier(TestTags.shared.MAP_LABEL_SCALE_SHEET)
         .presentationDetents([.height(contentHeight)])
         .presentationBackgroundInteraction(.enabled(upThrough: .height(contentHeight)))
+    }
+
+    private var tileScalePicker: some View {
+        Picker(
+            strings.get(id: SharedRes.strings().map_tile_scale_title),
+            selection: Binding(get: { tileScale }, set: { onTileScaleSelected($0) })
+        ) {
+            ForEach([MapTileScale.normal, MapTileScale.large], id: \.self) { option in
+                Text(title(option))
+                    .tag(option)
+                    .accessibilityIdentifier(testTag(option))
+            }
+        }
+        .pickerStyle(.segmented)
+    }
+
+    private func sectionHeader(title: String, info: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            Text(info)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func title(_ tileScale: MapTileScale) -> String {
+        switch tileScale {
+        case .normal: strings.get(id: SharedRes.strings().map_tile_scale_normal)
+        case .large: strings.get(id: SharedRes.strings().map_tile_scale_large)
+        }
+    }
+
+    private func testTag(_ tileScale: MapTileScale) -> String {
+        switch tileScale {
+        case .normal: TestTags.shared.MAP_TILE_SCALE_NORMAL
+        case .large: TestTags.shared.MAP_TILE_SCALE_LARGE
+        }
     }
 
     private func updateFactor(_ factor: Double) {
@@ -103,8 +148,10 @@ struct MapLabelScaleSheetView: View {
     MapLabelScaleSheetView(
         strings: Strings(),
         labelScale: MapLabelScale.companion.DEFAULT,
+        tileScale: .normal,
         onFactorChanged: { _ in },
         onFactorCommitted: { _ in },
+        onTileScaleSelected: { _ in },
         onDismissRequest: {}
     )
 }
@@ -113,8 +160,10 @@ struct MapLabelScaleSheetView: View {
     MapLabelScaleSheetView(
         strings: Strings(),
         labelScale: MapLabelScale(followSystem: false, factor: 1.5),
+        tileScale: .large,
         onFactorChanged: { _ in },
         onFactorCommitted: { _ in },
+        onTileScaleSelected: { _ in },
         onDismissRequest: {}
     )
     .preferredColorScheme(.dark)

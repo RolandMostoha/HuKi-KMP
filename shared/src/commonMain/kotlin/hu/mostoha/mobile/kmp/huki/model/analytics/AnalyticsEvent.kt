@@ -1,6 +1,7 @@
 package hu.mostoha.mobile.kmp.huki.model.analytics
 
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxCollectionSortMode
+import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.SupportAnimal
 import hu.mostoha.mobile.kmp.huki.model.domain.SupportSection
 
@@ -450,6 +451,10 @@ sealed interface AnalyticsEvent {
 
     data class MapLabelScaleSelected(val percent: Int) : AnalyticsEvent {
         override val name = "map_label_scale_$percent"
+    }
+
+    data class MapTileScaleSelected(val tileScale: MapTileScale) : AnalyticsEvent {
+        override val name = "map_tile_scale_${tileScale.name.lowercase()}"
     }
 
     data class SessionRestored(val feature: RestoredFeature) : AnalyticsEvent {

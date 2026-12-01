@@ -10,19 +10,21 @@ appId: ${APP_ID}
       id: MAP_MAPBOX
     timeout: 10000
 
-# Open Settings, the row shows the size derived from the default phone text size
+# Open Settings
 - tapOn: "Menu"
 - tapOn:
     id: MENU_ROW_SETTINGS
 - assertVisible:
     id: SETTINGS_MAP_LABEL_SCALE_ROW
-- assertVisible: ".*100%"
 
-# The row returns to the map and opens the sheet above it
+# The row returns to the map and opens the sheet above it, with normal tiles by default
 - tapOn:
     id: SETTINGS_MAP_LABEL_SCALE_ROW
 - assertVisible:
     id: MAP_LABEL_SCALE_SHEET
+- assertVisible:
+    id: MAP_TILE_SCALE_NORMAL
+    selected: true
 
 # Drag the slider to the maximum
 - runFlow:
@@ -42,6 +44,10 @@ appId: ${APP_ID}
           start: "15%, 86%"
           end: "90%, 86%"
 
+# Large trail and map tiles
+- tapOn:
+    id: MAP_TILE_SCALE_LARGE
+
 # Closing keeps the user on the map
 - tapOn:
     id: MAP_LABEL_SCALE_CLOSE_BUTTON
@@ -50,13 +56,7 @@ appId: ${APP_ID}
 - assertVisible:
     id: MAP_MAPBOX
 
-# The Settings row shows the new size
-- tapOn: "Menu"
-- tapOn:
-    id: MENU_ROW_SETTINGS
-- assertVisible: ".*200%"
-
-# The custom size survives a relaunch
+# The large tiles survive a relaunch
 - launchApp:
     arguments:
       skipWhatsNew: true
@@ -67,4 +67,8 @@ appId: ${APP_ID}
 - tapOn: "Menu"
 - tapOn:
     id: MENU_ROW_SETTINGS
-- assertVisible: ".*200%"
+- tapOn:
+    id: SETTINGS_MAP_LABEL_SCALE_ROW
+- assertVisible:
+    id: MAP_TILE_SCALE_LARGE
+    selected: true

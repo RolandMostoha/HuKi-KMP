@@ -34,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.vectorResource
@@ -150,10 +149,6 @@ private fun SettingsContent(
                     title = mokoString(SharedRes.strings.map_label_scale_title),
                     description = mokoString(SharedRes.strings.settings_map_label_scale_description),
                     iconResId = R.drawable.ic_format_size,
-                    value = mokoString(
-                        SharedRes.strings.map_label_scale_percent,
-                        uiState.mapLabelScale.effectivePercent(LocalConfiguration.current.fontScale),
-                    ),
                     testTag = TestTags.SETTINGS_MAP_LABEL_SCALE_ROW,
                     onClick = { onEvent(SettingsUiEvents.MapLabelScaleClicked) },
                 )
@@ -260,7 +255,6 @@ private fun SettingsNavigationItem(
     title: String,
     description: String,
     @DrawableRes iconResId: Int,
-    value: String,
     testTag: String,
     onClick: () -> Unit,
 ) {
@@ -301,19 +295,11 @@ private fun SettingsNavigationItem(
                 modifier = Modifier.padding(top = Dimens.ExtraSmall),
             )
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_right),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Icon(
+            imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_right),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

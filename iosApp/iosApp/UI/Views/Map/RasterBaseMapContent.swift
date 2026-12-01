@@ -4,10 +4,10 @@ import SwiftUI
 
 struct RasterBaseMapContent: MapContent {
     let rasterBaseMap: RasterBaseMap
-    let scaleFactor: Float
+    let tileScale: MapTileScale
 
     var body: some MapContent {
-        let tileSize = rasterBaseMap.tileSize(scaleFactor: scaleFactor)
+        let tileSize = rasterBaseMap.tileSize(tileScale: tileScale)
         let sourceId = rasterBaseMap.layerId(tileSize: tileSize)
         source(id: sourceId, tileSize: tileSize)
         RasterLayer(id: sourceId, source: sourceId)

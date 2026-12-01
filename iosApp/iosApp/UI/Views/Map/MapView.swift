@@ -26,7 +26,6 @@ struct MapView: View {
     var listSheetHeight: CGFloat = Dimens.oktDetentMinHeight
 
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.dynamicTypeSize) var dynamicTypeSize
 
     private var isDarkMode: Bool { colorScheme == .dark }
     /// Light-only base maps keep light markers and lines, whatever the app theme is.
@@ -64,7 +63,7 @@ struct MapView: View {
             ZStack(alignment: .topTrailing) {
                 Map(viewport: $viewport) {
                     BaseLayerMapContent(baseLayer: uiState.mapUiState.baseLayer, isDarkMode: isDarkMode,
-                                        tileScaleFactor: tileScaleFactor)
+                                        tileScale: uiState.mapUiState.tileScale)
                     TapInteraction { _ in handleMapTap() }
                     LongPressInteraction { context in
                         // Holding a route plan marker starts its drag, which must not also drop a new stop
@@ -76,7 +75,8 @@ struct MapView: View {
                                              isDarkMode: mapColorScheme == .dark, onEvent: onLandscapesEvent)
                     }
                     OverlaysMapContent(baseLayer: uiState.mapUiState.baseLayer,
-                                       overlays: uiState.mapUiState.visibleOverlays)
+                                       overlays: uiState.mapUiState.visibleOverlays,
+                                       tileScale: uiState.mapUiState.tileScale)
                     if let okt = uiState.mapUiState.okt {
                         OktMapContent(
                             strings: strings,

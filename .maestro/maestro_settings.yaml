@@ -32,7 +32,7 @@ appId: ${APP_ID}
 - assertVisible: "Appearance"
 - assertVisible:
     id: SETTINGS_THEME_PICKER
-- assertVisible: "Map labels"
+- assertVisible: "Map display"
 - assertVisible:
     id: SETTINGS_MAP_LABEL_SCALE_ROW
 - assertVisible: "Map controls"

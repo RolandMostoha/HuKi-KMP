@@ -312,7 +312,7 @@ private extension MainView {
     }
 
     func openMapLabelScaleSheet() {
-        viewModel.onEvent(event: MainUiEventsMapLabelScaleClicked.shared)
+        viewModel.onEvent(event: MapScaleUiEventsMapLabelScaleClicked.shared)
         navigationPath = NavigationPath()
     }
 

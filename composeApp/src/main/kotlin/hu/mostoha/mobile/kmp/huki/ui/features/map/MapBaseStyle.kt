@@ -17,6 +17,7 @@ import com.mapbox.maps.extension.compose.style.standard.MapboxStandardStyle
 import com.mapbox.maps.extension.compose.style.standard.rememberStandardSatelliteStyleState
 import com.mapbox.maps.extension.compose.style.standard.rememberStandardStyleState
 import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
+import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.OverlayLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.RasterBaseMap
 import hu.mostoha.mobile.kmp.huki.theme.OutdoorsColorTheme
@@ -30,11 +31,11 @@ fun MapBaseStyle(
     baseLayer: BaseLayer,
     isDarkMode: Boolean,
     overlays: List<OverlayLayer>,
-    tileScaleFactor: Float,
+    tileScale: MapTileScale,
 ) {
     val lightPreset = if (isDarkMode) LightPresetValue.NIGHT else LightPresetValue.DAY
     val overlaySlotContent: MapSlotContent? = if (overlays.isNotEmpty()) {
-        { OverlayTileLayers(overlays) }
+        { OverlayTileLayers(overlays, tileScale) }
     } else {
         null
     }
@@ -46,10 +47,12 @@ fun MapBaseStyle(
 
             GenericStyle(
                 style = Style.OUTDOORS,
-                layerPositionedContent = remember(overlays) {
+                layerPositionedContent = remember(overlays, tileScale) {
                     layerPositionedContent {
                         if (overlays.isNotEmpty()) {
-                            belowLayer(MapConstants.OUTDOORS_HIKING_LAYER_BELOW_ID) { OverlayTileLayers(overlays) }
+                            belowLayer(MapConstants.OUTDOORS_HIKING_LAYER_BELOW_ID) {
+                                OverlayTileLayers(overlays, tileScale)
+                            }
                         }
                     }
                 },
@@ -76,16 +79,16 @@ fun MapBaseStyle(
         }
         BaseLayer.TUHU, BaseLayer.MAPNIK, BaseLayer.OPEN_TOPO -> {
             val rasterBaseMap = requireNotNull(baseLayer.rasterBaseMap)
-            val tileSize = rasterBaseMap.tileSize(tileScaleFactor)
+            val tileSize = rasterBaseMap.tileSize(tileScale)
             GenericStyle(
                 style = RasterBaseMap.STYLE_JSON,
-                layerPositionedContent = remember(rasterBaseMap, overlays, tileSize) {
+                layerPositionedContent = remember(rasterBaseMap, overlays, tileScale) {
                     layerPositionedContent {
                         aboveLayer(RasterBaseMap.BACKGROUND_LAYER_ID) {
                             // Re-added with the overlays, or a new overlay lands under the raster tiles
                             key(rasterBaseMap, overlays) {
                                 RasterBaseMapLayer(rasterBaseMap, tileSize)
-                                OverlayTileLayers(overlays)
+                                OverlayTileLayers(overlays, tileScale)
                             }
                         }
                     }

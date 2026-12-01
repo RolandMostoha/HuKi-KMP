@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import hu.mostoha.mobile.kmp.huki.datastore.SettingsPreferenceKeys
 import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
+import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.ThemeMode
 import hu.mostoha.mobile.kmp.huki.model.domain.UserPreferences
 import hu.mostoha.mobile.kmp.huki.model.mapper.toUserPreferences
@@ -52,8 +53,18 @@ class DefaultSettingsRepository(private val dataStore: DataStore<Preferences>) :
 
     override suspend fun setMapLabelScale(mapLabelScale: MapLabelScale) {
         dataStore.edit { preferences ->
+            // Saves the tile scale derived from the old label scale, so a new label scale can't change it later
+            if (preferences[SettingsPreferenceKeys.MAP_TILE_SCALE] == null) {
+                preferences[SettingsPreferenceKeys.MAP_TILE_SCALE] = preferences.toUserPreferences().mapTileScale.name
+            }
             preferences[SettingsPreferenceKeys.MAP_LABEL_SCALE_FOLLOW_SYSTEM] = mapLabelScale.followSystem
             preferences[SettingsPreferenceKeys.MAP_LABEL_SCALE_FACTOR] = mapLabelScale.factor
+        }
+    }
+
+    override suspend fun setMapTileScale(mapTileScale: MapTileScale) {
+        dataStore.edit { preferences ->
+            preferences[SettingsPreferenceKeys.MAP_TILE_SCALE] = mapTileScale.name
         }
     }
 

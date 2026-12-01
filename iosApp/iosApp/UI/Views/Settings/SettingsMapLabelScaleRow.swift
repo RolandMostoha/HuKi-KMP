@@ -4,7 +4,6 @@ import SwiftUI
 struct SettingsMapLabelScaleRow: View {
     let title: String
     let description: String
-    let value: String
     let onClick: () -> Void
 
     private let primary = Color(SharedRes.colors().primary.getUIColor())
@@ -28,9 +27,6 @@ struct SettingsMapLabelScaleRow: View {
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Text(value)
-                        .font(.headline)
-                        .foregroundStyle(primary)
                     Image(systemName: "chevron.forward")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.tertiary)
@@ -47,11 +43,10 @@ struct SettingsMapLabelScaleRow: View {
 
 #Preview {
     Form {
-        Section("Map labels") {
+        Section("Map display") {
             SettingsMapLabelScaleRow(
-                title: "Map text size",
-                description: "Size of place names, peaks and trail labels",
-                value: "120%",
+                title: "Layer settings",
+                description: "Size of labels, trails and maps",
                 onClick: {}
             )
         }

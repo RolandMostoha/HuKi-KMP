@@ -248,6 +248,9 @@ extension MainView {
             onGpxLayerSelected: {
                 viewModel.onEvent(event: GpxUiEventsGpxLayerSelected())
             },
+            onSettingsClick: {
+                viewModel.onEvent(event: MapScaleUiEventsMapLabelScaleClicked.shared)
+            },
             onDismissRequest: {
                 viewModel.onEvent(event: MainUiEventsSheetDismissed())
             }
@@ -260,11 +263,15 @@ extension MainView {
         MapLabelScaleSheetView(
             strings: strings,
             labelScale: uiState.mapUiState.labelScale,
+            tileScale: uiState.mapUiState.tileScale,
             onFactorChanged: { factor in
-                viewModel.onEvent(event: MainUiEventsMapLabelScaleChanged(factor: factor))
+                viewModel.onEvent(event: MapScaleUiEventsMapLabelScaleChanged(factor: factor))
             },
             onFactorCommitted: { factor in
-                viewModel.onEvent(event: MainUiEventsMapLabelScaleCommitted(factor: factor))
+                viewModel.onEvent(event: MapScaleUiEventsMapLabelScaleCommitted(factor: factor))
+            },
+            onTileScaleSelected: { tileScale in
+                viewModel.onEvent(event: MapScaleUiEventsMapTileScaleSelected(tileScale: tileScale))
             },
             onDismissRequest: {
                 viewModel.onEvent(event: MainUiEventsSheetDismissed())

@@ -109,11 +109,4 @@ sealed interface MainUiEvents {
     data object HikingLayerSelected : MainUiEvents
     data object BikeLayerSelected : MainUiEvents
     data object FreemapLayerSelected : MainUiEvents
-
-    /**
-     * Map label scale events
-     */
-    data object MapLabelScaleClicked : MainUiEvents
-    data class MapLabelScaleChanged(val factor: Float) : MainUiEvents
-    data class MapLabelScaleCommitted(val factor: Float) : MainUiEvents
 }

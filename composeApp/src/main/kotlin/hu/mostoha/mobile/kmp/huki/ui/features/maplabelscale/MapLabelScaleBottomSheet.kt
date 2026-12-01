@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -30,19 +29,23 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.icerock.moko.resources.StringResource
 import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
+import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.ThemeMode
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.theme.SharedDimens
+import hu.mostoha.mobile.kmp.huki.ui.components.ConnectedToggleGroup
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.mokoString
 import hu.mostoha.mobile.kmp.huki.util.testTagAsResourceId
@@ -52,8 +55,10 @@ import hu.mostoha.mobile.kmp.huki.util.testTagAsResourceId
 fun MapLabelScaleBottomSheet(
     sheetState: SheetState,
     labelScale: MapLabelScale,
+    tileScale: MapTileScale,
     onFactorChanged: (Float) -> Unit,
     onFactorCommitted: (Float) -> Unit,
+    onTileScaleSelected: (MapTileScale) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
     ModalBottomSheet(
@@ -65,8 +70,10 @@ fun MapLabelScaleBottomSheet(
     ) {
         MapLabelScaleContent(
             labelScale = labelScale,
+            tileScale = tileScale,
             onFactorChanged = onFactorChanged,
             onFactorCommitted = onFactorCommitted,
+            onTileScaleSelected = onTileScaleSelected,
             onDismissRequest = onDismissRequest,
         )
     }
@@ -75,15 +82,17 @@ fun MapLabelScaleBottomSheet(
 @Composable
 private fun MapLabelScaleContent(
     labelScale: MapLabelScale,
+    tileScale: MapTileScale,
     onFactorChanged: (Float) -> Unit,
     onFactorCommitted: (Float) -> Unit,
+    onTileScaleSelected: (MapTileScale) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
     val fontScale = LocalConfiguration.current.fontScale
     var draggedFactor by remember { mutableStateOf<Float?>(null) }
     val displayedFactor = draggedFactor ?: labelScale.effectiveFactor(fontScale)
     val percentText = mokoString(SharedRes.strings.map_label_scale_percent, MapLabelScale.toPercent(displayedFactor))
-    val title = mokoString(SharedRes.strings.map_label_scale_title)
+    val textSizeTitle = mokoString(SharedRes.strings.map_text_size_title)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -98,7 +107,7 @@ private fun MapLabelScaleContent(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = title,
+                text = mokoString(SharedRes.strings.map_label_scale_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
@@ -116,6 +125,7 @@ private fun MapLabelScaleContent(
                 )
             }
         }
+        MapScaleSectionHeader(title = textSizeTitle, info = mokoString(SharedRes.strings.map_text_size_info))
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
@@ -141,7 +151,7 @@ private fun MapLabelScaleContent(
                     .weight(1f)
                     .testTagAsResourceId(TestTags.MAP_LABEL_SCALE_SLIDER)
                     .semantics {
-                        contentDescription = title
+                        contentDescription = textSizeTitle
                         stateDescription = percentText
                     },
             )
@@ -159,25 +169,54 @@ private fun MapLabelScaleContent(
                     .clearAndSetSemantics {},
             )
         }
-        Row(
+        MapScaleSectionHeader(
+            title = mokoString(SharedRes.strings.map_tile_scale_title),
+            info = mokoString(SharedRes.strings.map_tile_scale_info),
             modifier = Modifier.padding(top = Dimens.Medium),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallMedium),
-        ) {
-            Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_info),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(Dimens.IconExtraSmall),
-            )
-            Text(
-                text = mokoString(SharedRes.strings.map_label_scale_info),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        )
+        MapTileScaleSelector(tileScale = tileScale, onTileScaleSelected = onTileScaleSelected)
     }
 }
+
+@Composable
+private fun MapScaleSectionHeader(title: String, info: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.ExtraSmall)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = info,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun MapTileScaleSelector(tileScale: MapTileScale, onTileScaleSelected: (MapTileScale) -> Unit) {
+    ConnectedToggleGroup(
+        options = MapTileScale.entries,
+        selected = tileScale,
+        onSelect = onTileScaleSelected,
+        label = { mokoString(it.title) },
+        optionModifier = { Modifier.testTagAsResourceId(it.testTag) },
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+    )
+}
+
+private val MapTileScale.title: StringResource
+    get() = when (this) {
+        MapTileScale.NORMAL -> SharedRes.strings.map_tile_scale_normal
+        MapTileScale.LARGE -> SharedRes.strings.map_tile_scale_large
+    }
+
+private val MapTileScale.testTag: String
+    get() = when (this) {
+        MapTileScale.NORMAL -> TestTags.MAP_TILE_SCALE_NORMAL
+        MapTileScale.LARGE -> TestTags.MAP_TILE_SCALE_LARGE
+    }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview
@@ -187,8 +226,10 @@ private fun MapLabelScaleBottomSheetPreview() {
         MapLabelScaleBottomSheet(
             sheetState = rememberModalBottomSheetState(),
             labelScale = MapLabelScale.DEFAULT,
+            tileScale = MapTileScale.NORMAL,
             onFactorChanged = {},
             onFactorCommitted = {},
+            onTileScaleSelected = {},
             onDismissRequest = {},
         )
     }
@@ -200,8 +241,10 @@ private fun MapLabelScaleContentPreview() {
     HuKiTheme {
         MapLabelScaleContent(
             labelScale = MapLabelScale(followSystem = false, factor = 1.5f),
+            tileScale = MapTileScale.LARGE,
             onFactorChanged = {},
             onFactorCommitted = {},
+            onTileScaleSelected = {},
             onDismissRequest = {},
         )
     }
@@ -213,8 +256,10 @@ private fun MapLabelScaleContentDarkPreview() {
     HuKiTheme(themeMode = ThemeMode.DARK) {
         MapLabelScaleContent(
             labelScale = MapLabelScale(followSystem = false, factor = 1.8f),
+            tileScale = MapTileScale.NORMAL,
             onFactorChanged = {},
             onFactorCommitted = {},
+            onTileScaleSelected = {},
             onDismissRequest = {},
         )
     }

@@ -6,14 +6,14 @@ import SwiftUI
 struct BaseLayerMapContent: MapContent {
     let baseLayer: Shared.BaseLayer
     let isDarkMode: Bool
-    let tileScaleFactor: Float
+    let tileScale: MapTileScale
 
     var body: some MapContent {
         if isDarkMode && baseLayer == .outdoors {
             ColorTheme(base64: OutdoorsColorTheme.shared.DARK_MAP_LUT_BASE64)
         }
         if let rasterBaseMap = baseLayer.rasterBaseMap {
-            RasterBaseMapContent(rasterBaseMap: rasterBaseMap, scaleFactor: tileScaleFactor)
+            RasterBaseMapContent(rasterBaseMap: rasterBaseMap, tileScale: tileScale)
         }
     }
 }

@@ -7,6 +7,10 @@ enum class OverlayLayer(
     val layerId: String,
     val provider: String,
     val tiles: List<String>,
+    /**
+     * Sharper tiles for [MapTileScale.LARGE], `null` stretches [tiles].
+     */
+    val largeTiles: List<String>? = null,
     val tileSize: Long,
     val minZoom: Long,
     val maxZoom: Long,
@@ -41,7 +45,9 @@ enum class OverlayLayer(
     FREEMAP_HIKING(
         layerId = "freemap-hiking",
         provider = "freemap.sk",
-        tiles = listOf("https://outdoor.tiles.freemap.sk/o/hiking/{z}/{x}/{y}"),
+        // 512 px tiles drawn at double scale, so trails stay the same size but sharp on high-density screens
+        tiles = listOf("https://outdoor.tiles.freemap.sk/o/hiking/{z}/{x}/{y}@2x"),
+        largeTiles = listOf("https://outdoor.tiles.freemap.sk/o/hiking/{z}/{x}/{y}@4x"),
         tileSize = 256,
         // Empty tiles below zoom 9
         minZoom = 9,
@@ -66,4 +72,22 @@ enum class OverlayLayer(
         attribution = "<a href=\"https://waymarkedtrails.org/\">© Waymarked Trails (CC BY-SA 3.0)</a> " +
             "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap</a>",
     ),
+    ;
+
+    fun scaledTileSize(tileScale: MapTileScale): Long = tileSize * tileScale.factor
+
+    fun scaledTiles(tileScale: MapTileScale): List<String> =
+        if (tileScale == MapTileScale.NORMAL) tiles else largeTiles ?: tiles
+
+    /**
+     * A source's tile size can't change, so every scale gets its own source and layer.
+     */
+    fun sourceId(tileScale: MapTileScale): String =
+        if (tileScale == MapTileScale.NORMAL) layerId else "$layerId-${scaledTileSize(tileScale)}"
+
+    /**
+     * Every tile URL the layer can request, at any scale.
+     */
+    val allTiles: List<String>
+        get() = tiles + largeTiles.orEmpty()
 }

@@ -107,7 +107,6 @@ class SettingsViewModel(
                     it.copy(
                         mapZoomControlsVisible = settings.mapZoomControlsVisible,
                         mapRotationEnabled = settings.mapRotationEnabled,
-                        mapLabelScale = settings.mapLabelScale,
                         themeMode = settings.themeMode,
                         gpxDistancesVisible = settings.gpxDistancesVisible,
                         gpxSlopeColorsVisible = settings.gpxSlopeColorsVisible,

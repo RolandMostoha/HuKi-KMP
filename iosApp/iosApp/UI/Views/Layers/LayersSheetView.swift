@@ -13,18 +13,25 @@ struct LayersSheetView: View {
     let onBikeLayerSelected: () -> Void
     let onFreemapLayerSelected: () -> Void
     let onGpxLayerSelected: () -> Void
+    let onSettingsClick: () -> Void
     let onDismissRequest: () -> Void
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 14) {
+                    GlassIconButton(
+                        systemName: "gearshape",
+                        accessibilityLabel: strings.get(id: SharedRes.strings().map_label_scale_title),
+                        accessibilityIdentifier: TestTags.shared.LAYERS_SETTINGS_BUTTON,
+                        action: onSettingsClick
+                    )
                     Text(strings.get(id: SharedRes.strings().layers_title))
                         .font(.title2)
                         .fontWeight(.bold)
                         .lineLimit(1)
                         .accessibilityAddTraits(.isHeader)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(maxWidth: .infinity, alignment: .center)
                     CloseButton(action: onDismissRequest)
                 }
                 .padding(.top, 20)
@@ -121,6 +128,7 @@ struct LayersSheetView: View {
         onBikeLayerSelected: {},
         onFreemapLayerSelected: {},
         onGpxLayerSelected: {},
+        onSettingsClick: {},
         onDismissRequest: {}
     )
 }

@@ -31,6 +31,11 @@ class TileUserAgentPolicyTest {
                     result = mapOf("user-agent" to USER_AGENT),
                 ),
                 TestCase(
+                    url = "https://outdoor.tiles.freemap.sk/o/hiking/13/4554/2807@4x",
+                    headers = emptyMap(),
+                    result = mapOf("user-agent" to USER_AGENT),
+                ),
+                TestCase(
                     url = "https://tile.waymarkedtrails.org/cycling/15/18011/11536.png",
                     headers = mapOf("User-Agent" to "MapboxCommon/24.29.1"),
                     result = mapOf("user-agent" to USER_AGENT),

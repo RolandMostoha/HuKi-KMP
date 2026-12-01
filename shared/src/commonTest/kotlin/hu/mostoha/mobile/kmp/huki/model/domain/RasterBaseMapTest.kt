@@ -6,7 +6,7 @@ import kotlin.test.Test
 class RasterBaseMapTest {
 
     @Test
-    fun `Given scale factors - When tileSize - Then normal tiles are used below 150 percent and doubled tiles from it`() {
+    fun `Given tile scales - When tileSize - Then the base size is multiplied by the scale`() {
         testCases().forEach { testCase ->
             val actual = RasterBaseMap.TUHU.tileSize(testCase.input)
 
@@ -15,17 +15,15 @@ class RasterBaseMapTest {
     }
 
     private data class TestCase(
-        val input: Float,
+        val input: MapTileScale,
         val result: Long,
     )
 
     companion object {
         private fun testCases() =
             listOf(
-                TestCase(input = 1.0f, result = 256),
-                TestCase(input = 1.4f, result = 256),
-                TestCase(input = 1.5f, result = 512),
-                TestCase(input = 2.0f, result = 512),
+                TestCase(input = MapTileScale.NORMAL, result = 256),
+                TestCase(input = MapTileScale.LARGE, result = 512),
             )
     }
 }

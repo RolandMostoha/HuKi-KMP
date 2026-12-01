@@ -1,10 +1,12 @@
 package hu.mostoha.mobile.kmp.huki.model.mapper
 
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.preferencesOf
 import hu.mostoha.mobile.kmp.huki.datastore.SettingsPreferenceKeys
 import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
+import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.ThemeMode
 import hu.mostoha.mobile.kmp.huki.model.domain.UserPreferences
 import io.kotest.matchers.shouldBe
@@ -110,7 +112,51 @@ class SettingsMapperTest {
         }
     }
 
+    @Test
+    fun `Given stored tile scale or legacy label scale - When toUserPreferences - Then the tile scale is returned`() {
+        mapTileScaleTestCases().forEach { testCase ->
+            val actual = testCase.preferences.toUserPreferences()
+
+            actual.mapTileScale shouldBe testCase.expected
+        }
+    }
+
     companion object {
+        fun mapTileScaleTestCases() =
+            listOf(
+                MapTileScaleTestCase(
+                    preferences = preferencesOf(SettingsPreferenceKeys.MAP_TILE_SCALE to "LARGE"),
+                    expected = MapTileScale.LARGE,
+                ),
+                MapTileScaleTestCase(
+                    preferences = preferencesOf(
+                        SettingsPreferenceKeys.MAP_TILE_SCALE to "NORMAL",
+                        SettingsPreferenceKeys.MAP_LABEL_SCALE_FOLLOW_SYSTEM to false,
+                        SettingsPreferenceKeys.MAP_LABEL_SCALE_FACTOR to 1.8f,
+                    ),
+                    expected = MapTileScale.NORMAL,
+                ),
+                MapTileScaleTestCase(
+                    preferences = preferencesOf(
+                        SettingsPreferenceKeys.MAP_LABEL_SCALE_FOLLOW_SYSTEM to false,
+                        SettingsPreferenceKeys.MAP_LABEL_SCALE_FACTOR to 1.5f,
+                    ),
+                    expected = MapTileScale.LARGE,
+                ),
+                MapTileScaleTestCase(
+                    preferences = preferencesOf(
+                        SettingsPreferenceKeys.MAP_LABEL_SCALE_FOLLOW_SYSTEM to false,
+                        SettingsPreferenceKeys.MAP_LABEL_SCALE_FACTOR to 1.4f,
+                    ),
+                    expected = MapTileScale.NORMAL,
+                ),
+                MapTileScaleTestCase(
+                    preferences = preferencesOf(SettingsPreferenceKeys.MAP_TILE_SCALE to "HUGE"),
+                    expected = MapTileScale.NORMAL,
+                ),
+                MapTileScaleTestCase(preferences = emptyPreferences(), expected = MapTileScale.NORMAL),
+            )
+
         fun mapLabelScaleTestCases() =
             listOf(
                 MapLabelScaleTestCase(input = 0.85f, expected = 1.0f),
@@ -161,5 +207,10 @@ class SettingsMapperTest {
     data class MapLabelScaleTestCase(
         val input: Float,
         val expected: Float,
+    )
+
+    data class MapTileScaleTestCase(
+        val preferences: Preferences,
+        val expected: MapTileScale,
     )
 }
