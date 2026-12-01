@@ -22,7 +22,7 @@ extension MainView {
         case .navigateToDestinations, .navigateToGpxGuide, .navigateToGpxCollection, .navigateToOfflineAreas:
             navigate(for: effect)
         case .openAiAssistant, .copyAiRoutePrompt:
-            break
+            handleAiRoutePlannerEffect(effect)
         }
     }
 
@@ -36,6 +36,17 @@ extension MainView {
             openList(.gpxCollection)
         case .navigateToOfflineAreas:
             navigationPath.append(OfflineAreasRoute.offlineAreas)
+        default:
+            break
+        }
+    }
+
+    private func handleAiRoutePlannerEffect(_ effect: MainUiEffects) {
+        switch onEnum(of: effect) {
+        case .openAiAssistant(let effect):
+            AiAssistantOpener.open(assistant: effect.assistant, prompt: effect.prompt)
+        case .copyAiRoutePrompt(let effect):
+            UIPasteboard.general.string = effect.prompt
         default:
             break
         }

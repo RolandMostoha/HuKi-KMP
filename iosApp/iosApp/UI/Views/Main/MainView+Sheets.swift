@@ -3,8 +3,6 @@ import SwiftUI
 
 extension MainView {
     @ViewBuilder
-    // One exhaustive case per sheet, it grows with every new sheet
-    // swiftlint:disable:next cyclomatic_complexity
     func sheetContent(for sheet: Sheet, uiState: MainUiState) -> some View {
         switch onEnum(of: sheet) {
         case .search:
@@ -46,8 +44,10 @@ extension MainView {
             discoverSheet()
         case .offlineDownload(let sheet):
             offlineDownloadSheet(source: sheet.source, mapUiState: uiState.mapUiState)
+        case .aiRoutePlanner:
+            aiRoutePlannerSheet()
         case .search, .gpx, .placeDetails, .routePlanner, .okt, .landscapes, .mapLabelScale,
-             .hikingLayerSettings, .hikingTrails, .offlineAreaDraw, .aiRoutePlanner:
+             .hikingLayerSettings, .hikingTrails, .offlineAreaDraw:
             EmptyView()
         }
     }

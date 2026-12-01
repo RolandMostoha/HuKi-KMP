@@ -38,6 +38,16 @@ extension MenuView {
             )
             divider
             MenuItemView(
+                icon: tintedSymbol("sparkles", color: onPrimary),
+                title: strings.get(id: SharedRes.strings().menu_item_ai_route_planner),
+                description: strings.get(id: SharedRes.strings().menu_item_ai_route_planner_description),
+                iconBackgroundColor: primary,
+                accessibilityLabel: strings.get(id: SharedRes.strings().menu_a11y_open_ai_route_planner),
+                testTag: TestTags.shared.MENU_ROW_AI_ROUTE_PLANNER,
+                action: { viewModel.onEvent(event: MenuUiEventsAiRoutePlannerClicked.shared) }
+            )
+            divider
+            MenuItemView(
                 icon: tintedSymbol("backpack.fill", color: onPrimary),
                 title: strings.get(id: SharedRes.strings().menu_item_discover),
                 description: strings.get(id: SharedRes.strings().menu_item_discover_description),
