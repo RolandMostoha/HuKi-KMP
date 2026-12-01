@@ -105,7 +105,7 @@
 |--------|--------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `[ ]`  | Search | No mic/voice icon. Search by voice Consider adding one between the text and hamburger.                                                                                                                                                                                          |
 | `[ ]`  | Search | In-memory LRU cache keyed by Request                                                                                                                                                                                                                                            |
-| `[R]`  | Search | Search outside Hungary: `countrycodes=hu,sk,at,si,hr,rs,ro,ua,de` (REFINE THESE) + Hungary bounding box as `viewbox` (no `bounded`) so Hungarian results rank first. Today `countrycodes=hu` finds no foreign places (e.g. Rysy); name-only link resolving uses the same search |
+| `[x]`  | Search | Search outside Hungary: `countrycodes=hu,sk,at,si,hr,rs,ro,ua,de` (REFINE THESE) + Hungary bounding box as `viewbox` (no `bounded`) so Hungarian results rank first. Today `countrycodes=hu` finds no foreign places (e.g. Rysy); name-only link resolving uses the same search |
 
 ### FEATURE: Destinations
 

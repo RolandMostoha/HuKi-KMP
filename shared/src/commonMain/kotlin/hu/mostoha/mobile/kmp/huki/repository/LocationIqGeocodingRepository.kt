@@ -2,10 +2,12 @@ package hu.mostoha.mobile.kmp.huki.repository
 
 import hu.mostoha.mobile.kmp.huki.Secrets
 import hu.mostoha.mobile.kmp.huki.model.domain.Location
+import hu.mostoha.mobile.kmp.huki.model.domain.toViewBox
 import hu.mostoha.mobile.kmp.huki.model.network.LocationIqPlace
 import hu.mostoha.mobile.kmp.huki.model.network.NetworkResult
 import hu.mostoha.mobile.kmp.huki.network.handleNetworkCall
 import hu.mostoha.mobile.kmp.huki.service.CrashlyticsService
+import hu.mostoha.mobile.kmp.huki.util.MapConstants
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
@@ -22,6 +24,8 @@ class LocationIqGeocodingRepository(
         private const val URL_REVERSE_GEOCODE = BASE_URL + "reverse"
         private const val AUTOCOMPLETE_ITEM_LIMIT = 20
 
+        private const val AUTOCOMPLETE_COUNTRY_CODES = "hu,at,sk,ua,ro,rs,hr,si,pl,cz"
+
         // Shorter than the client-wide timeout so a stalled search doesn't leave the user on a spinner.
         private val AUTOCOMPLETE_TIMEOUT = 12.seconds
     }
@@ -31,7 +35,8 @@ class LocationIqGeocodingRepository(
             httpClient.get(urlString = URL_AUTOCOMPLETE) {
                 timeout { requestTimeoutMillis = AUTOCOMPLETE_TIMEOUT.inWholeMilliseconds }
                 parameter("q", searchText)
-                parameter("countrycodes", "hu")
+                parameter("countrycodes", AUTOCOMPLETE_COUNTRY_CODES)
+                parameter("viewbox", MapConstants.HUNGARY_BOUNDING_BOX.toViewBox())
                 parameter("accept-language", "hu")
                 parameter("normalizecity", 1)
                 parameter("dedupe", 1)
