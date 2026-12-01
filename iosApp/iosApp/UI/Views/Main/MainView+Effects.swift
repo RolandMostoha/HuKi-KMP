@@ -44,7 +44,7 @@ extension MainView {
         case .openAiAssistant(let effect):
             AiAssistantOpener.open(assistant: effect.assistant, prompt: effect.prompt)
         case .copyAiRoutePrompt(let effect):
-            UIPasteboard.general.string = effect.prompt
+            AiRouteClipboard.copyPrompt(effect.prompt)
         default:
             break
         }

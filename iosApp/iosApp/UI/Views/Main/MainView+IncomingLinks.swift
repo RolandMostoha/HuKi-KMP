@@ -23,7 +23,7 @@ extension MainView {
     func handleIncomingLink(_ url: URL) {
         let store = KoinRepositoryProvider.shared.incomingLinkStore
         if url.path.hasPrefix("/route-planner/import") {
-            store.push(link: IncomingLinkRoutePlannerImportClipboard(text: UIPasteboard.general.string))
+            store.push(link: IncomingLinkRoutePlannerImportClipboard(text: AiRouteClipboard.readForImport()))
         } else {
             store.push(link: IncomingLinkText(text: url.absoluteString))
         }

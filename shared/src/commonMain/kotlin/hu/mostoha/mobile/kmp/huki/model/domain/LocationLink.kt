@@ -20,6 +20,11 @@ sealed interface IncomingLink {
 
         data class Clipboard(val text: String?) : RoutePlannerImport
     }
+
+    /**
+     * The clipboard read when the user comes back from an AI assistant, which may hold the route link they copied.
+     */
+    data class ClipboardOnReturn(val text: String) : IncomingLink
 }
 
 sealed interface LocationLink {
