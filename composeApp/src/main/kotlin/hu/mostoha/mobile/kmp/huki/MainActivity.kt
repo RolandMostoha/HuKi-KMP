@@ -20,6 +20,8 @@ import hu.mostoha.mobile.kmp.huki.navigation.RootNavHost
 import hu.mostoha.mobile.kmp.huki.repository.IncomingLinkStore
 import hu.mostoha.mobile.kmp.huki.repository.SettingsRepository
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
+import hu.mostoha.mobile.kmp.huki.ui.features.airouteplanner.AiRouteClipboardReturnEffect
+import hu.mostoha.mobile.kmp.huki.util.AiRouteClipboard
 import hu.mostoha.mobile.kmp.huki.util.AppLaunchConfig
 import hu.mostoha.mobile.kmp.huki.util.copyTestGpxToCache
 import hu.mostoha.mobile.kmp.huki.util.isDebugBuild
@@ -56,6 +58,7 @@ class MainActivity : ComponentActivity() {
             HuKiTheme(themeMode = themeMode) {
                 Surface(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
                     RootNavHost()
+                    AiRouteClipboardReturnEffect()
                 }
             }
         }
@@ -79,6 +82,8 @@ class MainActivity : ComponentActivity() {
 
     private fun openIncomingLink(intent: Intent) {
         if (intent.isRoutePlannerImportLink()) {
+            // The import reads the clip itself, a return check reading it too would open the route twice
+            incomingLinkStore.clearAiRouteHandoff()
             isClipboardImportPending = true
             incomingLinkStore.push(IncomingLink.RoutePlannerImport.Pending)
             if (hasWindowFocus()) importClipboardRouteLink()
@@ -92,6 +97,7 @@ class MainActivity : ComponentActivity() {
      */
     private fun importClipboardRouteLink() {
         isClipboardImportPending = false
+        AiRouteClipboard.markSeen(this)
         val clip = getSystemService(ClipboardManager::class.java)?.primaryClip
         val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
         incomingLinkStore.push(IncomingLink.RoutePlannerImport.Clipboard(text))

@@ -239,16 +239,20 @@ Decision: manual prompt + readable `huki.hu/route` link first (Phase 1A PoC → 
 | `[x]`  | 1A    | Gemini workaround: copy + `huki.hu/route-planner/import` (clipboard)                                        |
 | `[x]`  | 1A    | Test runs: ChatGPT 10/10, Gemini (copy + import), Claude                                                    |
 | `[x]`  | 1B    | iOS Universal Links (`applinks:huki.hu`) → Route Planner, import link reads `UIPasteboard`                  |
-| `[ ]`  | 1B    | iOS: read the clipboard once the scene is `.active`, cold start link wins over session restore / What's New |
-| `[ ]`  | 1B    | Validation (near Hungary, swapped lat/lon), web page at `huki.hu/route-planner/import`                      |
-| `[ ]`  | 1B    | Analytics, Crashlytics, Maestro E2E, state restoration of an imported plan                                  |
-| `[x]`  | 2     | AI Route Planner screen: request field + ChatGPT / Gemini buttons, "Copy prompt for another AI"             |
-| `[x]`  | 2     | Idea chips: food on the way, timetables, Kéktúra stamps, railways / boats, seasons (prompt lines only)      |
+| `[x]`  | 1B    | Back from the AI: clipboard read on return after a handoff (1 hour, once), no import link needed            |
+| `[ ]`  | 1B    | iOS: cold start link wins over session restore / What's New (verify)                                        |
+| `[ ]`  | 1B    | Validation: drop stops far from Hungary (swapped lat/lon already fixed)                                     |
+| `[ ]`  | 1B    | Web page at `huki.hu/route-planner/import` + `/route`: store links and stops for users without HuKi         |
+| `[x]`  | 1B    | Analytics, Crashlytics logs                                                                                 |
+| `[ ]`  | 1B    | Maestro E2E, state restoration of an imported plan                                                          |
+| `[x]`  | 2     | AI Route Planner sheet (Android + iOS): request, ChatGPT / Gemini, copy prompt, guide                       |
+| `[x]`  | 2     | Idea chips: difficulty, access, along the way, special (added to the request)                               |
 | `[x]`  | 2     | Store review: official ChatGPT mark unaltered (OpenAI's `openai-logos.zip`, black / white by theme)         |
 | `[ ]`  | 2     | Store review: official Gemini mark (Partner Marketing Hub access) or the name only                          |
 | `[ ]`  | 2     | Store listing wording: "works with ChatGPT or Gemini", no "AI-powered", no third-party logos in screenshots |
 | `[x]`  | 2     | iOS 5.1.2(i): "your description goes to the AI you choose" line near the buttons                            |
-| `[ ]`  | 2     | iOS 5.1.2(i): Privacy Policy paragraph on sharing the description with the chosen AI                        |
+| `[ ]`  | 2     | Privacy Policy: the description goes to the chosen AI, the clipboard is read once after an AI handoff       |
+| `[ ]`  | 2+    | Loops retrace the way out (AI reuses an outbound stop): re-plan the return avoiding the outbound trail      |
 
 [AI_ROUTE_PLANNER.md](AI_ROUTE_PLANNER.md)
 

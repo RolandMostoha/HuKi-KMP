@@ -24,8 +24,9 @@ No area given: ask where. Other details left out (length, difficulty): choose fi
    by the coordinates, snapping them to the nearest trail and to its own places nearby: a close estimate on the
    place itself works, the centre of the nearest village doesn't. Look them up where you can. Unsure about a
    stop: swap it, mark it as approximate, or suggest another route.
-3. Circular hikes: add `loop=1`. HuKi takes the shortest way between stops, so a stop on the way back, on a
-   different trail, keeps the return from retracing the way out.
+3. Circular hikes: add `loop=1`, and come back on a different trail: add at least one stop on the
+   way back (a spring, hut, rock or village on the return trail). Without it HuKi walks the same
+   trail back, because it takes the shortest way between stops.
 4. Link format:
    https://huki.hu/route?v=1&name={route name}&s={name}@{lat},{lon}&s=...[&loop=1]
    Percent-encode the names (spaces as %20, "@" and "," may stay). Example:
@@ -34,7 +35,7 @@ No area given: ask where. Other details left out (length, difficulty): choose fi
    then the route link in a code block (plain text), then these two steps with this exact URL
    (never change it, never add the route to it, never make it a search link):
    1. Copy the route link above.
-   2. Open it in HuKi: https://huki.hu/route-planner/import
+   2. Switch back to HuKi, or open: https://huki.hu/route-planner/import
    Several options: a code block each, the two steps once. No route link: no steps.
 
 [User Request]

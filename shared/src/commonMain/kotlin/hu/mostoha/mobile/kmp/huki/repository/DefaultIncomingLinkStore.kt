@@ -8,8 +8,12 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.time.Clock
+import kotlin.time.Instant
 
-class DefaultIncomingLinkStore : IncomingLinkStore {
+class DefaultIncomingLinkStore(private val clock: Clock = Clock.System) : IncomingLinkStore {
+    private var aiRouteHandoffAt: Instant? = null
+
     private val _pendingLink = MutableStateFlow<IncomingLink?>(null)
     override val pendingLink: StateFlow<IncomingLink?> = _pendingLink.asStateFlow()
 
@@ -29,5 +33,18 @@ class DefaultIncomingLinkStore : IncomingLinkStore {
 
     override fun markOpened() {
         _linkOpened.tryEmit(Unit)
+    }
+
+    override fun markAiRouteHandoff() {
+        aiRouteHandoffAt = clock.now()
+    }
+
+    override fun isAwaitingAiRoute(): Boolean {
+        val handoffAt = aiRouteHandoffAt ?: return false
+        return clock.now() - handoffAt < IncomingLinkStore.AI_ROUTE_HANDOFF_WINDOW
+    }
+
+    override fun clearAiRouteHandoff() {
+        aiRouteHandoffAt = null
     }
 }

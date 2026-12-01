@@ -3886,6 +3886,54 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `Given an AI handoff - When the user returns with a copied route link - Then the route planner opens`() {
+        runTest {
+            every { destinationRepository.searchDestinations(any(), any()) } returns emptyList()
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+            viewModel.onEvent(AiRoutePlannerUiEvents.CopyPromptClicked("10 km loop"))
+            advanceUntilIdle()
+
+            val copiedLink = "https://huki.hu/route?v=1&s=Start@47.5,19.0&s=Stop@47.7,18.9"
+            incomingLinkStore.push(IncomingLink.ClipboardOnReturn(copiedLink))
+            advanceUntilIdle()
+
+            viewModel.uiState.value.sheet.shouldBeInstanceOf<Sheet.RoutePlanner>()
+            incomingLinkStore.isAwaitingAiRoute() shouldBe false
+            analyticsService.loggedEvents shouldContain AnalyticsEvent.RouteLinkOpened(RouteLinkSource.RETURN)
+        }
+    }
+
+    @Test
+    fun `Given the AI sheet is open - When the user returns without a route link - Then nothing changes`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+            viewModel.onEvent(AiRoutePlannerUiEvents.AiRoutePlannerClicked)
+            advanceUntilIdle()
+
+            incomingLinkStore.push(IncomingLink.ClipboardOnReturn("https://example.com"))
+            advanceUntilIdle()
+
+            viewModel.uiState.value.sheet shouldBe Sheet.AiRoutePlanner
+            viewModel.uiState.value.alert shouldBe null
+        }
+    }
+
+    @Test
+    fun `Given the prompt is still on the clipboard - When the user returns - Then its example route is not opened`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            incomingLinkStore.push(IncomingLink.ClipboardOnReturn(AiRoutePrompt.buildForOtherAssistant("10 km loop")))
+            advanceUntilIdle()
+
+            viewModel.uiState.value.sheet shouldBe null
+        }
+    }
+
+    @Test
     fun `Given an unreadable GPX - When GpxReplanRequested - Then the replan error alert is shown`() {
         runTest {
             everySuspend { gpxRepository.peekGpxFile(any()) } throws UnreadableGpxFileException()
