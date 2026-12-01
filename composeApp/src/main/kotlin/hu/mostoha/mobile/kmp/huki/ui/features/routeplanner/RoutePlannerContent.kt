@@ -107,9 +107,9 @@ fun RoutePlannerContent(
     var selectedStopHeight by remember { mutableStateOf(0.dp) }
     // The wizard's start row and length slider read as one block, so no gap parts them while expanded
     val expandedFooterGap = if (uiState.isRoundTripWizard) 0.dp else Dimens.Medium
-    // A moved stop is placed on the map, which its card would cover
-    val isSelectedStopShown = isMinimized &&
-        uiState.selectedStop != null &&
+    // A moved stop is placed on the map, which its card would cover. The minimized sheet shows the card
+    // above its stats, which the drag folds away as the stop list opens.
+    val isSelectedStopShown = uiState.selectedStop != null &&
         !uiState.isMovingStop &&
         !uiState.isRoundTripWizard
     // The header and footer are shown in every detent, so the peek follows them live, e.g. when the
@@ -217,11 +217,11 @@ fun RoutePlannerContent(
                         end = Dimens.ExtraLarge,
                         bottom = navBarInset + Dimens.Large,
                     ),
-                verticalArrangement = Arrangement.spacedBy(Dimens.MediumLarge),
             ) {
                 RoutePlannerMinimizedSelectedStop(
                     uiState = uiState,
                     isVisible = isSelectedStopShown,
+                    reveal = reveal,
                     onEvent = onEvent,
                     onHeightMeasured = { selectedStopHeight = it },
                 )
@@ -314,6 +314,7 @@ private fun RoutePlannerRouteFooter(
 private fun RoutePlannerMinimizedSelectedStop(
     uiState: RoutePlannerUiState,
     isVisible: Boolean,
+    reveal: RoutePlannerReveal,
     onEvent: (RoutePlannerUiEvents) -> Unit,
     onHeightMeasured: (Dp) -> Unit,
 ) {
@@ -322,10 +323,13 @@ private fun RoutePlannerMinimizedSelectedStop(
     // The stop stays drawn while the card shrinks away after the selection ends
     var shownStop by remember { mutableStateOf(selectedStop) }
     if (selectedStop != null) shownStop = selectedStop
-    AnimatedVisibility(
-        visible = isVisible,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
+    val visibility = animateFloatAsState(targetValue = if (isVisible) 1f else 0f, label = "selectedStopVisibility")
+    val isHidden by remember(reveal) { derivedStateOf { reveal.fraction == 1f || visibility.value == 0f } }
+    // Always laid out, so the sheet always reads the height it would show minimized
+    Box(
+        modifier = Modifier
+            .minimizedOnly(reveal = reveal, visibility = { visibility.value }, bottomGap = Dimens.MediumLarge)
+            .then(if (isHidden) Modifier.clearAndSetSemantics {} else Modifier),
     ) {
         shownStop?.let { stop ->
             RoutePlannerSelectedStopCard(
@@ -342,6 +346,23 @@ private fun RoutePlannerMinimizedSelectedStop(
         }
     }
 }
+
+/**
+ * Shows the content with a gap below it while the sheet is minimized, folding both away by the reveal fraction as
+ * the stop list opens, and scaled by [visibility] for the card's own appearance.
+ */
+private fun Modifier.minimizedOnly(reveal: RoutePlannerReveal, visibility: () -> Float, bottomGap: Dp): Modifier =
+    clipToBounds().layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val gap = if (placeable.height > 0) bottomGap.roundToPx() else 0
+        val shownVisibility = visibility().coerceIn(0f, 1f)
+        val minimizedHeight = ((placeable.height + gap) * shownVisibility).roundToInt()
+        reveal.minimizedOnlyHeightPx = minimizedHeight
+        val collapse = 1f - reveal.fraction
+        layout(placeable.width, (minimizedHeight * collapse).roundToInt()) {
+            placeable.placeWithLayer(x = 0, y = 0) { alpha = shownVisibility * collapse }
+        }
+    }
 
 @Composable
 private fun ReportSettledExpandedHeight(
@@ -367,7 +388,7 @@ private fun Modifier.revealed(reveal: RoutePlannerReveal, expandedExtra: Dp): Mo
     clipToBounds().layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
         val fraction = reveal.fraction
-        reveal.expandedDeltaPx = placeable.height + expandedExtra.roundToPx()
+        reveal.revealedHeightPx = placeable.height + expandedExtra.roundToPx()
         layout(placeable.width, (placeable.height * fraction).roundToInt()) {
             placeable.placeWithLayer(x = 0, y = 0) { alpha = fraction }
         }

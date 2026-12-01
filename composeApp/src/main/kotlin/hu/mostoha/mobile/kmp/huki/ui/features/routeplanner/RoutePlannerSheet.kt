@@ -68,9 +68,20 @@ class RoutePlannerReveal(private val fractionProvider: () -> Float) {
         get() = fractionProvider().coerceIn(0f, 1f)
 
     /**
-     * The height the content gains from minimized to expanded, written by the revealed block in its layout pass.
+     * The height the stop list block takes fully revealed, written by it in its layout pass.
      */
-    var expandedDeltaPx: Int = 0
+    var revealedHeightPx: Int = 0
+
+    /**
+     * The height of what only the minimized sheet shows, written by it in its layout pass.
+     */
+    var minimizedOnlyHeightPx: Int = 0
+
+    /**
+     * The height the content gains from minimized to expanded.
+     */
+    val expandedDeltaPx: Int
+        get() = revealedHeightPx - minimizedOnlyHeightPx
 
     companion object {
         fun fixed(detent: RoutePlannerDetent) =

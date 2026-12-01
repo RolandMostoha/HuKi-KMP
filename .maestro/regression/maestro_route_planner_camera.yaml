@@ -98,6 +98,23 @@ name: Route planner camera regression
 - tapOn: "Dobogókő"
 - waitForAnimationToEnd
 - takeScreenshot: 04_stop_selected
+# Swiping with a selected stop: the minimized sheet shows its card above the stats, folding in and out with the drag
+- swipe:
+    from:
+      id: ROUTE_PLANNER_TITLE
+    direction: DOWN
+    duration: 600
+- waitForAnimationToEnd
+- takeScreenshot: 04a_selected_swiped_minimized
+- swipe:
+    from:
+      id: ROUTE_PLANNER_TITLE
+    direction: UP
+    duration: 600
+- waitForAnimationToEnd
+- assertVisible:
+    id: ROUTE_PLANNER_PROFILE_PICKER
+- takeScreenshot: 04b_selected_swiped_up
 - tapOn:
     id: "ROUTE_PLANNER_STOP_MOVE.*"
 - waitForAnimationToEnd
