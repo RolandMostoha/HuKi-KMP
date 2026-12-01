@@ -326,6 +326,10 @@ private extension MainView {
                 viewModel.onEvent(event: MainUiEventsRoundTripWizardClicked.shared)
                 navigationPath = NavigationPath()
             },
+            onAiRoutePlannerClicked: {
+                viewModel.onEvent(event: AiRoutePlannerUiEventsAiRoutePlannerClicked.shared)
+                navigationPath = NavigationPath()
+            },
             onDiscoverClicked: {
                 viewModel.onEvent(event: MainUiEventsDiscoverClicked.shared)
                 navigationPath = NavigationPath()

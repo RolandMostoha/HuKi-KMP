@@ -389,6 +389,8 @@
     <string name="ai_route_planner_copy_prompt">Parancs másolása más AI-hoz</string>
     <string name="ai_route_planner_prompt_copied">Parancs kimásolva</string>
     <string name="ai_route_planner_paste_in_gemini">Parancs kimásolva – illeszd be a Gemini-be</string>
+    <string name="ai_route_planner_open_gemini">Gemini megnyitása</string>
+    <string name="ai_route_planner_gemini_paste_hint">Illeszd be a parancsot a Gemini-be, a HuKi kimásolja neked</string>
     <string name="ai_route_planner_web">(web)</string>
     <string name="ai_route_planner_a11y_clear">Leírás törlése</string>
     <string name="ai_route_planner_guide_title">Hogyan működik?</string>

@@ -391,6 +391,8 @@
     <string name="ai_route_planner_copy_prompt">Copy prompt for another AI</string>
     <string name="ai_route_planner_prompt_copied">Prompt copied</string>
     <string name="ai_route_planner_paste_in_gemini">Prompt copied – paste it into Gemini</string>
+    <string name="ai_route_planner_open_gemini">Open Gemini</string>
+    <string name="ai_route_planner_gemini_paste_hint">Paste the prompt into Gemini, HuKi copies it for you</string>
     <string name="ai_route_planner_web">(web)</string>
     <string name="ai_route_planner_a11y_clear">Clear description</string>
     <string name="ai_route_planner_guide_title">How does it work?</string>

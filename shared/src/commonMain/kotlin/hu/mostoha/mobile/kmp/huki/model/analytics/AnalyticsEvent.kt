@@ -237,7 +237,10 @@ sealed interface AnalyticsEvent {
         override val name = "menu_ai_route_planner_clicked"
     }
 
-    data class AiRoutePlannerAssistantOpened(val assistant: AiAssistant, val isWeb: Boolean) : AnalyticsEvent {
+    data class AiRoutePlannerAssistantOpened(
+        val assistant: AiAssistant,
+        val isWeb: Boolean,
+    ) : AnalyticsEvent {
         override val name = "ai_route_planner_opened_${assistant.value}" + if (isWeb) "_web" else ""
     }
 
