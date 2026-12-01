@@ -51,7 +51,8 @@ object Dimens {
     val RoutePlannerWaypointIconColumnWidth = 20.dp
     val RoutePlannerConnectorWidth = 2.dp
     val RoutePlannerStopActionSize = 44.dp
-    val RoutePlannerRemoveStopIconSize = 18.dp
+    val RoutePlannerRemoveStopIconSize = 22.dp
+    val RoutePlannerRemoveStopBackgroundSize = 36.dp
 
     /**
      * How far the stop card reaches past its row, so its stop icon stays in line with the plain rows.

@@ -56,7 +56,7 @@
 
 | Status | Scope          | Bug                                                                                                                                                                                                        |
 |--------|----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `[R]`  | RoutePlanner   | WP remover X button is too small, barely visible. Perhaps recolor to red and increase size?                                                                                                                |
+| `[x]`  | RoutePlanner   | WP remover X button is too small, barely visible. Perhaps recolor to red and increase size?                                                                                                                |
 | `[ ]`  | Landscapes&OKT | Slow down the section / landscape animations, moving from section to section happens too quickly                                                                                                           |
 | `[ ]`  | GPX            | Design: Use pills for distance and travel time ![gpx_distance_time_pills.png](images/gpx_distance_time_pills.png)                                                                                          |
 | `[ ]`  | Android-Design | Theming, coloring fixes, i like ios colors more ![android_theming_ios_colors_1.png](images/android_theming_ios_colors_1.png). ![android_theming_ios_colors_2.png](images/android_theming_ios_colors_2.png) |

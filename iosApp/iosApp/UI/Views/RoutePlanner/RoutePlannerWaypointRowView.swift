@@ -24,22 +24,9 @@ struct RoutePlannerWaypointRowView: View {
                 .contentShape(.rect)
                 .onTapGesture(perform: onClicked)
                 .accessibilityAddTraits(.isButton)
-            removeButton
+            RoutePlannerRemoveStopButton(strings: strings, height: rowHeight, action: onRemoveClicked)
         }
         .frame(maxWidth: .infinity, minHeight: rowHeight, alignment: .leading)
-    }
-
-    private var removeButton: some View {
-        Button(action: onRemoveClicked) {
-            Image(systemName: "xmark")
-                .font(.system(size: 15, weight: .regular))
-                .foregroundStyle(Color(.secondaryLabel))
-                .frame(width: 44, height: rowHeight)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(strings.get(id: SharedRes.strings().route_planner_a11y_delete_stop))
-        .accessibilityIdentifier(TestTags.shared.ROUTE_PLANNER_DELETE_STOP_BUTTON)
     }
 
     private var title: String {

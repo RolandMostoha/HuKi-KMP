@@ -3,12 +3,14 @@ package hu.mostoha.mobile.kmp.huki.ui.features.routeplanner
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +23,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,6 +67,7 @@ private const val CARD_BORDER_ALPHA = 0.35f
 private const val CARD_FADE_IN_MILLIS = 180
 private const val CARD_FADE_OUT_MILLIS = 100
 private val CardCornerRadius = 16.dp
+private val CardTopPadding = 4.dp
 private val CardBottomPadding = 12.dp
 private val ActionHeight = 50.dp
 private val ActionIconSize = 18.dp
@@ -113,20 +118,38 @@ fun RoutePlannerStopCard(
         label = "stopCardTitleColor",
     )
     val connectorColor = routePlannerConnectorColor
+    val topPadding by animateDpAsState(
+        targetValue = if (isExpanded) CardTopPadding else 0.dp,
+        label = "stopCardTopPadding",
+    )
     Row(
         modifier = modifier
             .fillMaxWidth()
             .stopCardBackground(primary, cardAlpha)
-            .then(if (hasConnectorBelow) Modifier.routePlannerConnectorBelow(rowHeight, connectorColor) else Modifier),
+            .then(
+                if (hasConnectorBelow) {
+                    Modifier.routePlannerConnectorBelow(rowHeight + topPadding, connectorColor)
+                } else {
+                    Modifier
+                },
+            ),
         horizontalArrangement = Arrangement.spacedBy(Dimens.MediumLarge),
     ) {
-        RoutePlannerWaypointIcon(
-            hasConnectorAbove = hasConnectorAbove,
-            hasConnectorBelow = hasConnectorBelow,
-            modifier = Modifier.height(rowHeight),
-            icon = icon,
-        )
-        Row(modifier = Modifier.weight(1f)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // The line from the stop above runs on through the open card's top padding
+            RoutePlannerConnector(
+                modifier = Modifier
+                    .height(topPadding)
+                    .alpha(if (hasConnectorAbove) 1f else 0f),
+            )
+            RoutePlannerWaypointIcon(
+                hasConnectorAbove = hasConnectorAbove,
+                hasConnectorBelow = hasConnectorBelow,
+                modifier = Modifier.height(rowHeight),
+                icon = icon,
+            )
+        }
+        Row(modifier = Modifier.weight(1f).padding(top = topPadding)) {
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.height(rowHeight),
@@ -162,7 +185,7 @@ fun RoutePlannerStopCard(
                         )
                     }
                     if (isRemovable) {
-                        RoutePlannerRemoveStopButton(onClick = onRemoveClick)
+                        RoutePlannerRemoveStopButton(onClick = onRemoveClick, containerAlpha = cardAlpha)
                     }
                     titleTrailing?.invoke()
                 }
@@ -197,8 +220,7 @@ private fun StopCardActionTile(action: RoutePlannerStopCardAction, modifier: Mod
             .heightIn(min = ActionHeight)
             .testTag(action.testTag),
         shape = RoundedCornerShape(ActionCornerRadius),
-        // White on the tinted card, like the grouped buttons on iOS
-        color = if (LocalIsDarkTheme.current) MaterialTheme.colorScheme.surfaceVariant else Color.White,
+        color = stopCardActionColor(),
         contentColor = MaterialTheme.colorScheme.primary,
     ) {
         Column(
@@ -223,20 +245,35 @@ private fun StopCardActionTile(action: RoutePlannerStopCardAction, modifier: Mod
     }
 }
 
+// White on the tinted card, like the grouped buttons on iOS
 @Composable
-fun RoutePlannerRemoveStopButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+@ReadOnlyComposable
+private fun stopCardActionColor(): Color =
+    if (LocalIsDarkTheme.current) MaterialTheme.colorScheme.surfaceVariant else Color.White
+
+@Composable
+fun RoutePlannerRemoveStopButton(onClick: () -> Unit, modifier: Modifier = Modifier, containerAlpha: Float = 0f) {
+    // On the open card the button sits on a circle like the card's action tiles, faded in with the card
+    val containerColor = stopCardActionColor().copy(alpha = containerAlpha)
     IconButton(
         onClick = onClick,
         modifier = modifier
             .size(Dimens.RoutePlannerStopActionSize)
             .testTag(TestTags.ROUTE_PLANNER_DELETE_STOP_BUTTON),
     ) {
-        Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_close),
-            contentDescription = mokoString(SharedRes.strings.route_planner_a11y_delete_stop),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(Dimens.RoutePlannerRemoveStopIconSize),
-        )
+        Box(
+            modifier = Modifier
+                .size(Dimens.RoutePlannerRemoveStopBackgroundSize)
+                .background(color = containerColor, shape = CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_close),
+                contentDescription = mokoString(SharedRes.strings.route_planner_a11y_delete_stop),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(Dimens.RoutePlannerRemoveStopIconSize),
+            )
+        }
     }
 }
 

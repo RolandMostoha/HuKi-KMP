@@ -11,10 +11,11 @@ struct RoutePlannerStopCardAction: Identifiable {
 enum RoutePlannerStopCard {
     static let actionsHeight: CGFloat = 50
     static let actionsSpacing: CGFloat = 4
-    static let bottomPadding: CGFloat = 12
+    static let topPadding: CGFloat = 8
+    static let bottomPadding: CGFloat = 16
 
     static func height(rowHeight: CGFloat) -> CGFloat {
-        rowHeight + actionsSpacing + actionsHeight + bottomPadding
+        topPadding + rowHeight + actionsSpacing + actionsHeight + bottomPadding
     }
 }
 
@@ -61,6 +62,9 @@ struct RoutePlannerStopCardRowView<Icon: View>: View {
     private var card: some View {
         HStack(alignment: .top, spacing: 14) {
             VStack(spacing: 0) {
+                RoutePlannerWaypointConnector()
+                    .frame(height: RoutePlannerStopCard.topPadding)
+                    .opacity(hasConnectorAbove ? 1 : 0)
                 RoutePlannerWaypointIconColumn(
                     hasConnectorAbove: hasConnectorAbove,
                     hasConnectorBelow: hasConnectorBelow,
@@ -73,6 +77,7 @@ struct RoutePlannerStopCardRowView<Icon: View>: View {
             .frame(width: 20)
             VStack(spacing: RoutePlannerStopCard.actionsSpacing) {
                 titleRow
+                    .padding(.top, RoutePlannerStopCard.topPadding)
                 HStack(spacing: 10) {
                     ForEach(actions) { action in
                         RoutePlannerStopCardActionButton(action: action)
@@ -97,16 +102,7 @@ struct RoutePlannerStopCardRowView<Icon: View>: View {
                 .contentShape(.rect)
                 .onTapGesture { onTitleClicked?() }
             if isRemovable {
-                Button(action: onRemoveClicked) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 15, weight: .regular))
-                        .foregroundStyle(Color(.secondaryLabel))
-                        .frame(width: 44, height: rowHeight)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(strings.get(id: SharedRes.strings().route_planner_a11y_delete_stop))
-                .accessibilityIdentifier(TestTags.shared.ROUTE_PLANNER_DELETE_STOP_BUTTON)
+                RoutePlannerRemoveStopButton(strings: strings, height: rowHeight, action: onRemoveClicked)
             }
         }
         .frame(height: rowHeight)
@@ -173,16 +169,7 @@ struct RoutePlannerCollapsedEmptyStopRowView: View {
                 .onTapGesture(perform: onClicked)
                 .accessibilityAddTraits(.isButton)
             if isRemovable {
-                Button(action: onRemoveClicked) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 15, weight: .regular))
-                        .foregroundStyle(Color(.secondaryLabel))
-                        .frame(width: 44, height: rowHeight)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(strings.get(id: SharedRes.strings().route_planner_a11y_delete_stop))
-                .accessibilityIdentifier(TestTags.shared.ROUTE_PLANNER_DELETE_STOP_BUTTON)
+                RoutePlannerRemoveStopButton(strings: strings, height: rowHeight, action: onRemoveClicked)
             }
         }
     }
