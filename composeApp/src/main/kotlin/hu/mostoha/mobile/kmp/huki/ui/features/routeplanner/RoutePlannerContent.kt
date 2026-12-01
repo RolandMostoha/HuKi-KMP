@@ -3,12 +3,7 @@ package hu.mostoha.mobile.kmp.huki.ui.features.routeplanner
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -34,10 +29,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -58,6 +57,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
@@ -72,6 +73,8 @@ import hu.mostoha.mobile.kmp.huki.ui.components.PoweredByAttribution
 import hu.mostoha.mobile.kmp.huki.ui.components.PrimaryButton
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.mokoString
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.roundToInt
 
 @Composable
@@ -80,6 +83,7 @@ fun RoutePlannerContent(
     detent: RoutePlannerDetent,
     onEvent: (RoutePlannerUiEvents) -> Unit,
     modifier: Modifier = Modifier,
+    reveal: RoutePlannerReveal = remember(detent) { RoutePlannerReveal.fixed(detent) },
     onDetentChange: (RoutePlannerDetent) -> Unit = {},
     onMinimizedHeightMeasured: (Dp) -> Unit = {},
     onExpandedHeightMeasured: (Dp) -> Unit = {},
@@ -91,23 +95,18 @@ fun RoutePlannerContent(
         targetValue = if (uiState.isRoutePlanLoading) 0f else 1f,
         label = "stopListAlpha",
     )
-    val plannerFraction = rememberPlannerReveal(isMinimized)
-    val isPlannerCollapsed = isMinimized && !plannerFraction.isRunning
-    var cardHeight by remember { mutableStateOf(Dp.Unspecified) }
+    val isPlannerCollapsed by remember(reveal) { derivedStateOf { reveal.fraction == 0f } }
+    val cardHeight = remember { mutableStateOf(Dp.Unspecified) }
     ReportSettledExpandedHeight(
         cardHeight = cardHeight,
-        isExpanded = detent == RoutePlannerDetent.EXPANDED,
-        isRevealing = plannerFraction.isRunning,
+        reveal = reveal,
         onExpandedHeightMeasured = onExpandedHeightMeasured,
     )
     var headerHeight by remember { mutableStateOf(Dp.Unspecified) }
     var footerHeight by remember { mutableStateOf(Dp.Unspecified) }
     var selectedStopHeight by remember { mutableStateOf(0.dp) }
     // The wizard's start row and length slider read as one block, so no gap parts them while expanded
-    val footerTopPadding by animateDpAsState(
-        targetValue = if (uiState.isRoundTripWizard && !isMinimized) 0.dp else Dimens.Medium,
-        label = "footerTopPadding",
-    )
+    val expandedFooterGap = if (uiState.isRoundTripWizard) 0.dp else Dimens.Medium
     // A moved stop is placed on the map, which its card would cover
     val isSelectedStopShown = isMinimized &&
         uiState.selectedStop != null &&
@@ -125,7 +124,7 @@ fun RoutePlannerContent(
         modifier = modifier
             .fillMaxWidth()
             .testTag(TestTags.ROUTE_PLANNER_SHEET)
-            .onGloballyPositioned { cardHeight = with(density) { it.size.height.toDp() } },
+            .onGloballyPositioned { cardHeight.value = with(density) { it.size.height.toDp() } },
         shape = RoundedCornerShape(
             topStart = Dimens.ExtraLarge,
             topEnd = Dimens.ExtraLarge,
@@ -149,12 +148,12 @@ fun RoutePlannerContent(
                     onGraphhopperClick = { onEvent(RoutePlannerUiEvents.GraphhopperAttributionClicked) },
                 )
             }
-            // The sheet follows its content's height, so the planner block's own size animation moves the sheet.
-            // Under the sheet's height cap the stop list takes what is left and scrolls.
+            // The block opens with the sheet's drag, under the sheet's height cap the stop list takes what is left
+            // and scrolls. It stays composed while minimized, building its stops on a release takes several frames.
             Box(
                 modifier = Modifier
                     .weight(weight = 1f, fill = false)
-                    .revealed(fraction = { plannerFraction.value })
+                    .revealed(reveal = reveal, expandedExtra = expandedFooterGap - Dimens.Medium)
                     .then(if (isPlannerCollapsed) Modifier.clearAndSetSemantics {} else Modifier),
             ) {
                 Column(
@@ -212,9 +211,9 @@ fun RoutePlannerContent(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .revealedTopPadding(reveal = reveal, minimized = Dimens.Medium, expanded = expandedFooterGap)
                     .padding(
                         start = Dimens.ExtraLarge,
-                        top = footerTopPadding,
                         end = Dimens.ExtraLarge,
                         bottom = navBarInset + Dimens.Large,
                     ),
@@ -345,39 +344,40 @@ private fun RoutePlannerMinimizedSelectedStop(
 }
 
 @Composable
-private fun rememberPlannerReveal(isMinimized: Boolean): Animatable<Float, AnimationVector1D> {
-    // The block stays composed while minimized: building its stops on the release of a swipe takes several
-    // frames, which would make the settling sheet skip ahead
-    val fraction = remember { Animatable(if (isMinimized) 0f else 1f) }
-    LaunchedEffect(isMinimized) {
-        fraction.animateTo(if (isMinimized) 0f else 1f, spring(stiffness = Spring.StiffnessMediumLow))
-    }
-    return fraction
-}
-
-@Composable
 private fun ReportSettledExpandedHeight(
-    cardHeight: Dp,
-    isExpanded: Boolean,
-    isRevealing: Boolean,
+    cardHeight: State<Dp>,
+    reveal: RoutePlannerReveal,
     onExpandedHeightMeasured: (Dp) -> Unit,
 ) {
-    // Only the settled height counts, the map's camera would otherwise follow the stops sliding in
-    LaunchedEffect(cardHeight, isExpanded, isRevealing) {
-        if (isExpanded && !isRevealing && cardHeight != Dp.Unspecified) onExpandedHeightMeasured(cardHeight)
+    val onMeasured by rememberUpdatedState(onExpandedHeightMeasured)
+    // Only the settled height counts, the map's camera would otherwise follow the sheet's drag
+    LaunchedEffect(cardHeight, reveal) {
+        snapshotFlow { cardHeight.value.takeIf { reveal.fraction == 1f && it != Dp.Unspecified } }
+            .filterNotNull()
+            .distinctUntilChanged()
+            .collect { onMeasured(it) }
     }
 }
 
 /**
- * Shows the top [fraction] of the content's height, faded by the same fraction.
+ * Shows the top part of the content by the sheet's reveal fraction, faded by the same fraction. Fully revealed it
+ * takes its height plus [expandedExtra], which lets a neighbour's gap change with the same drag.
  */
-private fun Modifier.revealed(fraction: () -> Float): Modifier =
+private fun Modifier.revealed(reveal: RoutePlannerReveal, expandedExtra: Dp): Modifier =
     clipToBounds().layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
-        val visibleFraction = fraction().coerceIn(0f, 1f)
-        layout(placeable.width, (placeable.height * visibleFraction).roundToInt()) {
-            placeable.placeWithLayer(x = 0, y = 0) { alpha = visibleFraction }
+        val fraction = reveal.fraction
+        reveal.expandedDeltaPx = placeable.height + expandedExtra.roundToPx()
+        layout(placeable.width, (placeable.height * fraction).roundToInt()) {
+            placeable.placeWithLayer(x = 0, y = 0) { alpha = fraction }
         }
+    }
+
+private fun Modifier.revealedTopPadding(reveal: RoutePlannerReveal, minimized: Dp, expanded: Dp): Modifier =
+    layout { measurable, constraints ->
+        val top = lerp(minimized, expanded, reveal.fraction).roundToPx()
+        val placeable = measurable.measure(constraints.offset(vertical = -top))
+        layout(placeable.width, placeable.height + top) { placeable.place(x = 0, y = top) }
     }
 
 // Planning keeps the stop list in the layout so the sheet does not resize under the loading

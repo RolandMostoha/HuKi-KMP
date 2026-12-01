@@ -53,6 +53,7 @@ fun RoutePlannerBottomSheet(
     onEffect: (RoutePlannerUiEffects) -> Unit,
     onLocationIqClick: () -> Unit,
     modifier: Modifier = Modifier,
+    reveal: RoutePlannerReveal = remember(detent) { RoutePlannerReveal.fixed(detent) },
     onPickOnMapChanged: (Boolean) -> Unit = {},
     onMoveStopChanged: (Boolean) -> Unit = {},
     onSelectedStopChanged: (Location?) -> Unit = {},
@@ -121,6 +122,7 @@ fun RoutePlannerBottomSheet(
         onMinimizedHeightMeasured = onMinimizedHeightMeasured,
         onExpandedHeightMeasured = onExpandedHeightMeasured,
         modifier = modifier,
+        reveal = reveal,
     )
     // Removing a modal sheet from composition skips its exit animation, so it is hidden first
     LaunchedEffect(uiState.isWaypointSearchVisible) {

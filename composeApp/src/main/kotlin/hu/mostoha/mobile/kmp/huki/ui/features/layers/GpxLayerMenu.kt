@@ -43,11 +43,12 @@ fun GpxLayerMenu(
     onShowAllClick: () -> Unit,
     onImportClick: () -> Unit,
     onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     DropdownMenuPopup(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        modifier = Modifier
+        modifier = modifier
             .widthIn(max = 320.dp)
             .testTagAsResourceId(TestTags.GPX_LAYER_MENU),
     ) {

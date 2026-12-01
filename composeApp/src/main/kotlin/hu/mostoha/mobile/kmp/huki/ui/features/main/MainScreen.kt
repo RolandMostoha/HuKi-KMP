@@ -437,8 +437,6 @@ private fun MainContent(
                         mapEvent = routePlannerMapEvent,
                         detent = routePlannerDetent,
                         onDetentChange = { routePlannerDetent = it },
-                        minimizedHeight = routePlannerPeekHeight,
-                        expandedHeight = routePlannerExpandedHeight,
                         maxExpandedHeight = routePlannerMaxHeight,
                         onEvent = onEvent,
                         onLocationIqClicked = onLocationIqClicked,
@@ -550,8 +548,6 @@ private fun RoutePlannerSheetOverlay(
     mapEvent: RoutePlannerMapEvent?,
     detent: RoutePlannerDetent,
     onDetentChange: (RoutePlannerDetent) -> Unit,
-    minimizedHeight: Dp,
-    expandedHeight: Dp,
     maxExpandedHeight: Dp,
     onEvent: (MainUiEvents) -> Unit,
     onLocationIqClicked: () -> Unit,
@@ -568,8 +564,6 @@ private fun RoutePlannerSheetOverlay(
         RoutePlannerSheet(
             detent = detent,
             onDetentChange = onDetentChange,
-            minimizedHeight = minimizedHeight,
-            expandedHeight = expandedHeight,
             maxExpandedHeight = maxExpandedHeight,
             aboveSheet = {
                 AnimatedVisibility(
@@ -592,7 +586,7 @@ private fun RoutePlannerSheetOverlay(
                     }
                 }
             },
-        ) { sheetModifier ->
+        ) { sheetModifier, reveal ->
             RoutePlannerBottomSheet(
                 stops = stops,
                 restored = restored,
@@ -604,6 +598,7 @@ private fun RoutePlannerSheetOverlay(
                 onMinimizedHeightMeasured = onMinimizedHeightMeasured,
                 onExpandedHeightMeasured = onExpandedHeightMeasured,
                 modifier = sheetModifier,
+                reveal = reveal,
                 onRoutePlanUpdated = { routePlan, markers, isAwaitingRoutePlan, isRoutePlanLoading ->
                     onEvent(
                         MainUiEvents.RoutePlanUpdated(
