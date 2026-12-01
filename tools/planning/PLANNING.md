@@ -35,11 +35,11 @@
 | Status | Feature                                                                                                        |
 |--------|----------------------------------------------------------------------------------------------------------------|
 | `[ ]`  | SwiftUi previews don't work atm, because of Mapbox startup init breaks it                                      |
+| `[x]`  | iOS 27 SDK (Xcode 27) required from **2027-04** (ITMS-90725) → bump CI Xcode, AGENTS.md, check Mapbox          |
 | `[R]`  | iOS: Swipe gesture back handler, so e.g. from Menu-Settings you could swipe from left to go back               |
+| `[R]`  | iPhone duo / proper iPad support → [LARGE_SCREEN.md](LARGE_SCREEN.md)                                          |
 | `[ ]`  | App store preview video (optional)                                                                             |
 | `[ ]`  | App store header picture/video (optional)                                                                      |
-| `[R]`  | iPhone duo / proper iPad support                                                                               |
-| `[R]`  | iOS 27 SDK (Xcode 27) required from **2027-04** (ITMS-90725) → bump CI Xcode, AGENTS.md, check Mapbox          |
 | `[ ]`  | Distribution cert expires **2027-08-20** → re-export `.p12` and update the secret (or migrate to `match` then) |
 | `[?]`  | Android remove shadows from UI elements -> Material recommends separate by colors, not shadows.                |
 
@@ -85,11 +85,10 @@
 
 | Status | Feature                                                                                                                        |
 |--------|--------------------------------------------------------------------------------------------------------------------------------|
-| `[ ]`  | Android: Add Previews to Landscape / Tablet view                                                                               |
+| `[ ]`  | Android: Add Previews to Landscape / Tablet view (phase 4 of [LARGE_SCREEN.md](LARGE_SCREEN.md))                                                                               |
 | `[ ]`  | iOS-Landscape: Mapbox scale bar should be less wide (Android works fine, Mapbox had a built-in option)                         |
 | `[ ]`  | iOS-Landscape: Mode, use Glass Panel for Layers Sheets instead of full screen sheet.                                           |
-| `[R]`  | iOS-iPad: Use overlay side panels instead of Sheets -> they show up in the center of the screen covering lots of usable space  |
-| `[ ]`  | Add extra padding to floating action in iPad mode, there is a lot of space                                                     |
+| `[ ]`  | Add extra padding to floating action in iPad mode, there is a lot of space ([LARGE_SCREEN.md](LARGE_SCREEN.md))                                                     |
 | `[ ]`  | Landscapes/Categories sheet: proper landscape support on both platforms (rotation while open, detents/heights, camera padding) |
 | `[?]`  | iOS-Landscape: Move the sheet to left to match Apple Maps behavior, so Map is more visible in the right side                   |
 
@@ -159,11 +158,11 @@
 | `[x]`  | RoutePlanner | Route Planner Sheet is still shaking on manual swip                                                                                                                                                                                                                                                      |
 | `[ ]`  | RoutePlanner | For both route planner and round trip wizard. In minimized state add an "eye" fab above-right the sheet, which does the same as GPX eye icon, temporarily hides the route so we can see behind the route and check hiking routes while planning.                                                         |
 | `[ ]`  | RoutePlanner | When the roundtrip brings back you in the same route, lets mark the "turning back" point somehow                                                                                                                                                                                                         |
-| `[ ]`  | RoutePlanner | Landscape mode: the expanded sheet is taller than the screen, its header slides under the status bar, the stats squash and Save Route is cut off, no map is left visible. Needs a landscape layout (e.g. side panel) on both platforms                                                                   |
+| `[ ]`  | RoutePlanner | Landscape mode: the expanded sheet is taller than the screen, its header slides under the status bar, the stats squash and Save Route is cut off, no map is left visible. Needs a landscape layout (e.g. side panel) on both platforms → side panel in [LARGE_SCREEN.md](LARGE_SCREEN.md)                                                                   |
 | `[ ]`  | RoutePlanner | Add an eye icon to route plan so you can "look behind" the plan and see where the hikings routes are.                                                                                                                                                                                                    |
 | `[ ]`  | RoutePlanner | Add guard if "Route Plan" next destination is too far away >50km -> Show a warning message, the stop is too far away                                                                                                                                                                                     |
 | `[ ]`  | RoutePlanner | In-memory LRU cache keyed by RoutePlanRequest (profile + waypoints),                                                                                                                                                                                                                                     |
-| `[ ]`  | RoutePlanner | Dedicated iPad support so the sheet does not xopen in the middle, but in the bottom left corner.                                                                                                                                                                                                         |
+| `[ ]`  | RoutePlanner | Dedicated iPad support so the sheet does not xopen in the middle, but in the bottom left corner. → side panel in [LARGE_SCREEN.md](LARGE_SCREEN.md)                                                                                                                                                                                                         |
 | `[?]`  | RoutePlanner | Android: a long/fast swipe down on the planner sheet targets Hidden, which the dismiss guard rejects, so it snaps back to expanded instead of minimizing. A moderate drag minimizes correctly.                                                                                                           |
 | `[?]`  | RoutePlanner | Add support for converting to round trip through MAP. If users click on the START WP, there should be a toolbar "Finish with round trip" button, which adds the first wp as the last one.                                                                                                                |
 | `[?]`  | RoutePlanner | Pre-warm: call `/health` once remaining drops below the reserve, to hide the ~6 s cold start                                                                                                                                                                                                             |

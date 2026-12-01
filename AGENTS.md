@@ -42,7 +42,7 @@ Lint:
 - **UI Frameworks**: Jetpack Compose for Android, SwiftUI for iOS.
 - **Target Platform APIs**:
   - Android: minSdk=26, targetSdk=37, compileSdk=37
-  - iOS: Xcode=26.1.1+, Deployment Target=18.2
+  - iOS: Xcode=27+ (iOS 27 SDK, required by App Store Connect from 2027-04), Deployment Target=18.2
 - **Package IDs**:
   - Android: `hu.mostoha.mobile.android.huki` — debug builds append ".debug"`
   - iOS: `hu.mostoha.mobile.ios.huki`
