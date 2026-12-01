@@ -36,7 +36,7 @@
 |--------|----------------------------------------------------------------------------------------------------------------|
 | `[ ]`  | SwiftUi previews don't work atm, because of Mapbox startup init breaks it                                      |
 | `[x]`  | iOS 27 SDK (Xcode 27) required from **2027-04** (ITMS-90725) → bump CI Xcode, AGENTS.md, check Mapbox          |
-| `[R]`  | iOS: Swipe gesture back handler, so e.g. from Menu-Settings you could swipe from left to go back               |
+| `[x]`  | iOS: Swipe gesture back handler, so e.g. from Menu-Settings you could swipe from left to go back               |
 | `[R]`  | iPhone duo / proper iPad support → [LARGE_SCREEN.md](LARGE_SCREEN.md)                                          |
 | `[ ]`  | App store preview video (optional)                                                                             |
 | `[ ]`  | App store header picture/video (optional)                                                                      |
