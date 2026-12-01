@@ -60,12 +60,12 @@ import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.model.domain.AiAssistant
 import hu.mostoha.mobile.kmp.huki.model.domain.AiRouteIdea
-import hu.mostoha.mobile.kmp.huki.model.domain.byGroup
 import hu.mostoha.mobile.kmp.huki.model.domain.toggle
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.theme.dividerColor
 import hu.mostoha.mobile.kmp.huki.ui.components.DragHandle
+import hu.mostoha.mobile.kmp.huki.util.AiRouteRequest
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.isAiAssistantInstalled
 import hu.mostoha.mobile.kmp.huki.util.mokoString
@@ -126,10 +126,10 @@ fun AiRoutePlannerBottomSheet(
         }
         val example = mokoString(SharedRes.strings.ai_route_planner_input_example)
         val withRequestFor = { onRequest: (String) -> Unit ->
-            if (description.isBlank() && selectedIdeas.isEmpty()) {
+            if (AiRouteRequest.isEmpty(description, selectedIdeas)) {
                 missingDescriptionAttempts++
             } else {
-                onRequest(context.buildAiRouteRequest(description, selectedIdeas))
+                onRequest(AiRouteRequest.build(description, selectedIdeas) { context.resolveMoko(it) })
             }
         }
         val openAssistant = { assistant: AiAssistant ->
@@ -376,16 +376,6 @@ private fun AiRoutePlannerContentFilledPreview() {
             onDismissRequest = {},
         )
     }
-}
-
-/**
- * The user's description, then one line per idea group in the app language, e.g. "Nehézség: Könnyű".
- */
-private fun Context.buildAiRouteRequest(description: String, ideas: Set<AiRouteIdea>): String {
-    val ideaLines = ideas.byGroup().map { (group, groupIdeas) ->
-        "${resolveMoko(group.title)}: ${groupIdeas.joinToString { resolveMoko(it.label) }}"
-    }
-    return listOf(description.trim(), ideaLines.joinToString("\n")).filter { it.isNotEmpty() }.joinToString("\n\n")
 }
 
 private fun guidePageTransition(isOpening: Boolean): ContentTransform {

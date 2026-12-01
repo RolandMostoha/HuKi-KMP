@@ -66,6 +66,9 @@ extension MainView {
             onRoundTripWizardClicked: {
                 closeMenuSheet { viewModel.onEvent(event: MainUiEventsRoundTripWizardClicked.shared) }
             },
+            onAiRoutePlannerClicked: {
+                closeMenuSheet { viewModel.onEvent(event: AiRoutePlannerUiEventsAiRoutePlannerClicked.shared) }
+            },
             onDiscoverClicked: { closeMenuSheet { viewModel.onEvent(event: MainUiEventsDiscoverClicked.shared) } },
             onGpxCollectionClicked: { closeMenuSheet { openList(.gpxCollection) } },
             onGpxGuideClicked: { menuSheet.path.append(GpxGuideRoute.gpxGuide) },

@@ -26,6 +26,7 @@ object RouteLinkParser {
      * Zero-width characters chat apps put into long links to let them wrap, they come along when the text is copied.
      */
     private val INVISIBLE_CHARACTERS = Regex("[\u200B\u200C\u200D\u2060\uFEFF\uFFFC]")
+
     /**
      * Stops at `]`, so a Markdown link with the URL as its own text (`[url](url)`) yields one link, not both glued.
      */

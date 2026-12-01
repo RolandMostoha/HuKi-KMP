@@ -19,13 +19,33 @@ extension MainView {
             if let url = URL(string: effect.url) {
                 UIApplication.shared.open(url)
             }
+        case .navigateToDestinations, .navigateToGpxGuide, .navigateToGpxCollection:
+            handleNavigationEffect(effect)
+        case .openAiAssistant, .copyAiRoutePrompt:
+            handleAiRoutePlannerEffect(effect)
+        }
+    }
+
+    private func handleNavigationEffect(_ effect: MainUiEffects) {
+        switch onEnum(of: effect) {
         case .navigateToDestinations:
             openList(.destinations)
         case .navigateToGpxGuide:
             navigationPath.append(GpxGuideRoute.gpxGuide)
         case .navigateToGpxCollection:
             openList(.gpxCollection)
-        case .openAiAssistant, .copyAiRoutePrompt:
+        default:
+            break
+        }
+    }
+
+    private func handleAiRoutePlannerEffect(_ effect: MainUiEffects) {
+        switch onEnum(of: effect) {
+        case .openAiAssistant(let effect):
+            AiAssistantOpener.open(assistant: effect.assistant, prompt: effect.prompt)
+        case .copyAiRoutePrompt(let effect):
+            UIPasteboard.general.string = effect.prompt
+        default:
             break
         }
     }

@@ -13,7 +13,7 @@ extension MainView {
         switch onEnum(of: sheet) {
         case .search, .placeDetails, .routePlanner, .gpx, .okt, .landscapes:
             return true
-        case .layers, .whatsNew, .discover, .mapLabelScale:
+        case .layers, .whatsNew, .discover, .mapLabelScale, .aiRoutePlanner:
             return false
         }
     }

@@ -35,7 +35,7 @@ extension MainView {
         case .mapLabelScale:
             mapLabelScaleSheet(uiState: uiState)
         case .aiRoutePlanner:
-            EmptyView()
+            aiRoutePlannerSheet()
         }
     }
 
