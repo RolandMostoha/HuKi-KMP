@@ -44,27 +44,30 @@ appId: ${APP_ID}
 - assertVisible:
     id: MENU_ROW_PRIVACY_POLICY
 
-# Services section — scroll into view if the screen is short
+# Licences row opens the Licences screen
 - scrollUntilVisible:
     element:
-      text: "Services"
-    direction: DOWN
-- scrollUntilVisible:
-    element:
-      id: MENU_ROW_GRAPHHOPPER
+      id: MENU_ROW_LICENCES
     direction: DOWN
     centerElement: true
-- assertVisible: "GraphHopper"
-- scrollUntilVisible:
-    element:
-      id: MENU_ROW_LOCATION_IQ
-    direction: DOWN
-    centerElement: true
-- assertVisible: "Location IQ"
-
-# Open LocationIQ supporter page and return
 - tapOn:
-    id: MENU_ROW_LOCATION_IQ
+    id: MENU_ROW_LICENCES
+- assertVisible:
+    id: LICENCES_SCREEN_ROOT
+- assertVisible:
+    id: LICENCE_ROW_MAPBOX
+- assertVisible: "Mapbox"
+
+# LocationIQ opens its supporter page, back returns to the Licences screen
+- scrollUntilVisible:
+    element:
+      id: LICENCE_ROW_LOCATION_IQ
+    direction: DOWN
+    centerElement: true
+- assertVisible:
+    id: LICENCE_ROW_GRAPHHOPPER
+- tapOn:
+    id: LICENCE_ROW_LOCATION_IQ
 - assertVisible:
     id: LOCATION_IQ_SCREEN_ROOT
 - assertVisible:
@@ -72,17 +75,11 @@ appId: ${APP_ID}
 - tapOn:
     id: LOCATION_IQ_BACK_BUTTON
 - assertVisible:
-    id: MENU_SCREEN_ROOT
-
-# Licences section
-- scrollUntilVisible:
-    element:
-      id: MENU_ROW_WAYMARKED_TRAILS
-    direction: DOWN
-    centerElement: true
+    id: LICENCES_SCREEN_ROOT
+- tapOn:
+    id: LICENCES_BACK_BUTTON
 - assertVisible:
-    id: MENU_ROW_TUHU
-- assertVisible: "Waymarked Trails"
+    id: MENU_SCREEN_ROOT
 
 # Back navigation returns to the map
 - tapOn:

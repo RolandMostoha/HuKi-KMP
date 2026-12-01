@@ -13,14 +13,11 @@ sealed interface MenuUiEvents {
     data object TrailSymbolsGuideClicked : MenuUiEvents
     data object QuickGuideClicked : MenuUiEvents
     data object EmailClicked : MenuUiEvents
-    data object LocationIqClicked : MenuUiEvents
+    data object LicencesClicked : MenuUiEvents
 
     sealed interface WebsiteClicked : MenuUiEvents
     data object PrivacyPolicyClicked : WebsiteClicked
     data object FacebookClicked : WebsiteClicked
     data object GithubClicked : WebsiteClicked
-    data object GraphhopperClicked : WebsiteClicked
-    data object TuHuClicked : WebsiteClicked
-    data object WaymarkedTrailsClicked : WebsiteClicked
     data object SupportClicked : MenuUiEvents
 }

@@ -20,6 +20,7 @@ import hu.mostoha.mobile.kmp.huki.repository.IncomingLinkStore
 import hu.mostoha.mobile.kmp.huki.ui.features.destinations.DestinationsScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.gpxcollection.GpxCollectionScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.gpxguide.GpxGuideScreen
+import hu.mostoha.mobile.kmp.huki.ui.features.licences.LicencesScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.locationiq.LocationIqScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.main.MainScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.menu.MenuScreen
@@ -47,6 +48,7 @@ private object Routes {
     const val QUICK_GUIDE = "quick_guide"
     const val PLACE_HISTORY = "place_history"
     const val LOCATION_IQ = "location_iq"
+    const val LICENCES = "licences"
     const val SUPPORT = "support"
     const val EXTRA_OPEN_ROUTE_PLANNER_KEY = "extra_open_route_planner"
     const val EXTRA_OPEN_ROUND_TRIP_WIZARD_KEY = "extra_open_round_trip_wizard"
@@ -189,7 +191,7 @@ fun RootNavHost(incomingLinkStore: IncomingLinkStore = koinInject()) {
                 onTrailSymbolsGuideClicked = { navController.navigate(Routes.TRAIL_SYMBOLS_GUIDE) },
                 onQuickGuideClicked = { navController.navigate(Routes.QUICK_GUIDE) },
                 onPlaceHistoryClicked = { navController.navigate(Routes.PLACE_HISTORY) },
-                onLocationIqClicked = { navController.navigate(Routes.LOCATION_IQ) },
+                onLicencesClicked = { navController.navigate(Routes.LICENCES) },
                 onSupportClicked = { navController.navigate(Routes.SUPPORT) },
             )
         }
@@ -258,6 +260,12 @@ fun RootNavHost(incomingLinkStore: IncomingLinkStore = koinInject()) {
         composable(Routes.TRAIL_SYMBOLS_GUIDE) {
             TrailSymbolsGuideScreen(
                 onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Routes.LICENCES) {
+            LicencesScreen(
+                onBack = { navController.popBackStack() },
+                onLocationIqClicked = { navController.navigate(Routes.LOCATION_IQ) },
             )
         }
         composable(Routes.LOCATION_IQ) {

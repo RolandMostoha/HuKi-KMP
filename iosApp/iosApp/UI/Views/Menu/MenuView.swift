@@ -15,7 +15,7 @@ struct MenuView: View {
     let onTrailSymbolsGuideClicked: () -> Void
     let onQuickGuideClicked: () -> Void
     let onPlaceHistoryClicked: () -> Void
-    let onLocationIqClicked: () -> Void
+    let onLicencesClicked: () -> Void
     let onSupportClicked: () -> Void
 
     @StateObject private var holder = ViewModelHolder(KoinViewModelProvider.shared.getMenuViewModel)
@@ -44,8 +44,6 @@ struct MenuView: View {
                     guidesSection
                     contactSection
                     legalSection
-                    supportersSection
-                    licencesSection
                 }
                 .padding(.bottom, 24)
                 .readableWidth()
@@ -144,7 +142,7 @@ private extension MenuView {
         case .navigateToGpxGuide: return onGpxGuideClicked
         case .navigateToTrailSymbolsGuide: return onTrailSymbolsGuideClicked
         case .navigateToQuickGuide: return onQuickGuideClicked
-        case .navigateToLocationIq: return onLocationIqClicked
+        case .navigateToLicences: return onLicencesClicked
         case .navigateToSupport: return onSupportClicked
         case .openUrl, .sendEmail: return nil
         default: return featureNavigationAction(for: effect)

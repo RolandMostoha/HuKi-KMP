@@ -209,13 +209,16 @@ Token hardening in the LocationIQ dashboard: one token per platform, daily reque
 
 - OpenStreetMap - https://www.openstreetmap.org/copyright
 - Mapbox - Map engine - https://www.mapbox.com/
-- Hungarian Hiking Layer (turistautak.openstreetmap.hu) - https://data2.openstreetmap.hu/
-- Turistautak - https://turistautak.openstreetmap.hu/
+- Turistautak (openstreetmap.hu) - Hiking Trails layer - https://turistautak.openstreetmap.hu/
 - TuHu (turistautak.hu) - Base map - https://turistautak.hu/
 - OpenStreetMap Mapnik (tile.openstreetmap.org) - Base map - https://operations.osmfoundation.org/policies/tiles/
 - OpenTopoMap (tile.opentopomap.org) - Base map (CC-BY-SA) - https://opentopomap.org/about
 - Waymarked Trails - Bike routes overlay (CC BY-SA 3.0) - https://waymarkedtrails.org/
 - Freemap Slovakia - Europe-wide hiking trails overlay - https://www.freemap.sk/
+- Kéktúra (kektura.hu) - National Blue Trails (OKT, RPDDK, AKT) - https://www.kektura.hu/
+- Aktív Kalandor - Hike collection - https://aktivkalandor.hu/
+- Kirándulástippek - Hike collection - https://kirandulastippek.hu/
+- Természetjáró - Hike collection - https://www.termeszetjaro.hu/
 - Location IQ - Search engine -  https://locationiq.com/
 - GraphHopper - Route planner API - https://www.graphhopper.com/
 

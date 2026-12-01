@@ -53,7 +53,7 @@ class MenuViewModel(
             MenuUiEvents.TrailSymbolsGuideClicked -> sendEffect(MenuUiEffects.NavigateToTrailSymbolsGuide)
             MenuUiEvents.QuickGuideClicked -> sendEffect(MenuUiEffects.NavigateToQuickGuide)
             MenuUiEvents.EmailClicked -> openEmail()
-            MenuUiEvents.LocationIqClicked -> sendEffect(MenuUiEffects.NavigateToLocationIq)
+            MenuUiEvents.LicencesClicked -> sendEffect(MenuUiEffects.NavigateToLicences)
             is MenuUiEvents.WebsiteClicked -> openWebsite(event)
             MenuUiEvents.SupportClicked -> sendEffect(MenuUiEffects.NavigateToSupport)
         }
@@ -78,10 +78,6 @@ class MenuViewModel(
         val (link, url) = when (event) {
             MenuUiEvents.FacebookClicked -> MenuLink.FACEBOOK to SharedRes.strings.menu_facebook_url
             MenuUiEvents.GithubClicked -> MenuLink.GITHUB to SharedRes.strings.menu_github_url
-            MenuUiEvents.GraphhopperClicked -> MenuLink.GRAPHHOPPER to SharedRes.strings.menu_graphhopper_url
-            MenuUiEvents.TuHuClicked -> MenuLink.TUHU to SharedRes.strings.menu_tuhu_url
-            MenuUiEvents.WaymarkedTrailsClicked ->
-                MenuLink.WAYMARKED_TRAILS to SharedRes.strings.menu_waymarked_trails_url
             MenuUiEvents.PrivacyPolicyClicked -> MenuLink.PRIVACY_POLICY to SharedRes.strings.menu_privacy_policy_url
         }
         analyticsService.logEvent(AnalyticsEvent.MenuLinkClicked(link))

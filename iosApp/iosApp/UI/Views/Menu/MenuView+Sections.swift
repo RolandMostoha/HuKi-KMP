@@ -180,67 +180,13 @@ extension MenuView {
                     testTag: TestTags.shared.MENU_ROW_PRIVACY_POLICY,
                     action: { viewModel.onEvent(event: MenuUiEventsPrivacyPolicyClicked.shared) }
                 )
-            }
-            .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .padding(.horizontal, 16)
-        }
-    }
-
-    var supportersSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            MenuSectionHeaderView(text: strings.get(id: SharedRes.strings().menu_section_supporters))
-            VStack(spacing: 0) {
-                MenuItemView(
-                    icon: Image(uiImage: SharedRes.images().ic_graphhopper_circle.toUIImage()!)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 40, height: 40),
-                    title: strings.get(id: SharedRes.strings().menu_item_graphhopper),
-                    description: strings.get(id: SharedRes.strings().menu_item_graphhopper_description),
-                    showIconBackground: false,
-                    accessibilityLabel: strings.get(id: SharedRes.strings().menu_a11y_open_graphhopper),
-                    testTag: TestTags.shared.MENU_ROW_GRAPHHOPPER,
-                    action: { viewModel.onEvent(event: MenuUiEventsGraphhopperClicked.shared) }
-                )
                 divider
                 MenuItemView(
-                    icon: Image(uiImage: SharedRes.images().ic_location_iq_circle.toUIImage()!)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 40, height: 40),
-                    title: strings.get(id: SharedRes.strings().menu_item_location_iq),
-                    description: strings.get(id: SharedRes.strings().menu_item_location_iq_description),
-                    showIconBackground: false,
-                    accessibilityLabel: strings.get(id: SharedRes.strings().menu_a11y_open_location_iq),
-                    testTag: TestTags.shared.MENU_ROW_LOCATION_IQ,
-                    action: { viewModel.onEvent(event: MenuUiEventsLocationIqClicked.shared) }
-                )
-            }
-            .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .padding(.horizontal, 16)
-        }
-    }
-
-    var licencesSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            MenuSectionHeaderView(text: strings.get(id: SharedRes.strings().menu_section_licences))
-            VStack(spacing: 0) {
-                MenuItemView(
-                    icon: tintedIcon(SharedRes.images().ic_link.toUIImage()!),
-                    title: strings.get(id: SharedRes.strings().menu_item_tuhu),
-                    description: strings.get(id: SharedRes.strings().menu_item_tuhu_description),
-                    accessibilityLabel: strings.get(id: SharedRes.strings().menu_a11y_open_tuhu),
-                    testTag: TestTags.shared.MENU_ROW_TUHU,
-                    action: { viewModel.onEvent(event: MenuUiEventsTuHuClicked.shared) }
-                )
-                divider
-                MenuItemView(
-                    icon: tintedIcon(SharedRes.images().ic_link.toUIImage()!),
-                    title: strings.get(id: SharedRes.strings().menu_item_waymarked_trails),
-                    description: strings.get(id: SharedRes.strings().menu_item_waymarked_trails_description),
-                    accessibilityLabel: strings.get(id: SharedRes.strings().menu_a11y_open_waymarked_trails),
-                    testTag: TestTags.shared.MENU_ROW_WAYMARKED_TRAILS,
-                    action: { viewModel.onEvent(event: MenuUiEventsWaymarkedTrailsClicked.shared) }
+                    icon: tintedSymbol(licencesSymbol),
+                    title: strings.get(id: SharedRes.strings().menu_item_licences),
+                    accessibilityLabel: strings.get(id: SharedRes.strings().menu_a11y_open_licences),
+                    testTag: TestTags.shared.MENU_ROW_LICENCES,
+                    action: { viewModel.onEvent(event: MenuUiEventsLicencesClicked.shared) }
                 )
             }
             .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -266,4 +212,12 @@ extension MenuView {
     }
 
     var divider: some View { Divider().padding(.leading, 16 + 40 + 16) }
+
+    // sparkle.text.clipboard is an SF Symbols 7 (iOS 26) symbol
+    var licencesSymbol: String {
+        if #available(iOS 26, *) {
+            return "sparkle.text.clipboard"
+        }
+        return "list.bullet.clipboard"
+    }
 }

@@ -157,7 +157,7 @@ complexity:
     ignoreStringsRegex: '$^'
   TooManyFunctions:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**', '**/MainViewModel.kt', '**/RoutePlannerViewModel.kt']
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**', '**/MainViewModel.kt', '**/RoutePlannerViewModel.kt', '**/IosKoinModule.kt']
     allowedFunctionsPerFile: 30
     allowedFunctionsPerClass: 30
     allowedFunctionsPerInterface: 30

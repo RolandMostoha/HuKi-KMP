@@ -10,6 +10,7 @@ import hu.mostoha.mobile.kmp.huki.database.migration.Migration1To2
 import hu.mostoha.mobile.kmp.huki.features.destinations.DestinationsViewModel
 import hu.mostoha.mobile.kmp.huki.features.gpxcollection.GpxCollectionViewModel
 import hu.mostoha.mobile.kmp.huki.features.gpxguide.GpxGuideViewModel
+import hu.mostoha.mobile.kmp.huki.features.licences.LicencesViewModel
 import hu.mostoha.mobile.kmp.huki.features.locationiq.LocationIqViewModel
 import hu.mostoha.mobile.kmp.huki.features.main.MainViewModel
 import hu.mostoha.mobile.kmp.huki.features.menu.MenuViewModel
@@ -130,6 +131,7 @@ val viewModelModule = module {
     viewModelOf(::TrailSymbolsGuideViewModel)
     viewModelOf(::QuickGuideViewModel)
     viewModelOf(::LocationIqViewModel)
+    viewModelOf(::LicencesViewModel)
     viewModelOf(::PlaceHistoryViewModel)
     viewModel { params ->
         RoutePlannerViewModel(

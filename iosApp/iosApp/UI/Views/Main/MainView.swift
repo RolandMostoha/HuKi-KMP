@@ -248,7 +248,7 @@ struct MainView: View {
 private extension MainView {
     func navigationDestinations<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         guideDestinations {
-            content()
+            infoDestinations { content() }
                 .navigationDestination(for: MenuRoute.self) { _ in
                     menuDestination
                 }
@@ -288,12 +288,6 @@ private extension MainView {
                             navigationPath = NavigationPath()
                         }
                     )
-                }
-                .navigationDestination(for: LocationIqRoute.self) { _ in
-                    LocationIqView()
-                }
-                .navigationDestination(for: SupportRoute.self) { _ in
-                    SupportView()
                 }
         }
     }
@@ -336,7 +330,7 @@ private extension MainView {
             onTrailSymbolsGuideClicked: { navigationPath.append(TrailSymbolsGuideRoute.trailSymbolsGuide) },
             onQuickGuideClicked: { navigationPath.append(QuickGuideRoute.quickGuide) },
             onPlaceHistoryClicked: { navigationPath.append(PlaceHistoryRoute.placeHistory) },
-            onLocationIqClicked: { navigationPath.append(LocationIqRoute.locationIq) },
+            onLicencesClicked: { navigationPath.append(LicencesRoute.licences) },
             onSupportClicked: { navigationPath.append(SupportRoute.support) }
         )
     }

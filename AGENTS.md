@@ -338,6 +338,7 @@ val [actual] = operation(X)
 - Educational trails: generated `edut_*.gpx` files, `generate-educational-trail-gpx` skill.
 - Landscape outlines: generated GeoJSON, never edit by hand, `generate-landscape-outlines` skill.
 - `tools/planning/PLANNING.md`: the live plan board (roadmap, backlog, bugs). Read it before feature or bugfix work.
+- Licences: Menu → Licences lists the `Licence` enum (name, usage, link). Add a map, data source or service to both it and README's "Licence resources"; `LicencesReadmeSyncTest` fails when their links differ.
 
 ## Release / Versioning / WhatsNew
 - To cut a release, bump the version, write WhatsNew notes or run fastlane, follow the `release` skill (`.claude/skills/release/SKILL.md`).

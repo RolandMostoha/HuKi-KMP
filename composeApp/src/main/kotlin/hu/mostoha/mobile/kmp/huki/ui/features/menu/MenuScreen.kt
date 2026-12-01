@@ -78,7 +78,7 @@ fun MenuScreen(
     onTrailSymbolsGuideClicked: () -> Unit,
     onQuickGuideClicked: () -> Unit,
     onPlaceHistoryClicked: () -> Unit,
-    onLocationIqClicked: () -> Unit,
+    onLicencesClicked: () -> Unit,
     onSupportClicked: () -> Unit,
     viewModel: MenuViewModel = koinViewModel(),
 ) {
@@ -98,7 +98,7 @@ fun MenuScreen(
         onTrailSymbolsGuideClicked = onTrailSymbolsGuideClicked,
         onQuickGuideClicked = onQuickGuideClicked,
         onPlaceHistoryClicked = onPlaceHistoryClicked,
-        onLocationIqClicked = onLocationIqClicked,
+        onLicencesClicked = onLicencesClicked,
         onSupportClicked = onSupportClicked,
     )
 }
@@ -119,7 +119,7 @@ private fun MenuContent(
     onTrailSymbolsGuideClicked: () -> Unit,
     onQuickGuideClicked: () -> Unit,
     onPlaceHistoryClicked: () -> Unit,
-    onLocationIqClicked: () -> Unit,
+    onLicencesClicked: () -> Unit,
     onSupportClicked: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -136,7 +136,7 @@ private fun MenuContent(
                 MenuUiEffects.NavigateToGpxGuide -> onGpxGuideClicked()
                 MenuUiEffects.NavigateToTrailSymbolsGuide -> onTrailSymbolsGuideClicked()
                 MenuUiEffects.NavigateToQuickGuide -> onQuickGuideClicked()
-                MenuUiEffects.NavigateToLocationIq -> onLocationIqClicked()
+                MenuUiEffects.NavigateToLicences -> onLicencesClicked()
                 MenuUiEffects.NavigateToSupport -> onSupportClicked()
                 is MenuUiEffects.OpenUrl -> context.openUrl(context.resolveMoko(effect.urlRes))
                 is MenuUiEffects.SendEmail -> context.sendEmail(
@@ -385,63 +385,15 @@ private fun MenuContent(
                 ) {
                     TintedRowIcon(SharedRes.images.ic_link.drawableResId)
                 }
-            }
-            MenuSectionHeader(text = mokoString(SharedRes.strings.menu_section_supporters))
-            MenuCard {
-                MenuRow(
-                    title = mokoString(SharedRes.strings.menu_item_graphhopper),
-                    valueText = null,
-                    contentDescription = mokoString(SharedRes.strings.menu_a11y_open_graphhopper),
-                    testTag = TestTags.MENU_ROW_GRAPHHOPPER,
-                    onClick = { onEvent(MenuUiEvents.GraphhopperClicked) },
-                    showIconBackground = false,
-                    description = mokoString(SharedRes.strings.menu_item_graphhopper_description),
-                ) {
-                    Image(
-                        painter = painterResource(SharedRes.images.ic_graphhopper_circle.drawableResId),
-                        contentDescription = null,
-                        modifier = Modifier.size(Dimens.IconContainer),
-                    )
-                }
                 MenuRowDivider()
                 MenuRow(
-                    title = mokoString(SharedRes.strings.menu_item_location_iq),
+                    title = mokoString(SharedRes.strings.menu_item_licences),
                     valueText = null,
-                    contentDescription = mokoString(SharedRes.strings.menu_a11y_open_location_iq),
-                    testTag = TestTags.MENU_ROW_LOCATION_IQ,
-                    onClick = { onEvent(MenuUiEvents.LocationIqClicked) },
-                    showIconBackground = false,
-                    description = mokoString(SharedRes.strings.menu_item_location_iq_description),
+                    contentDescription = mokoString(SharedRes.strings.menu_a11y_open_licences),
+                    testTag = TestTags.MENU_ROW_LICENCES,
+                    onClick = { onEvent(MenuUiEvents.LicencesClicked) },
                 ) {
-                    Image(
-                        painter = painterResource(SharedRes.images.ic_location_iq_circle.drawableResId),
-                        contentDescription = null,
-                        modifier = Modifier.size(Dimens.IconContainer),
-                    )
-                }
-            }
-            MenuSectionHeader(text = mokoString(SharedRes.strings.menu_section_licences))
-            MenuCard {
-                MenuRow(
-                    title = mokoString(SharedRes.strings.menu_item_tuhu),
-                    valueText = null,
-                    contentDescription = mokoString(SharedRes.strings.menu_a11y_open_tuhu),
-                    testTag = TestTags.MENU_ROW_TUHU,
-                    onClick = { onEvent(MenuUiEvents.TuHuClicked) },
-                    description = mokoString(SharedRes.strings.menu_item_tuhu_description),
-                ) {
-                    TintedRowIcon(SharedRes.images.ic_link.drawableResId)
-                }
-                MenuRowDivider()
-                MenuRow(
-                    title = mokoString(SharedRes.strings.menu_item_waymarked_trails),
-                    valueText = null,
-                    contentDescription = mokoString(SharedRes.strings.menu_a11y_open_waymarked_trails),
-                    testTag = TestTags.MENU_ROW_WAYMARKED_TRAILS,
-                    onClick = { onEvent(MenuUiEvents.WaymarkedTrailsClicked) },
-                    description = mokoString(SharedRes.strings.menu_item_waymarked_trails_description),
-                ) {
-                    TintedRowIcon(SharedRes.images.ic_link.drawableResId)
+                    TintedRowIcon(R.drawable.ic_license)
                 }
             }
         }
@@ -631,7 +583,7 @@ private fun MenuContentPreview() {
             onTrailSymbolsGuideClicked = {},
             onQuickGuideClicked = {},
             onPlaceHistoryClicked = {},
-            onLocationIqClicked = {},
+            onLicencesClicked = {},
             onSupportClicked = {},
         )
     }
@@ -655,7 +607,7 @@ private fun MenuContentSupporterPreview() {
             onTrailSymbolsGuideClicked = {},
             onQuickGuideClicked = {},
             onPlaceHistoryClicked = {},
-            onLocationIqClicked = {},
+            onLicencesClicked = {},
             onSupportClicked = {},
         )
     }

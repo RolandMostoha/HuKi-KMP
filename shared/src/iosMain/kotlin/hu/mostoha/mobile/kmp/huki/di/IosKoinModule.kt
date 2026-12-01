@@ -18,6 +18,7 @@ import hu.mostoha.mobile.kmp.huki.db.documentDirectoryPath
 import hu.mostoha.mobile.kmp.huki.features.destinations.DestinationsViewModel
 import hu.mostoha.mobile.kmp.huki.features.gpxcollection.GpxCollectionViewModel
 import hu.mostoha.mobile.kmp.huki.features.gpxguide.GpxGuideViewModel
+import hu.mostoha.mobile.kmp.huki.features.licences.LicencesViewModel
 import hu.mostoha.mobile.kmp.huki.features.locationiq.LocationIqViewModel
 import hu.mostoha.mobile.kmp.huki.features.main.MainViewModel
 import hu.mostoha.mobile.kmp.huki.features.menu.MenuViewModel
@@ -105,6 +106,8 @@ object KoinViewModelProvider : KoinComponent {
     fun getTrailSymbolsGuideViewModel(owner: IosViewModelStoreOwner): TrailSymbolsGuideViewModel = owner.resolve()
     fun getQuickGuideViewModel(owner: IosViewModelStoreOwner): QuickGuideViewModel = owner.resolve()
     fun getLocationIqViewModel(owner: IosViewModelStoreOwner): LocationIqViewModel = owner.resolve()
+
+    fun getLicencesViewModel(owner: IosViewModelStoreOwner): LicencesViewModel = owner.resolve()
     fun getPlaceHistoryViewModel(owner: IosViewModelStoreOwner): PlaceHistoryViewModel = owner.resolve()
     fun getRoutePlannerViewModel(
         owner: IosViewModelStoreOwner,
