@@ -6,6 +6,11 @@ import hu.mostoha.mobile.kmp.huki.model.domain.GpxWaypoint
 
 sealed interface GpxUiEvents : MainUiEvents {
     data object GpxLayerSelected : GpxUiEvents
+    data object GpxLayerRemoveClicked : GpxUiEvents
+    data object GpxLayerMenuDismissed : GpxUiEvents
+    data class GpxLayerMenuFileClicked(val uri: String) : GpxUiEvents
+    data object GpxLayerMenuShowAllClicked : GpxUiEvents
+    data object GpxLayerMenuImportClicked : GpxUiEvents
     data object GpxStartNavigationClicked : GpxUiEvents
     data class GpxMapsNavigationClicked(val type: GpxMapsNavigationType) : GpxUiEvents
     data object GpxCloseClicked : GpxUiEvents

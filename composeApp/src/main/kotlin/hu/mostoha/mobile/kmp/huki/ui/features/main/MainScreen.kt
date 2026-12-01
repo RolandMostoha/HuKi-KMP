@@ -110,6 +110,7 @@ import hu.mostoha.mobile.kmp.huki.util.shareGpxFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -302,6 +303,7 @@ private fun MainContent(
         onShowGpxFilePicker = { gpxFilePickerLauncher.launch(arrayOf("*/*")) },
         onNavigateToDestinations = onDestinationsClicked,
         onNavigateToGpxGuide = onGpxGuideClicked,
+        onNavigateToGpxCollection = onGpxCollectionClicked,
         onRoutePlannerEvent = { event ->
             routePlannerMapEvent = RoutePlannerMapEvent(id = (routePlannerMapEvent?.id ?: 0L) + 1, event = event)
         },
@@ -808,6 +810,7 @@ private fun MainUiEffectHandler(
     onShowGpxFilePicker: () -> Unit,
     onNavigateToDestinations: () -> Unit,
     onNavigateToGpxGuide: () -> Unit,
+    onNavigateToGpxCollection: () -> Unit,
     onRoutePlannerEvent: (RoutePlannerUiEvents) -> Unit,
 ) {
     val context = LocalContext.current
@@ -828,6 +831,7 @@ private fun MainUiEffectHandler(
                 is MainUiEffects.OpenUrl -> context.openUrl(effect.url)
                 MainUiEffects.NavigateToDestinations -> onNavigateToDestinations()
                 MainUiEffects.NavigateToGpxGuide -> onNavigateToGpxGuide()
+                MainUiEffects.NavigateToGpxCollection -> onNavigateToGpxCollection()
             }
         }
     }
@@ -843,6 +847,15 @@ private fun MainModalBottomSheet(uiState: MainUiState, sheetState: SheetState, o
             if (!sheetState.isVisible) onEvent(MainUiEvents.SheetDismissed)
         }
     }
+
+    // The menu closes first so it doesn't ride down with the sheet. An interrupted hide still sends the event,
+    // but not once the screen is gone
+    val dismissSheetThen: (MainUiEvents) -> Unit = { event ->
+        onEvent(GpxUiEvents.GpxLayerMenuDismissed)
+        coroutineScope.launch { sheetState.hide() }.invokeOnCompletion {
+            if (coroutineScope.isActive) onEvent(event)
+        }
+    }
     when (val sheet = uiState.sheet) {
         is Sheet.Layers -> {
             LayersBottomSheet(
@@ -852,11 +865,21 @@ private fun MainModalBottomSheet(uiState: MainUiState, sheetState: SheetState, o
                 isBikeLayerSelected = uiState.mapUiState.bikeLayerVisible,
                 isFreemapLayerSelected = uiState.mapUiState.freemapLayerVisible,
                 isGpxLayerSelected = uiState.mapUiState.gpxLayerVisible,
+                isGpxLoaded = uiState.mapUiState.gpxDetails != null,
+                gpxLayerMenuFiles = uiState.gpxLayerMenuFiles,
+                isGpxLayerMenuVisible = uiState.isGpxLayerMenuVisible,
                 onBaseLayerSelected = { onEvent(MainUiEvents.BaseLayerSelected(it)) },
                 onHikingLayerSelected = { onEvent(MainUiEvents.HikingLayerSelected) },
                 onBikeLayerSelected = { onEvent(MainUiEvents.BikeLayerSelected) },
                 onFreemapLayerSelected = { onEvent(MainUiEvents.FreemapLayerSelected) },
                 onGpxLayerSelected = { onEvent(GpxUiEvents.GpxLayerSelected) },
+                onGpxLayerRemoveClick = { onEvent(GpxUiEvents.GpxLayerRemoveClicked) },
+                onGpxMenuFileClick = { file ->
+                    dismissSheetThen(GpxUiEvents.GpxLayerMenuFileClicked(file.fileUri))
+                },
+                onGpxMenuShowAllClick = { dismissSheetThen(GpxUiEvents.GpxLayerMenuShowAllClicked) },
+                onGpxMenuImportClick = { dismissSheetThen(GpxUiEvents.GpxLayerMenuImportClicked) },
+                onGpxMenuDismissRequest = { onEvent(GpxUiEvents.GpxLayerMenuDismissed) },
                 onSettingsClick = { onEvent(MapScaleUiEvents.MapLabelScaleClicked) },
                 onDismissRequest = dismissSheet,
             )

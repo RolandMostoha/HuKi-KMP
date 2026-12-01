@@ -223,6 +223,7 @@ class MainViewModel(
     private var oktJob: Job? = null
     private var landscapeOutlines: LandscapeOutlines? = null
     private var landscapesJob: Job? = null
+    private var gpxLayerMenuJob: Job? = null
     private var oktLocationJob: Job? = null
     private val gpxReverseMutex = Mutex()
     private var oktUserPosition: TrackPosition? = null
@@ -317,6 +318,11 @@ class MainViewModel(
     private fun onGpxEvent(event: GpxUiEvents) {
         when (event) {
             GpxUiEvents.GpxLayerSelected -> switchGpxLayer()
+            GpxUiEvents.GpxLayerRemoveClicked -> removeGpxLayer()
+            GpxUiEvents.GpxLayerMenuDismissed -> dismissGpxLayerMenu()
+            is GpxUiEvents.GpxLayerMenuFileClicked -> openGpxLayerMenuFile(event.uri)
+            GpxUiEvents.GpxLayerMenuShowAllClicked -> openGpxLayerMenuShowAll()
+            GpxUiEvents.GpxLayerMenuImportClicked -> openGpxLayerMenuImport()
             GpxUiEvents.GpxStartNavigationClicked -> startGpxNavigation()
             is GpxUiEvents.GpxMapsNavigationClicked -> openMapsNavigation(event.type)
             GpxUiEvents.GpxCloseClicked -> closeGpx()
@@ -416,9 +422,11 @@ class MainViewModel(
 
     private fun showSheet(sheet: Sheet) {
         cancelPlaceDetailsLoad()
+        gpxLayerMenuJob?.cancel()
         _uiState.update { uiState ->
             uiState.copy(
                 sheet = sheet,
+                isGpxLayerMenuExpanded = false,
                 mapUiState = uiState.mapUiState.withoutRoutePlan().copy(
                     placeDetails = null,
                 ),
@@ -430,10 +438,12 @@ class MainViewModel(
         if (swipedSheet != null && _uiState.value.sheet != swipedSheet) return
         if (swipedSheet == Sheet.PlaceDetails) removeCurrentRouteStop()
         cancelPlaceDetailsLoad()
+        gpxLayerMenuJob?.cancel()
         _uiState.update { uiState ->
             uiState.copy(
                 sheet = null,
                 routePlannerHint = null,
+                isGpxLayerMenuExpanded = false,
                 mapUiState = uiState.mapUiState.withoutRoutePlan().copy(
                     placeDetails = null,
                 ),
@@ -1270,12 +1280,61 @@ class MainViewModel(
     private fun switchGpxLayer() {
         val gpxDetails = uiState.value.mapUiState.gpxDetails
         if (gpxDetails == null) {
-            showGpxFilePicker()
+            showGpxLayerMenu()
         } else {
             _uiState.updateMapUiState {
                 it.copy(gpxLayerVisible = it.gpxLayerVisible.not())
             }
         }
+    }
+
+    /**
+     * An empty collection has nothing to reopen, so the file picker opens right away.
+     */
+    private fun showGpxLayerMenu() {
+        if (gpxLayerMenuJob?.isActive == true) return
+
+        gpxLayerMenuJob = viewModelScope.launch {
+            val recentFiles = runCatching { gpxRepository.getRecentGpxFiles(GPX_LAYER_MENU_FILE_LIMIT) }
+                .onFailure { Logger.e(it) { "Layers: failed to load recent GPX files." } }
+                .getOrDefault(emptyList())
+            // The user may have left Layers or loaded a GPX while the files were read
+            val uiState = _uiState.value
+            if (uiState.sheet !is Sheet.Layers || uiState.mapUiState.gpxDetails != null) return@launch
+
+            if (recentFiles.isEmpty()) {
+                showGpxFilePicker()
+            } else {
+                analyticsService.logEvent(AnalyticsEvent.GpxLayerMenuOpened)
+                _uiState.update { it.copy(gpxLayerMenuFiles = recentFiles, isGpxLayerMenuExpanded = true) }
+            }
+        }
+    }
+
+    private fun dismissGpxLayerMenu() {
+        _uiState.update { it.copy(isGpxLayerMenuExpanded = false) }
+    }
+
+    private fun openGpxLayerMenuFile(uri: String) {
+        hideSheet()
+        importGpx(uri, AnalyticsEvent.GpxLayerMenuFileSelected)
+    }
+
+    private fun openGpxLayerMenuShowAll() {
+        analyticsService.logEvent(AnalyticsEvent.GpxLayerMenuShowAllClicked)
+        hideSheet()
+        viewModelScope.launch {
+            sendEffect(MainUiEffects.NavigateToGpxCollection)
+        }
+    }
+
+    private fun openGpxLayerMenuImport() {
+        analyticsService.logEvent(AnalyticsEvent.GpxLayerMenuImportClicked)
+        showGpxFilePicker()
+    }
+
+    private fun removeGpxLayer() {
+        closeGpx(keepSheet = true, analyticsEvent = AnalyticsEvent.GpxLayerRemoved)
     }
 
     private fun startGpxNavigation() {
@@ -1315,8 +1374,8 @@ class MainViewModel(
         }
     }
 
-    private fun closeGpx() {
-        analyticsService.logEvent(AnalyticsEvent.GpxClosed)
+    private fun closeGpx(keepSheet: Boolean = false, analyticsEvent: AnalyticsEvent = AnalyticsEvent.GpxClosed) {
+        analyticsService.logEvent(analyticsEvent)
         selectedWaypoint.value = null
         cancelPlaceDetailsLoad()
         viewModelScope.launch {
@@ -1325,7 +1384,7 @@ class MainViewModel(
                     mapUiState = uiState.mapUiState
                         .withoutGpx()
                         .copy(placeDetails = null),
-                    sheet = null,
+                    sheet = if (keepSheet) uiState.sheet else null,
                 )
             }
         }
@@ -1974,6 +2033,7 @@ class MainViewModel(
         val OKT_ON_TRAIL_THRESHOLD = 500.meters
         val OKT_USER_POSITION_MIN_MOVE = 50.meters
         const val LANDSCAPES_SINGLE_DESTINATION_ZOOM = 11.0
+        const val GPX_LAYER_MENU_FILE_LIMIT = 3
     }
 }
 

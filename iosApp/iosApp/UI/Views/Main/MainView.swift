@@ -217,6 +217,7 @@ struct MainView: View {
                 oktResumeButton(uiState: uiState)
                 landscapesResumeButton(uiState: uiState)
                 routePlannerHint(uiState: uiState)
+                layersShield(uiState: uiState)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

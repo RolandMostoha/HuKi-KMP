@@ -78,7 +78,7 @@
 | `[x]`  | Layers | For Light only maps (TuHu, Mapnik, OpenTopo), force-use light themed colors drawn on map. (or re-color them with mapbox tools and add an option to settings for light-only-maps)                               |
 | `[x]`  | Layers | Layer settings panel (Layers gear + Settings): label scale for vector layers, Normal / Large tile scale for raster layers, sharper Freemap tiles (@2x / @4x)                                                   |
 | `[x]`  | Layers | Update licences, add Mapnik, Freemap. Reduce WMT desc text so it is max 2 lines.                                                                                                                               |
-| `[R]`  | Layers | When GPX layer is clicked, raise a dialog / actions menu with: 3 most recent GPX files (+ show all) + 1 button "Import from file system". If there is no GPX in collection, raise the import flow right after. |
+| `[x]`  | Layers | When GPX layer is clicked, raise a dialog / actions menu with: 3 most recent GPX files (+ show all) + 1 button "Import from file system". If there is no GPX in collection, raise the import flow right after. |
 | `[ ]`  | Layers | Make the foresty-small roads visible from higher zoom levels - got a complaint that in Mapnik they are more visible                                                                                            |
 
 ### FEATURE: Landscape orientation

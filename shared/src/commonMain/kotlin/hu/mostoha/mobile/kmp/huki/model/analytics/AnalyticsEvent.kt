@@ -144,6 +144,26 @@ sealed interface AnalyticsEvent {
         override val name = "gpx_closed"
     }
 
+    data object GpxLayerMenuOpened : AnalyticsEvent {
+        override val name = "gpx_layer_menu_opened"
+    }
+
+    data object GpxLayerMenuFileSelected : AnalyticsEvent {
+        override val name = "gpx_layer_menu_file_selected"
+    }
+
+    data object GpxLayerMenuShowAllClicked : AnalyticsEvent {
+        override val name = "gpx_layer_menu_show_all_clicked"
+    }
+
+    data object GpxLayerMenuImportClicked : AnalyticsEvent {
+        override val name = "gpx_layer_menu_import_clicked"
+    }
+
+    data object GpxLayerRemoved : AnalyticsEvent {
+        override val name = "gpx_layer_removed"
+    }
+
     data object GpxDeleted : AnalyticsEvent {
         override val name = "gpx_deleted"
     }

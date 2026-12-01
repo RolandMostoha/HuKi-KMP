@@ -4,6 +4,7 @@ import hu.mostoha.mobile.kmp.huki.features.map.LandscapesUiState
 import hu.mostoha.mobile.kmp.huki.features.map.MapUiState
 import hu.mostoha.mobile.kmp.huki.features.map.OktUiState
 import hu.mostoha.mobile.kmp.huki.model.domain.Alert
+import hu.mostoha.mobile.kmp.huki.model.domain.GpxFileItem
 import hu.mostoha.mobile.kmp.huki.model.domain.MyLocationState
 import hu.mostoha.mobile.kmp.huki.model.domain.MyLocationStatus
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerHint
@@ -26,7 +27,15 @@ data class MainUiState(
     val alert: Alert? = null,
     val supporterAnimal: SupportAnimal? = null,
     val routePlannerHint: RoutePlannerHint? = null,
+    /**
+     * Kept after the menu closes, so its exit animation still shows the rows.
+     */
+    val gpxLayerMenuFiles: List<GpxFileItem> = emptyList(),
+    val isGpxLayerMenuExpanded: Boolean = false,
 ) {
+    val isGpxLayerMenuVisible: Boolean
+        get() = isGpxLayerMenuExpanded && gpxLayerMenuFiles.isNotEmpty() && sheet is Sheet.Layers
+
     val visibleRoutePlannerHint: RoutePlannerHint?
         get() = routePlannerHint.takeIf { sheet is Sheet.RoutePlanner }
 

@@ -21,7 +21,6 @@ struct GpxControlMenu: View {
 
     private let menuGlassID = "gpx_control_menu_glass"
     private let fabUnionID = "gpx_control_fab_union"
-    private let destructiveIconColor = Color(SharedRes.colors().errorOnMap.getUIColor())
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -114,8 +113,8 @@ struct GpxControlMenu: View {
     }
 
     private var gpxPanel: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            menuRow(
+        GlassMenuPanel {
+            GlassMenuRow(
                 icon: "ruler",
                 title: strings.get(
                     id: isAllDistancesVisible
@@ -127,7 +126,7 @@ struct GpxControlMenu: View {
             )
             .accessibilityIdentifier(TestTags.shared.MAIN_FAB_GPX_TOGGLE_DISTANCES_BUTTON)
             if isSlopeColorsAvailable {
-                menuRow(
+                GlassMenuRow(
                     icon: "paintpalette",
                     title: strings.get(
                         id: isSlopeColorsVisible
@@ -140,7 +139,7 @@ struct GpxControlMenu: View {
                 .accessibilityIdentifier(TestTags.shared.MAIN_FAB_GPX_TOGGLE_SLOPE_COLORS_BUTTON)
             }
             if isReversible {
-                menuRow(
+                GlassMenuRow(
                     icon: "arrow.left.arrow.right",
                     title: strings.get(id: SharedRes.strings().gpx_control_direction_reverse),
                     description: strings.get(id: SharedRes.strings().gpx_control_direction_title),
@@ -148,15 +147,15 @@ struct GpxControlMenu: View {
                 )
                 .accessibilityIdentifier(TestTags.shared.MAIN_FAB_GPX_REVERSE_DIRECTION_BUTTON)
             }
-            menuRow(
+            GlassMenuRow(
                 icon: "rectangle.expand.diagonal",
                 title: strings.get(id: SharedRes.strings().gpx_control_overview_desc),
                 description: strings.get(id: SharedRes.strings().gpx_control_overview_title),
                 action: onOverview
             )
             .accessibilityIdentifier(TestTags.shared.MAIN_FAB_GPX_OVERVIEW_BUTTON)
-            menuRow(
-                icon: "trash",
+            GlassMenuRow(
+                icon: "xmark",
                 title: strings.get(id: SharedRes.strings().gpx_control_clear_title),
                 description: strings.get(id: SharedRes.strings().gpx_control_clear_desc),
                 isDestructive: true,
@@ -164,42 +163,6 @@ struct GpxControlMenu: View {
             )
             .accessibilityIdentifier(TestTags.shared.MAIN_FAB_GPX_CLEAR_BUTTON)
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 8)
-        .frame(width: 320)
-    }
-
-    private func menuRow(
-        icon: String,
-        title: String,
-        description: String,
-        isDestructive: Bool = false,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button {
-            action()
-        } label: {
-            HStack(spacing: 16) {
-                Image(systemName: icon)
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(isDestructive ? destructiveIconColor : .black)
-                    .frame(width: 46, height: 46)
-                    .background(Circle().fill(.white))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.headline)
-                        .foregroundStyle(isDestructive ? destructiveIconColor : .primary)
-                    Text(description)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 
     private func expand() {

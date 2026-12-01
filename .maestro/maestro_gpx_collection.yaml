@@ -1,6 +1,6 @@
 appId: ${APP_ID}
 ---
-# GPX Collection: import a GPX file, open GpxCollection, GpxGuide
+# GPX Collection: import a GPX file, Layers GPX panel + remove badge, open GpxCollection, GpxGuide
 - launchApp:
     clearState: false
     arguments:
@@ -11,9 +11,51 @@ appId: ${APP_ID}
     longitude: 18.8950729
 - runFlow: subflows/maestro_flow_import_gpx.yaml
 
-# Closing the GPX to reveal the Menu entry.
+# Layers -> GPX tile with a loaded GPX: the remove badge closes the GPX, Layers stays open
+- swipe:
+    start: "50%, 75%"
+    end: "50%, 98%"
+- tapOn: "Layers"
+- tapOn:
+    id: LAYERS_ITEM_GPX_REMOVE
+- assertNotVisible:
+    id: LAYERS_ITEM_GPX_REMOVE
+
+# Without a GPX the tile opens the recent-files panel, a file reopens the GPX
+- tapOn:
+    id: LAYERS_ITEM_GPX
+- extendedWaitUntil:
+    visible:
+      id: GPX_LAYER_MENU_FILE_ITEM
+    timeout: 5000
+- assertVisible:
+    id: GPX_LAYER_MENU_SHOW_ALL
+- assertVisible:
+    id: GPX_LAYER_MENU_IMPORT
+- tapOn:
+    id: GPX_LAYER_MENU_FILE_ITEM
+- extendedWaitUntil:
+    visible:
+      id: GPX_DETAILS_CLOSE_BUTTON
+    timeout: 10000
+- assertVisible: "gpx_test_with_comments.gpx"
+
+# Closing the GPX to reveal the Layers button and the Menu entry.
 - tapOn:
     id: GPX_DETAILS_CLOSE_BUTTON
+
+# Show all opens the GPX Collection
+- tapOn: "Layers"
+- tapOn:
+    id: LAYERS_ITEM_GPX
+- tapOn:
+    id: GPX_LAYER_MENU_SHOW_ALL
+- extendedWaitUntil:
+    visible:
+      id: GPX_COLLECTION_SCREEN_ROOT
+    timeout: 5000
+- tapOn:
+    id: GPX_COLLECTION_BACK_BUTTON
 
 # Open the GPX Collection from the Menu
 - tapOn: "Menu"

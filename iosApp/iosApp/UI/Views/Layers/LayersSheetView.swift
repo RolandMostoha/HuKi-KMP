@@ -8,15 +8,62 @@ struct LayersSheetView: View {
     let isBikeLayerSelected: Bool
     let isFreemapLayerSelected: Bool
     let isGpxLayerSelected: Bool
+    var isGpxLoaded: Bool = false
+    var gpxLayerMenuFiles: [GpxFileItem] = []
+    var isGpxLayerMenuVisible: Bool = false
     let onBaseLayerSelected: (BaseLayer) -> Void
     let onHikingLayerSelected: () -> Void
     let onBikeLayerSelected: () -> Void
     let onFreemapLayerSelected: () -> Void
     let onGpxLayerSelected: () -> Void
+    var onGpxLayerRemoveClick: () -> Void = {}
+    var onGpxMenuFileClick: (GpxFileItem) -> Void = { _ in }
+    var onGpxMenuShowAllClick: () -> Void = {}
+    var onGpxMenuImportClick: () -> Void = {}
+    var onGpxMenuDismissRequest: () -> Void = {}
     let onSettingsClick: () -> Void
     let onDismissRequest: () -> Void
 
     var body: some View {
+        ZStack(alignment: .bottom) {
+            content
+            if isGpxLayerMenuVisible {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { onGpxMenuDismissRequest() }
+            }
+            gpxLayerMenu
+                .padding(.bottom, 16)
+        }
+        .animation(.smooth, value: isGpxLayerMenuVisible)
+    }
+
+    @ViewBuilder
+    private var gpxLayerMenu: some View {
+        if #available(iOS 26.0, *) {
+            GlassEffectContainer {
+                if isGpxLayerMenuVisible {
+                    gpxLayerMenuView
+                        .glassEffectTransition(.materialize)
+                }
+            }
+        } else if isGpxLayerMenuVisible {
+            gpxLayerMenuView
+                .transition(.opacity.combined(with: .scale(scale: 0.95)))
+        }
+    }
+
+    private var gpxLayerMenuView: some View {
+        GpxLayerMenuView(
+            strings: strings,
+            files: gpxLayerMenuFiles,
+            onFileClick: onGpxMenuFileClick,
+            onShowAllClick: onGpxMenuShowAllClick,
+            onImportClick: onGpxMenuImportClick
+        )
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 14) {
@@ -83,6 +130,12 @@ struct LayersSheetView: View {
                             image: SharedRes.images().ic_layers_gpx.toUIImage()!,
                             selected: isGpxLayerSelected,
                             showsCheckmark: true,
+                            remove: isGpxLoaded
+                                ? .init(
+                                    accessibilityLabel: strings.get(id: SharedRes.strings().layers_gpx_a11y_remove),
+                                    action: onGpxLayerRemoveClick
+                                )
+                                : nil,
                             onClick: { onGpxLayerSelected() }
                         )
                         .accessibilityIdentifier(TestTags.shared.LAYERS_ITEM_GPX)

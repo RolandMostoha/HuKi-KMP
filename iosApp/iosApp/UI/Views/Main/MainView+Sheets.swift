@@ -225,40 +225,6 @@ extension MainView {
         navigationPath.append(route)
     }
 
-    func layersSheet(uiState: MainUiState) -> some View {
-        LayersSheetView(
-            strings: strings,
-            selectedBaseLayer: uiState.mapUiState.baseLayer,
-            isHikingLayerSelected: uiState.mapUiState.hikingLayerVisible,
-            isBikeLayerSelected: uiState.mapUiState.bikeLayerVisible,
-            isFreemapLayerSelected: uiState.mapUiState.freemapLayerVisible,
-            isGpxLayerSelected: uiState.mapUiState.gpxLayerVisible,
-            onBaseLayerSelected: { baseLayer in
-                viewModel.onEvent(event: MainUiEventsBaseLayerSelected(baseLayer: baseLayer))
-            },
-            onHikingLayerSelected: {
-                viewModel.onEvent(event: MainUiEventsHikingLayerSelected())
-            },
-            onBikeLayerSelected: {
-                viewModel.onEvent(event: MainUiEventsBikeLayerSelected())
-            },
-            onFreemapLayerSelected: {
-                viewModel.onEvent(event: MainUiEventsFreemapLayerSelected())
-            },
-            onGpxLayerSelected: {
-                viewModel.onEvent(event: GpxUiEventsGpxLayerSelected())
-            },
-            onSettingsClick: {
-                viewModel.onEvent(event: MapScaleUiEventsMapLabelScaleClicked.shared)
-            },
-            onDismissRequest: {
-                viewModel.onEvent(event: MainUiEventsSheetDismissed())
-            }
-        )
-        .presentationDetents([layersDetent])
-        .presentationDragIndicator(.hidden)
-    }
-
     func mapLabelScaleSheet(uiState: MainUiState) -> some View {
         MapLabelScaleSheetView(
             strings: strings,
@@ -278,13 +244,6 @@ extension MainView {
             }
         )
         .presentationDragIndicator(.hidden)
-    }
-
-    private var layersDetent: PresentationDetent {
-        if isPad {
-            return .height(Dimens.layersPadDetentHeight)
-        }
-        return isLandscape ? .large : .height(Dimens.layersDetentHeight)
     }
 
     private var gpxCollapsedDetent: PresentationDetent {

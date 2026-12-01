@@ -37,7 +37,9 @@ import hu.mostoha.mobile.kmp.huki.model.domain.CameraTarget
 import hu.mostoha.mobile.kmp.huki.model.domain.ContentPadding
 import hu.mostoha.mobile.kmp.huki.model.domain.Destination
 import hu.mostoha.mobile.kmp.huki.model.domain.DestinationType
+import hu.mostoha.mobile.kmp.huki.model.domain.GpxFileItem
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxMapsNavigationType
+import hu.mostoha.mobile.kmp.huki.model.domain.GpxOrigin
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxWaypoint
 import hu.mostoha.mobile.kmp.huki.model.domain.HikeRecommendation
 import hu.mostoha.mobile.kmp.huki.model.domain.IncomingLink
@@ -111,10 +113,12 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.maplibre.spatialk.units.extensions.kilometers
 import org.maplibre.spatialk.units.extensions.meters
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -389,6 +393,21 @@ class MainViewModelTest {
             )
         }
     }
+
+    private fun gpxFileItem(fileName: String): GpxFileItem =
+        GpxFileItem(
+            fileName = fileName,
+            fileUri = "uri/$fileName",
+            trackId = "track-$fileName",
+            title = null,
+            totalDistance = 10.kilometers,
+            travelTime = 2.hours,
+            incline = 100,
+            decline = 100,
+            lastModified = Clock.System.now(),
+            lastOpened = Clock.System.now(),
+            origin = GpxOrigin.EXTERNAL,
+        )
 
     private fun createViewModel(
         grantedPermission: Boolean,
@@ -1312,23 +1331,185 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `When GpxLayerSelected and no GPX imported - Then sheet is hidden and mainUiEffect is ShowGpxFilePicker`() {
+    fun `Given an empty GPX collection - When GpxLayerSelected without a GPX - Then sheet is hidden and mainUiEffect is ShowGpxFilePicker`() {
         runTest {
+            everySuspend { gpxRepository.getRecentGpxFiles(any()) } returns emptyList()
             val viewModel = createViewModel(grantedPermission = true)
+            viewModel.onEvent(MainUiEvents.LayersClicked)
             advanceUntilIdle()
 
-            viewModel.uiState.test {
-                awaitItem().sheet shouldBe null
-
+            viewModel.mainUiEffects.test {
                 viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
 
-                expectNoEvents()
-            }
-
-            viewModel.mainUiEffects.test {
                 awaitItem() shouldBe MainUiEffects.ShowGpxFilePicker
                 ensureAllEventsConsumed()
             }
+            viewModel.uiState.value.sheet shouldBe null
+        }
+    }
+
+    @Test
+    fun `Given recent GPX files - When GpxLayerSelected without a GPX - Then the GPX layer menu shows the recent files`() {
+        runTest {
+            val recentFiles = listOf(gpxFileItem("a.gpx"), gpxFileItem("b.gpx"), gpxFileItem("c.gpx"))
+            everySuspend { gpxRepository.getRecentGpxFiles(3) } returns recentFiles
+            val viewModel = createViewModel(grantedPermission = true)
+            viewModel.onEvent(MainUiEvents.LayersClicked)
+            advanceUntilIdle()
+
+            viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
+            advanceUntilIdle()
+
+            with(viewModel.uiState.value) {
+                gpxLayerMenuFiles shouldBe recentFiles
+                isGpxLayerMenuVisible shouldBe true
+            }
+            analyticsService.loggedEvents shouldContain AnalyticsEvent.GpxLayerMenuOpened
+            viewModel.mainUiEffects.test { expectNoEvents() }
+        }
+    }
+
+    @Test
+    fun `Given the GPX layer menu - When GpxLayerMenuDismissed - Then the menu is hidden and Layers stays open`() {
+        runTest {
+            everySuspend { gpxRepository.getRecentGpxFiles(any()) } returns listOf(gpxFileItem("a.gpx"))
+            val viewModel = createViewModel(grantedPermission = true)
+            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
+            advanceUntilIdle()
+
+            viewModel.onEvent(GpxUiEvents.GpxLayerMenuDismissed)
+
+            with(viewModel.uiState.value) {
+                isGpxLayerMenuVisible shouldBe false
+                sheet shouldBe Sheet.Layers
+            }
+        }
+    }
+
+    @Test
+    fun `Given the GPX layer menu - When GpxLayerMenuFileClicked - Then the file is loaded and the menu is hidden`() {
+        runTest {
+            val file = gpxFileItem("a.gpx")
+            everySuspend { gpxRepository.getRecentGpxFiles(any()) } returns listOf(file)
+            everySuspend { gpxRepository.readGpxFile(file.fileUri) } returns TEST_GPX_DETAILS
+            val viewModel = createViewModel(grantedPermission = true)
+            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
+            advanceUntilIdle()
+
+            viewModel.onEvent(GpxUiEvents.GpxLayerMenuFileClicked(file.fileUri))
+            advanceUntilIdle()
+
+            with(viewModel.uiState.value) {
+                mapUiState.gpxDetails shouldBe TEST_GPX_DETAILS
+                sheet shouldBe Sheet.Gpx(TEST_GPX_DETAILS)
+                isGpxLayerMenuVisible shouldBe false
+            }
+            analyticsService.loggedEvents shouldContain AnalyticsEvent.GpxLayerMenuFileSelected
+        }
+    }
+
+    @Test
+    fun `Given the GPX layer menu - When GpxLayerMenuImportClicked - Then the sheet is hidden and the file picker opens`() {
+        runTest {
+            everySuspend { gpxRepository.getRecentGpxFiles(any()) } returns listOf(gpxFileItem("a.gpx"))
+            val viewModel = createViewModel(grantedPermission = true)
+            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
+            advanceUntilIdle()
+
+            viewModel.mainUiEffects.test {
+                viewModel.onEvent(GpxUiEvents.GpxLayerMenuImportClicked)
+
+                awaitItem() shouldBe MainUiEffects.ShowGpxFilePicker
+            }
+            with(viewModel.uiState.value) {
+                sheet shouldBe null
+                isGpxLayerMenuVisible shouldBe false
+            }
+        }
+    }
+
+    @Test
+    fun `Given the GPX layer menu - When GpxLayerMenuShowAllClicked - Then the sheet is hidden and the GPX Collection opens`() {
+        runTest {
+            everySuspend { gpxRepository.getRecentGpxFiles(any()) } returns listOf(gpxFileItem("a.gpx"))
+            val viewModel = createViewModel(grantedPermission = true)
+            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
+            advanceUntilIdle()
+
+            viewModel.mainUiEffects.test {
+                viewModel.onEvent(GpxUiEvents.GpxLayerMenuShowAllClicked)
+
+                awaitItem() shouldBe MainUiEffects.NavigateToGpxCollection
+            }
+            with(viewModel.uiState.value) {
+                sheet shouldBe null
+                isGpxLayerMenuVisible shouldBe false
+            }
+        }
+    }
+
+    @Test
+    fun `Given a loaded GPX in Layers - When GpxLayerRemoveClicked - Then the GPX is closed and Layers stays open`() {
+        runTest {
+            everySuspend { gpxRepository.readGpxFile(any()) } returns TEST_GPX_DETAILS
+            val viewModel = createViewModel(grantedPermission = true)
+            viewModel.onEvent(GpxUiEvents.GpxFileSelected("uri"))
+            advanceUntilIdle()
+            viewModel.onEvent(MainUiEvents.LayersClicked)
+
+            viewModel.onEvent(GpxUiEvents.GpxLayerRemoveClicked)
+            advanceUntilIdle()
+
+            with(viewModel.uiState.value) {
+                mapUiState.gpxDetails shouldBe null
+                mapUiState.gpxLayerVisible shouldBe false
+                sheet shouldBe Sheet.Layers
+            }
+            analyticsService.loggedEvents shouldContain AnalyticsEvent.GpxLayerRemoved
+            analyticsService.loggedEvents shouldNotContain AnalyticsEvent.GpxClosed
+        }
+    }
+
+    @Test
+    fun `Given Layers is reopened before the recent GPX files load - When they load - Then the menu stays closed`() {
+        runTest {
+            everySuspend { gpxRepository.getRecentGpxFiles(any()) } returns listOf(gpxFileItem("a.gpx"))
+            val viewModel = createViewModel(grantedPermission = true)
+            viewModel.onEvent(MainUiEvents.LayersClicked)
+            advanceUntilIdle()
+
+            viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
+            viewModel.onEvent(MainUiEvents.SheetDismissed)
+            viewModel.onEvent(MainUiEvents.LayersClicked)
+            advanceUntilIdle()
+
+            with(viewModel.uiState.value) {
+                sheet shouldBe Sheet.Layers
+                isGpxLayerMenuVisible shouldBe false
+            }
+        }
+    }
+
+    @Test
+    fun `Given Layers is closed before the recent GPX files load - When they load - Then neither the menu nor the picker opens`() {
+        runTest {
+            everySuspend { gpxRepository.getRecentGpxFiles(any()) } returns emptyList()
+            val viewModel = createViewModel(grantedPermission = true)
+            viewModel.onEvent(MainUiEvents.LayersClicked)
+            advanceUntilIdle()
+
+            viewModel.mainUiEffects.test {
+                viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
+                viewModel.onEvent(MainUiEvents.SheetDismissed)
+                advanceUntilIdle()
+
+                expectNoEvents()
+            }
+            viewModel.uiState.value.isGpxLayerMenuVisible shouldBe false
         }
     }
 

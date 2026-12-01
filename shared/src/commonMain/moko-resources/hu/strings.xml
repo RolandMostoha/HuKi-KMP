@@ -68,6 +68,11 @@
     <string name="layers_overlay_freemap_title">EU Túraútvonalak</string>
     <string name="layers_provider_own_file">Saját fájl</string>
     <string name="layers_a11y_fab">Rétegek</string>
+    <string name="layers_gpx_a11y_remove">GPX bezárása</string>
+    <string name="layers_gpx_menu_show_all_title">Összes megjelenítése</string>
+    <string name="layers_gpx_menu_show_all_desc">GPX gyűjtemény</string>
+    <string name="layers_gpx_menu_import_title">Importálás fájlból</string>
+    <string name="layers_gpx_menu_import_desc">GPX fájl megnyitása</string>
 
     <string name="gpx_details_travel_time">Menetidő</string>
     <string name="gpx_details_distance">Távolság</string>

@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+---
+# Reusable subflow (NOT an e2e test): opens the GPX file picker from Layers -> GPX tile.
+# With files in the GPX collection the tile opens the recent-files panel first, so its Import row is tapped.
+- tapOn: "Layers"
+- tapOn:
+    id: LAYERS_ITEM_GPX
+# The panel appears once the recent files are read, so wait for it; an empty collection opens the picker instead
+- extendedWaitUntil:
+    visible:
+      id: GPX_LAYER_MENU_IMPORT
+    timeout: 3000
+  optional: true
+- runFlow:
+    when:
+      visible:
+        id: GPX_LAYER_MENU_IMPORT
+    commands:
+      - tapOn:
+          id: GPX_LAYER_MENU_IMPORT

@@ -273,7 +273,7 @@ private fun GpxFabMenu(
             contentColor = itemContentColor,
             icon = {
                 Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_delete),
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_close),
                     contentDescription = null,
                 )
             },

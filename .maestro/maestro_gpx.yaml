@@ -12,9 +12,7 @@ appId: ${APP_ID}
     visible:
       id: MAP_MAPBOX
     timeout: 10000
-- tapOn: "Layers"
-- tapOn:
-    id: LAYERS_ITEM_GPX
+- runFlow: subflows/maestro_flow_open_gpx_picker_from_layers.yaml
 
 # Open test GPX from File Picker
 - runFlow:

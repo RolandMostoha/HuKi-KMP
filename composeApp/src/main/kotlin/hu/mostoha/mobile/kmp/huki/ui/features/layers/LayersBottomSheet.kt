@@ -3,6 +3,7 @@ package hu.mostoha.mobile.kmp.huki.ui.features.layers
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,6 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
+import hu.mostoha.mobile.kmp.huki.model.domain.GpxFileItem
 import hu.mostoha.mobile.kmp.huki.model.domain.OverlayLayer
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
@@ -39,7 +42,6 @@ import hu.mostoha.mobile.kmp.huki.theme.dividerColor
 import hu.mostoha.mobile.kmp.huki.ui.components.DragHandle
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.mokoString
-import hu.mostoha.mobile.kmp.huki.util.testTagAsResourceId
 
 @Composable
 fun LayersBottomSheet(
@@ -49,11 +51,19 @@ fun LayersBottomSheet(
     isBikeLayerSelected: Boolean,
     isFreemapLayerSelected: Boolean,
     isGpxLayerSelected: Boolean,
+    isGpxLoaded: Boolean,
+    gpxLayerMenuFiles: List<GpxFileItem>,
+    isGpxLayerMenuVisible: Boolean,
     onBaseLayerSelected: (BaseLayer) -> Unit,
     onHikingLayerSelected: () -> Unit,
     onBikeLayerSelected: () -> Unit,
     onFreemapLayerSelected: () -> Unit,
     onGpxLayerSelected: () -> Unit,
+    onGpxLayerRemoveClick: () -> Unit,
+    onGpxMenuFileClick: (GpxFileItem) -> Unit,
+    onGpxMenuShowAllClick: () -> Unit,
+    onGpxMenuImportClick: () -> Unit,
+    onGpxMenuDismissRequest: () -> Unit,
     onSettingsClick: () -> Unit,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
@@ -71,6 +81,7 @@ fun LayersBottomSheet(
     ) {
         Column(
             modifier = modifier
+                .semantics { testTagsAsResourceId = true }
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = Dimens.ModalSheetBottomPadding),
         ) {
@@ -80,7 +91,7 @@ fun LayersBottomSheet(
                         iconResId = R.drawable.ic_settings,
                         contentDescription = mokoString(SharedRes.strings.map_label_scale_title),
                         onClick = onSettingsClick,
-                        modifier = Modifier.testTagAsResourceId(TestTags.LAYERS_SETTINGS_BUTTON),
+                        modifier = Modifier.testTag(TestTags.LAYERS_SETTINGS_BUTTON),
                     )
                     Text(
                         text = mokoString(SharedRes.strings.layers_title),
@@ -153,15 +164,26 @@ fun LayersBottomSheet(
                     onClick = onFreemapLayerSelected,
                     modifier = Modifier.testTag(TestTags.LAYERS_ITEM_FREEMAP),
                 )
-                LayersItem(
-                    title = mokoString(SharedRes.strings.layers_overlay_gpx_title),
-                    provider = mokoString(SharedRes.strings.layers_provider_own_file),
-                    imageRes = SharedRes.images.ic_layers_gpx.drawableResId,
-                    selected = isGpxLayerSelected,
-                    showCheckmark = true,
-                    onClick = onGpxLayerSelected,
-                    modifier = Modifier.testTag(TestTags.LAYERS_ITEM_GPX),
-                )
+                Box {
+                    LayersItem(
+                        title = mokoString(SharedRes.strings.layers_overlay_gpx_title),
+                        provider = mokoString(SharedRes.strings.layers_provider_own_file),
+                        imageRes = SharedRes.images.ic_layers_gpx.drawableResId,
+                        selected = isGpxLayerSelected,
+                        showCheckmark = true,
+                        onRemoveClick = onGpxLayerRemoveClick.takeIf { isGpxLoaded },
+                        onClick = onGpxLayerSelected,
+                        modifier = Modifier.testTag(TestTags.LAYERS_ITEM_GPX),
+                    )
+                    GpxLayerMenu(
+                        expanded = isGpxLayerMenuVisible,
+                        files = gpxLayerMenuFiles,
+                        onFileClick = onGpxMenuFileClick,
+                        onShowAllClick = onGpxMenuShowAllClick,
+                        onImportClick = onGpxMenuImportClick,
+                        onDismissRequest = onGpxMenuDismissRequest,
+                    )
+                }
                 LayersItem(
                     title = mokoString(SharedRes.strings.layers_overlay_bike_title),
                     provider = OverlayLayer.WAYMARKED_CYCLING.provider,
@@ -219,12 +241,20 @@ private fun LayersBottomSheetPreview() {
             isBikeLayerSelected = true,
             isFreemapLayerSelected = true,
             isGpxLayerSelected = false,
+            isGpxLoaded = false,
+            gpxLayerMenuFiles = emptyList(),
+            isGpxLayerMenuVisible = false,
             selectedBaseLayer = BaseLayer.TUHU,
             onBaseLayerSelected = {},
             onHikingLayerSelected = {},
             onBikeLayerSelected = {},
             onFreemapLayerSelected = {},
             onGpxLayerSelected = {},
+            onGpxLayerRemoveClick = {},
+            onGpxMenuFileClick = {},
+            onGpxMenuShowAllClick = {},
+            onGpxMenuImportClick = {},
+            onGpxMenuDismissRequest = {},
             onSettingsClick = {},
             onDismissRequest = {},
         )

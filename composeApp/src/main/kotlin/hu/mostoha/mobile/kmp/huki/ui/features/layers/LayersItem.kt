@@ -9,6 +9,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -32,9 +33,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
@@ -48,6 +51,9 @@ import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.theme.providerPillColor
+import hu.mostoha.mobile.kmp.huki.util.TestTags
+import hu.mostoha.mobile.kmp.huki.util.mokoColor
+import hu.mostoha.mobile.kmp.huki.util.mokoString
 
 @Composable
 fun LayersItem(
@@ -57,6 +63,7 @@ fun LayersItem(
     selected: Boolean,
     modifier: Modifier = Modifier,
     showCheckmark: Boolean = false,
+    onRemoveClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -110,6 +117,11 @@ fun LayersItem(
                 )
             }
             LayersCheckmarkBadge(visible = showCheckmark && selected)
+            LayersRemoveBadge(
+                visible = onRemoveClick != null,
+                onClick = { onRemoveClick?.invoke() },
+                modifier = Modifier.align(Alignment.BottomStart),
+            )
         }
         Box(contentAlignment = Alignment.Center) {
             // Reserves the semibold width, so selecting doesn't resize the item and shift its neighbours
@@ -172,6 +184,45 @@ private fun LayersCheckmarkBadge(visible: Boolean) {
     }
 }
 
+@Composable
+private fun LayersRemoveBadge(visible: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = scaleIn() + fadeIn(),
+        exit = scaleOut() + fadeOut(),
+        modifier = modifier,
+    ) {
+        val interactionSource = remember { MutableInteractionSource() }
+        // The badge sits in the touch target's corner, so the target stays inside the thumbnail, off the title
+        Box(
+            contentAlignment = Alignment.BottomStart,
+            modifier = Modifier
+                .size(RemoveBadgeTouchTarget)
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    role = Role.Button,
+                    onClick = onClick,
+                )
+                .testTag(TestTags.LAYERS_ITEM_GPX_REMOVE),
+        ) {
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_close),
+                contentDescription = mokoString(SharedRes.strings.layers_gpx_a11y_remove),
+                tint = mokoColor(SharedRes.colors.errorOnMap),
+                modifier = Modifier
+                    .size(26.dp)
+                    .shadow(elevation = 2.dp, shape = CircleShape)
+                    .background(Color.White, CircleShape)
+                    .indication(interactionSource, ripple())
+                    .padding(6.dp),
+            )
+        }
+    }
+}
+
+private val RemoveBadgeTouchTarget = 48.dp
+
 @Preview
 @Composable
 private fun LayersItemCheckmarkPreview() {
@@ -196,6 +247,22 @@ private fun LayersItemPreview() {
             provider = "Mapbox",
             imageRes = SharedRes.images.ic_layers_satellite.drawableResId,
             selected = true,
+            onClick = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun LayersItemRemovablePreview() {
+    HuKiTheme {
+        LayersItem(
+            title = "GPX Layer",
+            provider = "Your file",
+            imageRes = SharedRes.images.ic_layers_gpx.drawableResId,
+            selected = true,
+            showCheckmark = true,
+            onRemoveClick = {},
             onClick = {},
         )
     }

@@ -23,6 +23,8 @@ extension MainView {
             navigationPath.append(DestinationsRoute.destinations)
         case .navigateToGpxGuide:
             navigationPath.append(GpxGuideRoute.gpxGuide)
+        case .navigateToGpxCollection:
+            navigationPath.append(GpxCollectionRoute.gpxCollection)
         }
     }
 
