@@ -9,6 +9,8 @@ struct MapLabelScaleSheetView: View {
     let onFactorCommitted: (Float) -> Void
     let onTileScaleSelected: (MapTileScale) -> Void
     let onDismissRequest: () -> Void
+    /// A floating sheet has no home indicator area below its content to lend it room.
+    var isFloating = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var draggedFactor: Double?
@@ -73,7 +75,7 @@ struct MapLabelScaleSheetView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 20)
-            .padding(.bottom, 8)
+            .padding(.bottom, isFloating ? 20 : 8)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.height }, action: { contentHeight = $0 })
         }
         .scrollBounceBehavior(.basedOnSize)

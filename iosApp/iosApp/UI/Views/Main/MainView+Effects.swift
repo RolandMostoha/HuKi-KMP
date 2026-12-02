@@ -20,11 +20,11 @@ extension MainView {
                 UIApplication.shared.open(url)
             }
         case .navigateToDestinations:
-            navigationPath.append(DestinationsRoute.destinations)
+            openList(.destinations)
         case .navigateToGpxGuide:
             navigationPath.append(GpxGuideRoute.gpxGuide)
         case .navigateToGpxCollection:
-            navigationPath.append(GpxCollectionRoute.gpxCollection)
+            openList(.gpxCollection)
         }
     }
 

@@ -3,6 +3,8 @@ import SwiftUI
 
 struct PlaceHistoryView: View {
     let onOpenPlace: (OsmType, String) -> Void
+    /// Set when the list is the side panel's root, which has no page to go back to.
+    var onClose: (() -> Void)?
 
     @StateObject private var holder = ViewModelHolder(KoinViewModelProvider.shared.getPlaceHistoryViewModel)
     private var viewModel: PlaceHistoryViewModel { holder.viewModel }
@@ -140,8 +142,10 @@ struct PlaceHistoryView: View {
             action: { viewModel.onEvent(event: PlaceHistoryUiEventsBackClicked.shared) },
             label: {
                 Label(
-                    strings.get(id: SharedRes.strings().place_history_a11y_back),
-                    systemImage: "chevron.backward"
+                    strings.get(id: onClose == nil
+                        ? SharedRes.strings().place_history_a11y_back
+                        : SharedRes.strings().a11y_close),
+                    systemImage: onClose == nil ? "chevron.backward" : "xmark"
                 )
                 .fontWeight(.semibold)
                 .foregroundStyle(.primary)
@@ -154,7 +158,7 @@ struct PlaceHistoryView: View {
     private func handleEffect(_ effect: PlaceHistoryUiEffects) {
         switch onEnum(of: effect) {
         case .navigateBack:
-            dismiss()
+            if let onClose { onClose() } else { dismiss() }
         case .openPlace(let effect):
             onOpenPlace(effect.osmType, effect.osmId)
         }

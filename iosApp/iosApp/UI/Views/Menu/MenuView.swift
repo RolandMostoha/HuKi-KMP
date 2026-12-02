@@ -17,12 +17,15 @@ struct MenuView: View {
     let onPlaceHistoryClicked: () -> Void
     let onLicencesClicked: () -> Void
     let onSupportClicked: () -> Void
+    /// Set when the Menu is a sheet's root, which has no page to go back to.
+    var onClose: (() -> Void)?
 
     @StateObject private var holder = ViewModelHolder(KoinViewModelProvider.shared.getMenuViewModel)
     var viewModel: MenuViewModel { holder.viewModel }
     @Environment(\.dismiss) private var dismiss
 
     let strings = Strings()
+    private static let res = SharedRes.strings()
 
     let primary = Color(SharedRes.colors().primary.getUIColor())
     let onPrimary = Color(SharedRes.colors().onPrimary.getUIColor())
@@ -58,8 +61,8 @@ struct MenuView: View {
                         action: { viewModel.onEvent(event: MenuUiEventsBackClicked.shared) },
                         label: {
                             Label(
-                                strings.get(id: SharedRes.strings().menu_a11y_back),
-                                systemImage: "chevron.backward"
+                                strings.get(id: onClose == nil ? Self.res.menu_a11y_back : Self.res.a11y_close),
+                                systemImage: onClose == nil ? "chevron.backward" : "xmark"
                             )
                             .fontWeight(.semibold)
                             .foregroundStyle(.primary)
@@ -137,7 +140,7 @@ private extension MenuView {
 
     func navigationAction(for effect: MenuUiEffects) -> (() -> Void)? {
         switch onEnum(of: effect) {
-        case .navigateBack: return { dismiss() }
+        case .navigateBack: return onClose ?? { dismiss() }
         case .navigateToSettings: return onSettingsClicked
         case .navigateToGpxGuide: return onGpxGuideClicked
         case .navigateToTrailSymbolsGuide: return onTrailSymbolsGuideClicked

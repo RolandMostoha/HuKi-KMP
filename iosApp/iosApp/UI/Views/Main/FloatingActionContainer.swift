@@ -7,6 +7,8 @@ struct FloatingActionContainer: View {
     let uiState: MainUiState
     let mainActionGlassID: String
     let mainActionGlassNamespace: Namespace.ID
+    /// True while the side panel shows a page with no sheet behind it, which hides the controls like a sheet does.
+    var isMapCovered = false
     let onLayersClicked: () -> Void
     let onDiscoverClicked: () -> Void
     let onMyLocationClicked: () -> Void
@@ -45,13 +47,14 @@ struct FloatingActionContainer: View {
             }
         }
         .animation(.stateChange, value: uiState.sheet)
+        .animation(.stateChange, value: isMapCovered)
         .animation(.stateChange, value: uiState.isSearchBarVisible)
         .animation(.stateChange, value: uiState.isZoomControlsVisible)
     }
 
     @ViewBuilder
     private var fabControls: some View {
-        if uiState.sheet == nil {
+        if isMapUncovered {
             VStack(alignment: .trailing, spacing: 16) {
                 if uiState.isZoomControlsVisible {
                     MapZoomControls(
@@ -68,7 +71,11 @@ struct FloatingActionContainer: View {
     }
 
     private var isDiscoverFabVisible: Bool {
-        uiState.sheet == nil && uiState.isSearchBarVisible
+        isMapUncovered && uiState.isSearchBarVisible
+    }
+
+    private var isMapUncovered: Bool {
+        uiState.sheet == nil && !isMapCovered
     }
 
     @ViewBuilder
@@ -92,7 +99,7 @@ struct FloatingActionContainer: View {
 
     @ViewBuilder
     private var searchBar: some View {
-        if uiState.sheet == nil && uiState.isSearchBarVisible {
+        if isMapUncovered && uiState.isSearchBarVisible {
             SearchBarView(
                 strings: strings,
                 supporterAnimal: uiState.supporterAnimal,

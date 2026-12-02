@@ -5,6 +5,8 @@ struct GpxCollectionView: View {
     let onOpenTutorial: () -> Void
     let onOpenGpx: (String) -> Void
     let onOpenRoutePlanner: (String) -> Void
+    /// Set when the list is the side panel's root, which has no page to go back to.
+    var onClose: (() -> Void)?
 
     @StateObject private var holder = ViewModelHolder(KoinViewModelProvider.shared.getGpxCollectionViewModel)
     private var viewModel: GpxCollectionViewModel { holder.viewModel }
@@ -175,8 +177,10 @@ struct GpxCollectionView: View {
             action: { viewModel.onEvent(event: GpxCollectionUiEventsBackClicked.shared) },
             label: {
                 Label(
-                    strings.get(id: SharedRes.strings().gpx_collection_a11y_back),
-                    systemImage: "chevron.backward"
+                    strings.get(id: onClose == nil
+                        ? SharedRes.strings().gpx_collection_a11y_back
+                        : SharedRes.strings().a11y_close),
+                    systemImage: onClose == nil ? "chevron.backward" : "xmark"
                 )
                 .fontWeight(.semibold)
                 .foregroundStyle(.primary)
@@ -205,7 +209,7 @@ struct GpxCollectionView: View {
     private func handleEffect(_ effect: GpxCollectionUiEffects) {
         switch onEnum(of: effect) {
         case .navigateBack:
-            dismiss()
+            if let onClose { onClose() } else { dismiss() }
         case .navigateToTutorial:
             onOpenTutorial()
         case .openGpx(let effect):

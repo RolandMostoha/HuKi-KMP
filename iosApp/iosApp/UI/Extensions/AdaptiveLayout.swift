@@ -22,6 +22,17 @@ struct LayoutMode {
     var isWide: Bool {
         isLandscape || isPad
     }
+
+    /// Map-bound sheets open as a leading side panel next to the map instead of a bottom sheet.
+    var usesSidePanel: Bool {
+        isWide
+    }
+}
+
+/// The latest layout, for a callback created in an earlier layout pass: such a closure sees the layout of the pass
+/// it was created in, e.g. a sheet binding that iOS dismisses while the iPhone Duo unfolds.
+final class CurrentLayout {
+    var usesSidePanel = false
 }
 
 extension EnvironmentValues {

@@ -24,6 +24,8 @@ struct MapView: View {
     var routePlannerDetent: RoutePlannerDetent = .expanded
     var routePlannerSheetHeight: CGFloat = Dimens.routePlannerDetentHeight
     var listSheetHeight: CGFloat = Dimens.oktDetentMinHeight
+    /// Width the side panel covers on the leading edge, 0 without a panel.
+    var sidePanelInset: CGFloat = 0
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -349,7 +351,8 @@ extension MapView {
                 for: effect,
                 isLandscape: isMapLandscape,
                 routePlannerSheetHeight: routePlannerMapInset,
-                listSheetHeight: listSheetMapInset
+                listSheetHeight: listSheetMapInset,
+                sidePanelInset: sidePanelInset
             )
         }
     }
@@ -358,7 +361,8 @@ extension MapView {
         effect.contentPadding?.edgeInsets(
             isLandscape: isMapLandscape,
             routePlannerSheetHeight: routePlannerMapInset,
-            listSheetHeight: listSheetMapInset
+            listSheetHeight: listSheetMapInset,
+            sidePanelInset: sidePanelInset
         ) ?? SwiftUI.EdgeInsets()
     }
 

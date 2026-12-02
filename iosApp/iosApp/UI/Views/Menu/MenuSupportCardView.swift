@@ -32,7 +32,7 @@ struct MenuSupportCardView: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(SwiftUI.Color(SharedRes.colors().supportRed.getUIColor()))
+                    .foregroundStyle(SwiftUI.Color(SharedRes.colors().primary.getUIColor()))
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)

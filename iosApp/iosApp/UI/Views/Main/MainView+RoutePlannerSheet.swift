@@ -3,7 +3,12 @@ import SwiftUI
 
 extension MainView {
     /// Keeps a strip of the map visible above the expanded planner, except in landscape where the height is scarce.
+    /// In the side panel the planner may take the panel's whole height.
     var routePlannerMaxExpandedHeight: CGFloat {
+        if layoutMode.usesSidePanel {
+            guard sidePanelAvailableHeight > 0 else { return .infinity }
+            return sidePanelAvailableHeight - Dimens.sidePanelBottomPadding
+        }
         guard screenHeight > 0 else { return .infinity }
         return screenHeight - topSafeAreaInset - (isLandscape ? 0 : Dimens.routePlannerMapPeekHeight)
     }
@@ -15,7 +20,8 @@ extension MainView {
     func routePlannerSheet(
         stops: [RoutePlannerWaypoint],
         restored: RoutePlannerSession?,
-        mode: RoutePlannerMode
+        mode: RoutePlannerMode,
+        sheetId: String
     ) -> some View {
         RoutePlannerSheetView(
             strings: strings,
@@ -27,6 +33,7 @@ extension MainView {
                 onRoutePlanUpdated(routePlan, markers, isAwaiting: isAwaiting, isLoading: isLoading, mode: mode)
             },
             onSessionChanged: { session in
+                routePlannerLiveSession.update(session, sheetId: sheetId)
                 viewModel.onEvent(event: MainUiEventsRoutePlannerStateChanged(session: session))
             },
             onPickOnMapChanged: { isPickingOnMap in
@@ -54,6 +61,7 @@ extension MainView {
             onInitialAppear: { routePlannerDetent = .expanded },
             onSheetFrameChange: { frame in routePlannerSheetFrame.value = frame }
         )
+        .padding(.bottom, layoutMode.usesSidePanel ? Dimens.sidePanelBottomPadding : 0)
         .presentationDetents(routePlannerDetents, selection: routePlannerDetentSelection)
         .presentationDragIndicator(.visible)
         .presentationBackgroundInteraction(.enabled)
@@ -176,6 +184,27 @@ private extension UIView {
         return sequence(first: controller, next: { $0?.parent })
             .compactMap { $0?.sheetPresentationController }
             .first
+    }
+}
+
+/// The open planner's latest session, so a planner rebuilt in the other container (sheet or side panel, e.g. on
+/// rotation) keeps its stops. A plain reference, so updates never re-render MainView.
+final class RoutePlannerLiveSession {
+    private var sheetId: String?
+    private var session: RoutePlannerSession?
+
+    func update(_ session: RoutePlannerSession, sheetId: String) {
+        self.sheetId = sheetId
+        self.session = session
+    }
+
+    func session(for sheetId: String) -> RoutePlannerSession? {
+        self.sheetId == sheetId ? session : nil
+    }
+
+    func clear() {
+        sheetId = nil
+        session = nil
     }
 }
 

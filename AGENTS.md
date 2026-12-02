@@ -325,6 +325,12 @@ val [actual] = operation(X)
 - Prefer icons from the official Apple SF Symbols icon set: https://developer.apple.com/sf-symbols/.
 - Prefer official SwiftUi components instead of custom views
 - Whenever makes sense, extract UI components to separate classes → E.g. `struct DestinationPreviewCard: View`
+- **Wide windows** (iPad, unfolded iPhone Duo, landscape; `LayoutMode.usesSidePanel`): map-bound sheets (Search, Place Details,
+  Route Planner, GPX, OKT, Landscapes) open in the leading `MapSidePanel` instead of a sheet, with the same content view
+  (`MainView+SidePanel.swift`). The panel has its own `NavigationStack`, drawn over the screen's one. The Menu opens in
+  a form sheet with its own navigation (`MainView+MenuSheet.swift`). Destinations, Place History and GPX Collection
+  open in the panel (`MainView+SidePanelLists.swift`).
+  Plan and next phases: `tools/planning/LARGE_SCREEN.md`.
 
 ### Gradle KTS & Libraries
 - Use alphabetical order in libs.versions.toml, per section.
