@@ -160,4 +160,22 @@ enum Dimens {
     static let routePlannerHintCameraOffset: CGFloat = 112
 
     static let whatsNewDetentHeight: CGFloat = 350
+
+    static let sidePanelWidth: CGFloat = 380
+    static let sidePanelCornerRadius: CGFloat = 32
+    static let sidePanelMargin: CGFloat = 20
+    /// Room below content that ends in a button, which a sheet gets from the home indicator area.
+    static let sidePanelBottomPadding: CGFloat = 16
+    /// The Menu's sheet on wide windows, a little larger than the default form sheet.
+    static let menuSheetSize = CGSize(width: 640, height: 760)
+
+    /// Camera padding that keeps the target in the map area right of the side panel.
+    static func sidePanelContentPadding(panelInset: CGFloat) -> EdgeInsets {
+        EdgeInsets(
+            top: 60,
+            leading: panelInset + 60,
+            bottom: 60,
+            trailing: 60
+        )
+    }
 }

@@ -55,18 +55,12 @@ struct DiscoverSheetView: View {
         }
     }
 
-    @ViewBuilder
     private var closeButton: some View {
-        if #available(iOS 26, *) {
-            Button(role: .close, action: onDismissRequest)
-                .accessibilityIdentifier(TestTags.shared.DISCOVER_CLOSE_BUTTON)
-        } else {
-            Button(action: onDismissRequest) {
-                Image(systemName: "xmark")
-            }
-            .accessibilityLabel(strings.get(id: SharedRes.strings().a11y_close))
-            .accessibilityIdentifier(TestTags.shared.DISCOVER_CLOSE_BUTTON)
-        }
+        ToolbarCloseButton(
+            accessibilityLabel: strings.get(id: SharedRes.strings().a11y_close),
+            accessibilityIdentifier: TestTags.shared.DISCOVER_CLOSE_BUTTON,
+            action: onDismissRequest
+        )
     }
 
     private var hikeRecommendationsSection: some View {

@@ -6,7 +6,7 @@
 LOCATION="${1:-47.7168079,18.8950729}"
 
 # Every booted simulator is fixed, so a second booted device can't silently take the update
-BOOTED_DEVICE_IDS=$(xcrun simctl list devices | grep "(Booted)" | awk -F '[()]' '{print $2}')
+BOOTED_DEVICE_IDS=$(xcrun simctl list devices | grep "(Booted)" | grep -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}')
 
 if [ -z "$BOOTED_DEVICE_IDS" ]; then
     echo "No booted simulator found. Boot a simulator first."

@@ -23,6 +23,8 @@ struct GpxDetailsSheetView: View {
     @State private var contentHeight: CGFloat = 0
     @State private var bottomSafeAreaInset: CGFloat = 0
 
+    @Environment(\.isInSidePanel) private var isInSidePanel
+
     private var hasStartNavigation: Bool {
         gpxDetails.mapsNavigationTarget(type: .start) != nil
     }
@@ -84,6 +86,8 @@ struct GpxDetailsSheetView: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
+        // A content margin for the screen's bottom inset would make the content-sized panel scroll
+        .ignoresSafeArea(.container, edges: isInSidePanel ? .bottom : [])
         .onGeometryChange(for: CGFloat.self) {
             $0.safeAreaInsets.bottom
         } action: { bottom in
@@ -99,13 +103,18 @@ struct GpxDetailsSheetView: View {
         }
     }
 
+    // The side panel is sized to the content and ends above the bottom safe area
+    private var sheetBottomInset: CGFloat {
+        isInSidePanel ? 0 : bottomSafeAreaInset
+    }
+
     // Content keeps showing through the bottom safe area below the detent height.
     private var expandedHeight: CGFloat {
-        contentHeight - bottomSafeAreaInset
+        contentHeight - sheetBottomInset
     }
 
     private var collapsedHeight: CGFloat {
-        min(routeVisibilityButtonMaxY + Dimens.gpxDetailsCollapsedPeek - bottomSafeAreaInset, expandedHeight)
+        min(routeVisibilityButtonMaxY + Dimens.gpxDetailsCollapsedPeek - sheetBottomInset, expandedHeight)
     }
 
     private var header: some View {

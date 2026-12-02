@@ -13,6 +13,13 @@ struct MainView: View {
     @State var landscapesDetent: PresentationDetent = .height(Dimens.oktDetentMinHeight)
     @State var screenHeight: CGFloat = 0
     @State var topSafeAreaInset: CGFloat = 0
+    @State var safeAreaInsets = EdgeInsets()
+    @State var sidePanelAvailableHeight: CGFloat = 0
+    @State var routePlannerLiveSession = RoutePlannerLiveSession()
+    @State var sidePanelPath = NavigationPath()
+    @State var sidePanelList: SidePanelList?
+    @State var currentLayout = CurrentLayout()
+    @State var menuSheet = MenuSheetNavigation()
     @State var placeDetailsHeight: CGFloat = Dimens.placeDetailsDetentHeight
     @State var discoverHeight: CGFloat = Dimens.discoverDetentHeight
     @State var whatsNewHeight: CGFloat = Dimens.whatsNewDetentHeight
@@ -21,7 +28,7 @@ struct MainView: View {
     @State var routePlannerMapEvent: RoutePlannerMapEvent?
     @State var routePlannerSheetFrame = RoutePlannerSheetFrame()
     @State var gpxShareItem: ShareItem?
-    @State private var presentedSheet: Sheet?
+    @State var presentedSheet: Sheet?
     @State private var isRoutePlannerPresented = false
     @State var showFileImporter = false
     @State private var showAlert = false
@@ -68,6 +75,8 @@ struct MainView: View {
                 mainContent
             }
         }
+        .overlay { sidePanelLayer }
+        .sheet(isPresented: $menuSheet.isPresented, onDismiss: onMenuSheetDismissed, content: menuSheetContent)
         .preferredColorScheme(themeMode.colorScheme)
         .task {
             for await uiState in viewModel.uiState where uiState.themeMode != themeMode {
@@ -133,7 +142,8 @@ struct MainView: View {
                     mapUiEffects: viewModel.mapUiEffects,
                     routePlannerDetent: routePlannerDetent,
                     routePlannerSheetHeight: routePlannerMapInset(uiState: uiState),
-                    listSheetHeight: uiState.mapUiState.landscapes != nil ? landscapesDetentHeight : oktDetentHeight
+                    listSheetHeight: uiState.mapUiState.landscapes != nil ? landscapesDetentHeight : oktDetentHeight,
+                    sidePanelInset: sidePanelMapInset
                 )
                 VStack {
                     Spacer()
@@ -142,6 +152,8 @@ struct MainView: View {
                         uiState: uiState,
                         mainActionGlassID: mainActionGlassID,
                         mainActionGlassNamespace: mainActionGlassNamespace,
+                        isMapCovered: isSidePanelListOpen,
+                        fabBottomLift: cornerCutout == .bottomTrailing ? safeAreaInsets.trailing : 0,
                         onLayersClicked: {
                             viewModel.onEvent(event: MainUiEventsLayersClicked.shared)
                         },
@@ -163,9 +175,7 @@ struct MainView: View {
                         onSearchTap: {
                             viewModel.onEvent(event: MainUiEventsSearchClicked.shared)
                         },
-                        onMenuClick: {
-                            navigationPath.append(MenuRoute.menu)
-                        },
+                        onMenuClick: openMenu,
                         onSupportClick: {
                             viewModel.onEvent(event: MainUiEventsSearchBarSupportClicked.shared)
                             navigationPath.append(SupportRoute.support)
@@ -173,21 +183,13 @@ struct MainView: View {
                     )
                     .padding(.bottom, isLandscape ? 12 : 0)
                 }
-                .safeAreaPadding(isLandscape ? .leading : .horizontal)
-                .ignoresSafeArea(.container, edges: isLandscape ? .bottom : [])
+                .floatingControlsInsets(isLandscape: isLandscape, cornerCutout: cornerCutout)
                     .sheet(
-                        item: Binding(
-                            get: { uiState.sheet },
-                            set: { newValue in
-                                if newValue == nil, let dismissed = presentedSheet {
-                                    presentedSheet = nil
-                                    viewModel.onEvent(event: MainUiEventsSheetSwipeDismissed(sheet: dismissed))
-                                }
-                            }
-                        ),
+                        item: nativeSheetBinding(uiState: uiState),
                         onDismiss: handleSheetDismiss
                     ) { sheet in
                         sheetContent(for: sheet, uiState: uiState)
+                            .ignoresSideStatusBarInset(!isLandscape)
                             .onAppear {
                                 presentedSheet = sheet
                                 if case .routePlanner = onEnum(of: sheet) {
@@ -241,6 +243,9 @@ struct MainView: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { inset in
             topSafeAreaInset = inset
+        }
+        .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { insets in
+            safeAreaInsets = insets
         }
     }
 
@@ -338,7 +343,7 @@ private extension MainView {
 
     @ViewBuilder
     func oktResumeButton(uiState: MainUiState) -> some View {
-        if uiState.sheet == nil, let okt = uiState.mapUiState.okt {
+        if uiState.sheet == nil, !isSidePanelListOpen, let okt = uiState.mapUiState.okt {
             OktResumeButton(
                 strings: strings,
                 section: okt.selectedSection,
@@ -347,25 +352,23 @@ private extension MainView {
                 }
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-            .safeAreaPadding(.horizontal)
             .padding(.leading, 11)
             .padding(.bottom, isLandscape ? 12 : 0)
-            .ignoresSafeArea(.container, edges: isLandscape ? .bottom : [])
+            .bottomLeadingControlInsets(isLandscape: isLandscape, cornerCutout: cornerCutout)
             .transition(.scale.combined(with: .opacity))
         }
     }
 
     @ViewBuilder
     func landscapesResumeButton(uiState: MainUiState) -> some View {
-        if uiState.sheet == nil, let landscapes = uiState.mapUiState.landscapes {
+        if uiState.sheet == nil, !isSidePanelListOpen, let landscapes = uiState.mapUiState.landscapes {
             LandscapesResumeButton(strings: strings, grouping: landscapes.grouping) {
                 viewModel.onEvent(event: LandscapesUiEventsLandscapesResumeClicked.shared)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-            .safeAreaPadding(.horizontal)
             .padding(.leading, 11)
             .padding(.bottom, isLandscape ? 12 : 0)
-            .ignoresSafeArea(.container, edges: isLandscape ? .bottom : [])
+            .bottomLeadingControlInsets(isLandscape: isLandscape, cornerCutout: cornerCutout)
             .transition(.scale.combined(with: .opacity))
         }
     }

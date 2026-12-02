@@ -4,6 +4,8 @@ import SwiftUI
 struct DestinationsView: View {
     let onShowOnMap: (Destination) -> Void
     let onOpenRoute: (Destination) -> Void
+    /// Set when the list is the side panel's root, which has no page to go back to.
+    var onClose: (() -> Void)?
 
     @StateObject private var holder = ViewModelHolder(KoinViewModelProvider.shared.getDestinationsViewModel)
     private var viewModel: DestinationsViewModel { holder.viewModel }
@@ -291,8 +293,10 @@ private extension DestinationsView {
             action: { viewModel.onEvent(event: DestinationsUiEventsBackClicked.shared) },
             label: {
                 Label(
-                    strings.get(id: SharedRes.strings().destinations_a11y_back),
-                    systemImage: "chevron.backward"
+                    strings.get(id: onClose == nil
+                        ? SharedRes.strings().destinations_a11y_back
+                        : SharedRes.strings().a11y_close),
+                    systemImage: onClose == nil ? "chevron.backward" : "xmark"
                 )
                 .fontWeight(.semibold)
                 .foregroundStyle(.primary)
@@ -305,7 +309,7 @@ private extension DestinationsView {
     func handleEffect(_ effect: DestinationsUiEffects) {
         switch onEnum(of: effect) {
         case .navigateBack:
-            dismiss()
+            if let onClose { onClose() } else { dismiss() }
         case .navigateToAppSettings:
             UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)
         case .openUrl(let effect):

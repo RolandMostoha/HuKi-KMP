@@ -13,8 +13,13 @@ extension MainView {
             gpxSheet(uiState: uiState)
         case .placeDetails:
             placeDetailsSheet(uiState: uiState)
-        case .routePlanner(let sheet):
-            routePlannerSheet(stops: sheet.stops, restored: sheet.restored, mode: sheet.mode)
+        case .routePlanner(let routePlanner):
+            routePlannerSheet(
+                stops: routePlanner.stops,
+                restored: routePlannerLiveSession.session(for: sheet.id) ?? routePlanner.restored,
+                mode: routePlanner.mode,
+                sheetId: sheet.id
+            )
         case .whatsNew(let sheet):
             whatsNewSheet(whatsNew: sheet.whatsNew, supporterAnimal: uiState.supporterAnimal)
         case .discover:
@@ -45,7 +50,7 @@ extension MainView {
                 onShowAllClicked: {
                     viewModel.onEvent(event: LandscapesUiEventsLandscapesShowAllClicked.shared)
                 },
-                onExpandToggleClicked: isLandscape ? nil : toggleLandscapesSheet,
+                onExpandToggleClicked: layoutMode.usesSidePanel ? nil : toggleLandscapesSheet,
                 isExpanded: landscapesDetent == .large,
                 onDestinationClicked: { destination in
                     collapseLandscapesSheet()
@@ -56,7 +61,7 @@ extension MainView {
                 }
             )
             .presentationDetents(
-                isLandscape ? [.large] : [.height(landscapesDetentHeight), .large],
+                [.height(landscapesDetentHeight), .large],
                 selection: $landscapesDetent
             )
             .presentationDragIndicator(.visible)
@@ -65,7 +70,7 @@ extension MainView {
             .onAppear {
                 // Without a selected category the map has nothing to show yet
                 let isCategoryUnselected = landscapes.grouping == .category && landscapes.selectedCategoryId == nil
-                landscapesDetent = isLandscape || isCategoryUnselected ? .large : .height(landscapesDetentHeight)
+                landscapesDetent = isCategoryUnselected ? .large : .height(landscapesDetentHeight)
             }
         } else {
             EmptyView()
@@ -80,7 +85,7 @@ extension MainView {
 
     // The selection is shown on the map, which the expanded sheet would cover
     private func collapseLandscapesSheet() {
-        guard !isLandscape else { return }
+        guard !layoutMode.usesSidePanel else { return }
         withAnimation(.snappy) {
             landscapesDetent = .height(landscapesDetentHeight)
         }
@@ -112,14 +117,14 @@ extension MainView {
                 }
             )
             .presentationDetents(
-                isLandscape ? [.large] : [.height(oktDetentHeight), .large],
+                [.height(oktDetentHeight), .large],
                 selection: $oktDetent
             )
             .presentationDragIndicator(.visible)
             .presentationBackgroundInteraction(.enabled(upThrough: .height(oktDetentHeight)))
             .presentationContentInteraction(.scrolls)
             .onAppear {
-                oktDetent = isLandscape ? .large : .height(oktDetentHeight)
+                oktDetent = .height(oktDetentHeight)
             }
         } else {
             EmptyView()
@@ -221,6 +226,11 @@ extension MainView {
 
     private func openSearchSeeAll(_ section: SearchSection, route: some Hashable) {
         viewModel.onEvent(event: MainUiEventsSearchSeeAllClicked(section: section))
+        // In the side panel the list is pushed over Search, so going back returns to it
+        guard !layoutMode.usesSidePanel else {
+            sidePanelPath.append(route)
+            return
+        }
         viewModel.onEvent(event: MainUiEventsSheetDismissed())
         navigationPath.append(route)
     }
@@ -241,7 +251,8 @@ extension MainView {
             },
             onDismissRequest: {
                 viewModel.onEvent(event: MainUiEventsSheetDismissed())
-            }
+            },
+            isFloating: layoutMode.isWide
         )
         .presentationDragIndicator(.hidden)
     }
@@ -308,19 +319,12 @@ extension MainView {
             .sheet(item: $gpxShareItem) { item in
                 ShareSheetView(url: item.url)
             }
-            .presentationDetents(
-                isPad
-                    ? [gpxExpandedDetent]
-                    : [gpxCollapsedDetent, gpxExpandedDetent],
-                selection: $gpxDetent
-            )
-            .presentationDragIndicator(isPad ? .hidden : .visible)
+            .presentationDetents([gpxCollapsedDetent, gpxExpandedDetent], selection: $gpxDetent)
+            .presentationDragIndicator(.visible)
             .presentationBackgroundInteraction(.enabled)
             .presentationContentInteraction(.resizes)
             .onChange(of: gpxDetails.fileUri, initial: true) {
-                gpxDetent = isPad
-                    ? gpxExpandedDetent
-                    : gpxCollapsedDetent
+                gpxDetent = gpxCollapsedDetent
             }
         } else {
             EmptyView()

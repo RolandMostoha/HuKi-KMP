@@ -26,48 +26,7 @@ struct LandscapesSheetView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(spacing: 4) {
-                        ForEach(rows) { row in
-                            let isSelected = row.id == selectedRowId
-                            DestinationGroupRowView(
-                                strings: strings,
-                                icon: row.icon,
-                                iconSize: row.iconSize,
-                                color: row.color,
-                                title: row.title,
-                                destinationCount: row.destinationCount,
-                                destinations: isSelected ? landscapes.destinations : [],
-                                isSelected: isSelected,
-                                selectedDestinationId: landscapes.selectedDestinationId,
-                                onClick: row.onClick,
-                                onDestinationClick: onDestinationClicked
-                            )
-                            .id(row.id)
-                        }
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 24)
-                    .animation(.snappy, value: selectedRowId)
-                }
-                .onChange(of: selectedRowId) { _, rowId in
-                    guard let rowId else { return }
-                    withAnimation(.snappy) {
-                        proxy.scrollTo(rowId, anchor: .top)
-                    }
-                }
-                .onAppear {
-                    if rows.isEmpty {
-                        rows = isCategories ? categoryRows() : landscapeRows()
-                    }
-                    // The lazy rows are not laid out yet on appear
-                    DispatchQueue.main.async {
-                        proxy.scrollTo(selectedRowId, anchor: .top)
-                    }
-                }
-            }
+        groupList
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -77,11 +36,62 @@ struct LandscapesSheetView: View {
                     title
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    closeButton
+                    ToolbarCloseButton(
+                        accessibilityLabel: strings.get(
+                            id: isCategories ? Self.res.categories_a11y_close : Self.res.landscapes_a11y_close
+                        ),
+                        accessibilityIdentifier: TestTags.shared.LANDSCAPES_CLOSE_BUTTON,
+                        action: onDismissRequest
+                    )
+                }
+            }
+            .sheetNavigationStack()
+            .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(TestTags.shared.LANDSCAPES_SHEET)
+    }
+
+    private var groupList: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(spacing: 4) {
+                    ForEach(rows) { row in
+                        let isSelected = row.id == selectedRowId
+                        DestinationGroupRowView(
+                            strings: strings,
+                            icon: row.icon,
+                            iconSize: row.iconSize,
+                            color: row.color,
+                            title: row.title,
+                            destinationCount: row.destinationCount,
+                            destinations: isSelected ? landscapes.destinations : [],
+                            isSelected: isSelected,
+                            selectedDestinationId: landscapes.selectedDestinationId,
+                            onClick: row.onClick,
+                            onDestinationClick: onDestinationClicked
+                        )
+                        .id(row.id)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 24)
+                .animation(.snappy, value: selectedRowId)
+            }
+            .onChange(of: selectedRowId) { _, rowId in
+                guard let rowId else { return }
+                withAnimation(.snappy) {
+                    proxy.scrollTo(rowId, anchor: .top)
+                }
+            }
+            .onAppear {
+                if rows.isEmpty {
+                    rows = isCategories ? categoryRows() : landscapeRows()
+                }
+                // The lazy rows are not laid out yet on appear
+                DispatchQueue.main.async {
+                    proxy.scrollTo(selectedRowId, anchor: .top)
                 }
             }
         }
-        .accessibilityIdentifier(TestTags.shared.LANDSCAPES_SHEET)
     }
 
     private func landscapeRows() -> [DestinationGroupRow] {
@@ -148,22 +158,6 @@ struct LandscapesSheetView: View {
         }
         .accessibilityLabel(strings.get(id: Self.res.landscapes_a11y_show_all))
         .accessibilityIdentifier(TestTags.shared.LANDSCAPES_SHOW_ALL_BUTTON)
-    }
-
-    @ViewBuilder
-    private var closeButton: some View {
-        if #available(iOS 26, *) {
-            Button(role: .close, action: onDismissRequest)
-                .accessibilityIdentifier(TestTags.shared.LANDSCAPES_CLOSE_BUTTON)
-        } else {
-            Button(action: onDismissRequest) {
-                Image(systemName: "xmark")
-            }
-            .accessibilityLabel(
-                strings.get(id: isCategories ? Self.res.categories_a11y_close : Self.res.landscapes_a11y_close)
-            )
-            .accessibilityIdentifier(TestTags.shared.LANDSCAPES_CLOSE_BUTTON)
-        }
     }
 }
 

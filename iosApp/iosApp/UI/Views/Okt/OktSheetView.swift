@@ -14,42 +14,7 @@ struct OktSheetView: View {
     private let oktBlue = Color(SharedRes.colors().oktBlue.getUIColor())
 
     var body: some View {
-        NavigationStack {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(spacing: 4) {
-                        ForEach(okt.sections, id: \.id) { section in
-                            OktSectionRowView(
-                                strings: strings,
-                                section: section,
-                                isSelected: section.id == okt.selectedSectionId,
-                                isReversed: okt.isReversed(sectionId: section.id),
-                                selectedMarkerId: okt.selectedMarkerId,
-                                onClick: { onSectionClicked(section.id) },
-                                onStartClick: { onSectionStartClicked(section.id) },
-                                onWebsiteClick: { onSectionWebsiteClicked(section.id) },
-                                onReverseClick: { onSectionReverseClicked(section.id) },
-                                onStampClick: onStampClicked
-                            )
-                            .id(section.id)
-                        }
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 24)
-                    .animation(.snappy, value: okt.selectedSectionId)
-                }
-                .onChange(of: okt.selectedSectionId) { _, sectionId in
-                    withAnimation(.snappy) {
-                        proxy.scrollTo(sectionId, anchor: .top)
-                    }
-                }
-                .onAppear {
-                    // The lazy rows are not laid out yet on appear
-                    DispatchQueue.main.async {
-                        proxy.scrollTo(okt.selectedSectionId, anchor: .top)
-                    }
-                }
-            }
+        sectionList
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -59,11 +24,54 @@ struct OktSheetView: View {
                     title
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    closeButton
+                    ToolbarCloseButton(
+                        accessibilityLabel: strings.get(id: SharedRes.strings().a11y_close),
+                        accessibilityIdentifier: TestTags.shared.OKT_CLOSE_BUTTON,
+                        action: onDismissRequest
+                    )
+                }
+            }
+            .sheetNavigationStack()
+            .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(TestTags.shared.OKT_SHEET)
+    }
+
+    private var sectionList: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(spacing: 4) {
+                    ForEach(okt.sections, id: \.id) { section in
+                        OktSectionRowView(
+                            strings: strings,
+                            section: section,
+                            isSelected: section.id == okt.selectedSectionId,
+                            isReversed: okt.isReversed(sectionId: section.id),
+                            selectedMarkerId: okt.selectedMarkerId,
+                            onClick: { onSectionClicked(section.id) },
+                            onStartClick: { onSectionStartClicked(section.id) },
+                            onWebsiteClick: { onSectionWebsiteClicked(section.id) },
+                            onReverseClick: { onSectionReverseClicked(section.id) },
+                            onStampClick: onStampClicked
+                        )
+                        .id(section.id)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 24)
+                .animation(.snappy, value: okt.selectedSectionId)
+            }
+            .onChange(of: okt.selectedSectionId) { _, sectionId in
+                withAnimation(.snappy) {
+                    proxy.scrollTo(sectionId, anchor: .top)
+                }
+            }
+            .onAppear {
+                // The lazy rows are not laid out yet on appear
+                DispatchQueue.main.async {
+                    proxy.scrollTo(okt.selectedSectionId, anchor: .top)
                 }
             }
         }
-        .accessibilityIdentifier(TestTags.shared.OKT_SHEET)
     }
 
     private var title: some View {
@@ -94,20 +102,6 @@ struct OktSheetView: View {
             button.buttonStyle(.glassProminent)
         } else {
             button.buttonStyle(.borderedProminent)
-        }
-    }
-
-    @ViewBuilder
-    private var closeButton: some View {
-        if #available(iOS 26, *) {
-            Button(role: .close, action: onDismissRequest)
-                .accessibilityIdentifier(TestTags.shared.OKT_CLOSE_BUTTON)
-        } else {
-            Button(action: onDismissRequest) {
-                Image(systemName: "xmark")
-            }
-            .accessibilityLabel(strings.get(id: SharedRes.strings().a11y_close))
-            .accessibilityIdentifier(TestTags.shared.OKT_CLOSE_BUTTON)
         }
     }
 }

@@ -31,12 +31,14 @@ extension Viewport {
         for effect: MapUiEffectsUpdateCamera,
         isLandscape: Bool = false,
         routePlannerSheetHeight: CGFloat = Dimens.routePlannerDetentHeight,
-        listSheetHeight: CGFloat = Dimens.oktDetentMinHeight
+        listSheetHeight: CGFloat = Dimens.oktDetentMinHeight,
+        sidePanelInset: CGFloat = 0
     ) -> Viewport {
         let padding = effect.contentPadding?.edgeInsets(
             isLandscape: isLandscape,
             routePlannerSheetHeight: routePlannerSheetHeight,
-            listSheetHeight: listSheetHeight
+            listSheetHeight: listSheetHeight,
+            sidePanelInset: sidePanelInset
         ) ?? .init()
         switch onEnum(of: effect.target) {
         case .center(let target):

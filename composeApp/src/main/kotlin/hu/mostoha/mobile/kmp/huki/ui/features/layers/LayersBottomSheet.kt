@@ -109,6 +109,7 @@ fun LayersBottomSheet(
                         iconResId = R.drawable.ic_close,
                         contentDescription = mokoString(SharedRes.strings.a11y_close),
                         onClick = onDismissRequest,
+                        modifier = Modifier.testTag(TestTags.LAYERS_CLOSE_BUTTON),
                     )
                 }
                 LayersSectionTitle(text = mokoString(SharedRes.strings.layers_base_layers_title))

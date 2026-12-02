@@ -4,7 +4,7 @@ import SwiftUI
 extension MainView {
     @ViewBuilder
     func gpxControlMenu(uiState: MainUiState) -> some View {
-        if uiState.sheet == nil, uiState.mapUiState.isGpxShown {
+        if uiState.sheet == nil, !isSidePanelListOpen, uiState.mapUiState.isGpxShown {
             GpxControlMenu(
                 strings: strings,
                 isRouteVisible: uiState.mapUiState.gpxRouteVisible,
@@ -31,9 +31,8 @@ extension MainView {
                     viewModel.onEvent(event: GpxUiEventsGpxCloseClicked())
                 }
             )
-            .safeAreaPadding(.horizontal)
             .padding(.bottom, isLandscape ? 12 : 0)
-            .ignoresSafeArea(.container, edges: isLandscape ? .bottom : [])
+            .bottomLeadingControlInsets(isLandscape: isLandscape, cornerCutout: cornerCutout)
             .transition(.opacity)
         }
     }

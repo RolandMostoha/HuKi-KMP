@@ -1,0 +1,85 @@
+import Shared
+import SwiftUI
+
+/// The Menu's form sheet on wide windows, with its own navigation inside.
+struct MenuSheetNavigation {
+    var isPresented = false
+    var path = NavigationPath()
+    /// Runs once the sheet is gone, as another sheet cannot be presented while it is still dismissing.
+    var afterDismiss: (() -> Void)?
+}
+
+extension MainView {
+    /// The Menu opens in a form sheet on wide windows and as a full-screen page on narrow ones.
+    func openMenu() {
+        guard layoutMode.usesSidePanel else {
+            navigationPath.append(MenuRoute.menu)
+            return
+        }
+        menuSheet.path = NavigationPath()
+        menuSheet.isPresented = true
+    }
+
+    func menuSheetContent() -> some View {
+        NavigationStack(path: $menuSheet.path) {
+            menuSheetRoot
+                .navigationDestination(for: SettingsRoute.self) { _ in
+                    SettingsView(onMapLabelScaleClicked: {
+                        closeMenuSheet { viewModel.onEvent(event: MapScaleUiEventsMapLabelScaleClicked.shared) }
+                    })
+                }
+                .navigationDestination(for: QuickGuideRoute.self) { _ in
+                    QuickGuideView(onGpxGuideClicked: { menuSheet.path.append(GpxGuideRoute.gpxGuide) })
+                }
+                .navigationDestination(for: GpxGuideRoute.self) { _ in
+                    GpxGuideView()
+                }
+                .navigationDestination(for: TrailSymbolsGuideRoute.self) { _ in
+                    TrailSymbolsGuideView()
+                }
+                .navigationDestination(for: LicencesRoute.self) { _ in
+                    LicencesView(onLocationIqClicked: { menuSheet.path.append(LocationIqRoute.locationIq) })
+                }
+                .navigationDestination(for: LocationIqRoute.self) { _ in
+                    LocationIqView()
+                }
+                .navigationDestination(for: SupportRoute.self) { _ in
+                    SupportView()
+                }
+        }
+        .frame(idealWidth: Dimens.menuSheetSize.width, idealHeight: Dimens.menuSheetSize.height)
+        .presentationSizing(.form.fitted(horizontal: true, vertical: true))
+    }
+
+    func onMenuSheetDismissed() {
+        let action = menuSheet.afterDismiss
+        menuSheet.afterDismiss = nil
+        action?()
+    }
+
+    private var menuSheetRoot: some View {
+        MenuView(
+            onSettingsClicked: { menuSheet.path.append(SettingsRoute.settings) },
+            onRoutePlannerClicked: {
+                closeMenuSheet { viewModel.onEvent(event: MainUiEventsRoutePlannerClicked.shared) }
+            },
+            onRoundTripWizardClicked: {
+                closeMenuSheet { viewModel.onEvent(event: MainUiEventsRoundTripWizardClicked.shared) }
+            },
+            onDiscoverClicked: { closeMenuSheet { viewModel.onEvent(event: MainUiEventsDiscoverClicked.shared) } },
+            onGpxCollectionClicked: { closeMenuSheet { openList(.gpxCollection) } },
+            onGpxGuideClicked: { menuSheet.path.append(GpxGuideRoute.gpxGuide) },
+            onTrailSymbolsGuideClicked: { menuSheet.path.append(TrailSymbolsGuideRoute.trailSymbolsGuide) },
+            onQuickGuideClicked: { menuSheet.path.append(QuickGuideRoute.quickGuide) },
+            onPlaceHistoryClicked: { closeMenuSheet { openList(.placeHistory) } },
+            onLicencesClicked: { menuSheet.path.append(LicencesRoute.licences) },
+            onSupportClicked: { menuSheet.path.append(SupportRoute.support) },
+            onClose: { closeMenuSheet() }
+        )
+    }
+
+    private func closeMenuSheet(then action: (() -> Void)? = nil) {
+        menuSheet.afterDismiss = action
+        menuSheet.isPresented = false
+    }
+}

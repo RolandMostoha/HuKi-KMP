@@ -15,7 +15,7 @@ concurrency:
 jobs:
   verify:
     name: Verify & Build
-    runs-on: [ macos-latest ]
+    runs-on: [ xcode-27 ]
     steps:
       - uses: actions/checkout@v4
       - name: Checkout with secrets
@@ -47,10 +47,10 @@ jobs:
           cd iosApp
           swiftlint --strict
 
-      - name: Select Xcode 26.5
+      - name: Select Xcode 27.2
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "26.5"
+          xcode-version: "27.2"
 
       - name: Generate Version.xcconfig
         run: ./gradlew :shared:generateVersionXcconfig
@@ -89,15 +89,15 @@ jobs:
   e2e_tests:
     name: E2E tests
     timeout-minutes: 45
-    runs-on: [ macos-26 ]
+    runs-on: [ xcode-27 ]
     needs: [ verify ]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode 26.5
+      - name: Select Xcode 27.2
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "26.5"
+          xcode-version: "27.2"
 
       - name: Download built app
         uses: actions/download-artifact@v4
@@ -119,8 +119,8 @@ jobs:
         uses: futureware-tech/simulator-action@v4
         with:
           os: "iOS"
-          model: "iPhone 17 Pro"
-          os_version: "26.5"
+          model: "iPhone 18 Pro"
+          os_version: "27.2"
           wait_for_boot: true
           erase_before_boot: true
           shutdown_after_job: true

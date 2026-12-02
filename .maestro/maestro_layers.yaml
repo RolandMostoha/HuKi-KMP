@@ -50,4 +50,5 @@ appId: ${APP_ID}
     direction: RIGHT
 - tapOn:
     id: LAYERS_ITEM_OUTDOORS
-- tapOn: "Close"
+- tapOn:
+    id: LAYERS_CLOSE_BUTTON
