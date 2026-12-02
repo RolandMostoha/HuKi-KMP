@@ -79,7 +79,7 @@ struct LayersSheetView: View {
                         .lineLimit(1)
                         .accessibilityAddTraits(.isHeader)
                         .frame(maxWidth: .infinity, alignment: .center)
-                    CloseButton(action: onDismissRequest)
+                    CloseButton(action: onDismissRequest, accessibilityIdentifier: TestTags.shared.LAYERS_CLOSE_BUTTON)
                 }
                 .padding(.top, 20)
                 sectionTitle(strings.get(id: SharedRes.strings().layers_base_layers_title))

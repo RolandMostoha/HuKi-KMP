@@ -92,6 +92,7 @@ appId: ${APP_ID}
 - tapOn: "Layers"
 - tapOn:
     id: LAYERS_ITEM_GPX
-- tapOn: "Close"
+- tapOn:
+    id: LAYERS_CLOSE_BUTTON
 - assertVisible:
     id: MAIN_SEARCH_BAR
