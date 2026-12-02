@@ -312,6 +312,11 @@ val [actual] = operation(X)
 - Sheets opened on top of another sheet (e.g. the route planner's rename and stop search) use `secondarySheetColor` as background.
 - Text fields share `HuKiTextFieldDefaults` (`ui/components`): white pill, hairline outline, light hint.
 - Whenever makes sense, extract UI components to separate classes -> `@Composable` functions.
+- **Wide windows** (tablets, unfolded foldables, phone landscape; `usesSidePanel()`): the standard sheets (Search, Place
+  Details, Route Planner, GPX, OKT, Landscapes) open in the leading `MapSidePanel` with the same content composables
+  (`MainSidePanel.kt`). Content reads `LocalIsInSidePanel` / `sheetBottomInset()` instead of the navigation bar inset.
+  The Menu opens in a centered dialog with its own `NavHost` (`MENU_SHEET` in `RootNavHost.kt`); Destinations, Place
+  History and GPX Collection open in the panel (`MainSidePanelLists.kt`). Plan: `tools/planning/LARGE_SCREEN.md`.
 
 ### SwiftUI - iOS
 - Look as native as possible - Liquid Glass

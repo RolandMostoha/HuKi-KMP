@@ -11,14 +11,17 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ButtonDefaults
@@ -81,7 +84,9 @@ import hu.mostoha.mobile.kmp.huki.model.domain.isModal
 import hu.mostoha.mobile.kmp.huki.model.domain.isStandard
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
+import hu.mostoha.mobile.kmp.huki.ui.components.MapSidePanel
 import hu.mostoha.mobile.kmp.huki.ui.components.ShowOnLockScreenEffect
+import hu.mostoha.mobile.kmp.huki.ui.components.usesSidePanel
 import hu.mostoha.mobile.kmp.huki.ui.features.discover.DiscoverBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.gpx.GpxDetailsBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.landscapes.LandscapesBottomSheet
@@ -97,6 +102,7 @@ import hu.mostoha.mobile.kmp.huki.ui.features.routeplanner.RoutePlannerBottomShe
 import hu.mostoha.mobile.kmp.huki.ui.features.routeplanner.RoutePlannerDetent
 import hu.mostoha.mobile.kmp.huki.ui.features.routeplanner.RoutePlannerHintCard
 import hu.mostoha.mobile.kmp.huki.ui.features.routeplanner.RoutePlannerMapEvent
+import hu.mostoha.mobile.kmp.huki.ui.features.routeplanner.RoutePlannerReveal
 import hu.mostoha.mobile.kmp.huki.ui.features.routeplanner.RoutePlannerSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.routeplanner.routePlannerMaxExpandedHeight
 import hu.mostoha.mobile.kmp.huki.ui.features.search.SearchBottomSheet
@@ -141,6 +147,8 @@ fun MainScreen(
     onOpenDiscoverConsumed: () -> Unit = {},
     openMapLabelScale: Boolean = false,
     onOpenMapLabelScaleConsumed: () -> Unit = {},
+    openPanelList: SidePanelList? = null,
+    onOpenPanelListConsumed: () -> Unit = {},
     viewModel: MainViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -222,6 +230,8 @@ fun MainScreen(
         onPlaceHistoryClicked = onPlaceHistoryClicked,
         onDestinationsClicked = onDestinationsClicked,
         onGpxGuideClicked = onGpxGuideClicked,
+        openPanelList = openPanelList,
+        onOpenPanelListConsumed = onOpenPanelListConsumed,
     )
 }
 
@@ -238,6 +248,8 @@ private fun MainContent(
     onPlaceHistoryClicked: () -> Unit,
     onDestinationsClicked: () -> Unit,
     onGpxGuideClicked: () -> Unit,
+    openPanelList: SidePanelList? = null,
+    onOpenPanelListConsumed: () -> Unit = {},
 ) {
     val coroutineScope = rememberCoroutineScope()
     val currentSheet by rememberUpdatedState(uiState.sheet)
@@ -255,6 +267,30 @@ private fun MainContent(
     var routePlannerMapEvent by remember { mutableStateOf<RoutePlannerMapEvent?>(null) }
     val oktSheetHeight = rememberOktSheetHeight()
     val landscapesSheetHeights = rememberLandscapesSheetHeights()
+    val usesSidePanel = usesSidePanel()
+    val currentUsesSidePanel by rememberUpdatedState(usesSidePanel)
+    val panelSheet = uiState.sheet?.takeIf { usesSidePanel && it.isStandard() }
+    val panelLists = rememberSidePanelListController(
+        usesSidePanel = usesSidePanel,
+        sheet = uiState.sheet,
+        navigate = { list ->
+            when (list) {
+                SidePanelList.DESTINATIONS -> onDestinationsClicked()
+                SidePanelList.PLACE_HISTORY -> onPlaceHistoryClicked()
+                SidePanelList.GPX_COLLECTION -> onGpxCollectionClicked()
+            }
+        },
+    )
+    val openGpxCollection = { panelLists.open(SidePanelList.GPX_COLLECTION) }
+    val openPlaceHistory = { panelLists.open(SidePanelList.PLACE_HISTORY) }
+    val openDestinations = { panelLists.open(SidePanelList.DESTINATIONS) }
+
+    LaunchedEffect(openPanelList) {
+        openPanelList?.let {
+            panelLists.open(it)
+            onOpenPanelListConsumed()
+        }
+    }
 
     val gpxFilePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -263,28 +299,14 @@ private fun MainContent(
         },
     )
 
-    LaunchedEffect(Unit) {
-        // Only a shown to hidden change is a swipe, the initial Hidden is a sheet that was not shown yet
-        var previousValue: SheetValue? = null
-        snapshotFlow { standardSheetScaffoldState.bottomSheetState.currentValue }
-            .distinctUntilChanged()
-            .collect { value ->
-                val previous = previousValue
-                previousValue = value
-                val sheet = currentSheet ?: return@collect
-                if (!sheet.isStandard() || sheet is Sheet.RoutePlanner) return@collect
-                val dismissed = if (sheet.isPeeking()) {
-                    previous != null && previous != SheetValue.Hidden && value == SheetValue.Hidden
-                } else {
-                    previous == SheetValue.Expanded && value != SheetValue.Expanded
-                }
-                if (dismissed) {
-                    onEvent(MainUiEvents.SheetSwipeDismissed(sheet))
-                }
-            }
-    }
+    SheetSwipeDismissEffect(
+        sheetState = standardSheetState,
+        sheet = { currentSheet },
+        usesSidePanel = { currentUsesSidePanel },
+        onEvent = onEvent,
+    )
 
-    LaunchedEffect(uiState.sheet) {
+    LaunchedEffect(uiState.sheet, usesSidePanel) {
         val sheet = uiState.sheet
         if (sheet is Sheet.RoutePlanner) {
             routePlannerDetent = RoutePlannerDetent.EXPANDED
@@ -292,7 +314,7 @@ private fun MainContent(
             routePlannerMapEvent = null
         }
         showModalBottomSheet = syncSheetStates(
-            sheet = sheet,
+            sheet = sheet?.takeUnless { usesSidePanel && it.isStandard() },
             modalSheetState = modalSheetState,
             standardSheetState = standardSheetState,
         )
@@ -301,9 +323,9 @@ private fun MainContent(
     MainUiEffectHandler(
         mainUiEffects = mainUiEffects,
         onShowGpxFilePicker = { gpxFilePickerLauncher.launch(arrayOf("*/*")) },
-        onNavigateToDestinations = onDestinationsClicked,
+        onNavigateToDestinations = openDestinations,
         onNavigateToGpxGuide = onGpxGuideClicked,
-        onNavigateToGpxCollection = onGpxCollectionClicked,
+        onNavigateToGpxCollection = openGpxCollection,
         onRoutePlannerEvent = { event ->
             routePlannerMapEvent = RoutePlannerMapEvent(id = (routePlannerMapEvent?.id ?: 0L) + 1, event = event)
         },
@@ -318,12 +340,12 @@ private fun MainContent(
         sheetShadowElevation = 0.dp,
         sheetContent = {
             MainStandardBottomSheet(
-                uiState = uiState,
+                uiState = if (panelSheet == null) uiState else uiState.copy(sheet = null),
                 sheetState = standardSheetState,
                 onEvent = onEvent,
-                onGpxCollectionClicked = onGpxCollectionClicked,
-                onPlaceHistoryClicked = onPlaceHistoryClicked,
-                onDestinationsClicked = onDestinationsClicked,
+                onGpxCollectionClicked = openGpxCollection,
+                onPlaceHistoryClicked = openPlaceHistory,
+                onDestinationsClicked = openDestinations,
                 onLocationIqClicked = onLocationIqClicked,
                 onGpxPeekHeightMeasured = { gpxSheetPeekHeight = it },
                 oktSheetHeight = oktSheetHeight,
@@ -349,7 +371,7 @@ private fun MainContent(
                 onEvent = onEvent,
                 altitude = uiState.myLocationState.altitude,
                 routePlannerBottomInset = routePlannerMapInset(
-                    sheet = uiState.sheet,
+                    sheet = uiState.sheet.takeUnless { usesSidePanel },
                     detent = routePlannerDetent,
                     minimizedHeight = routePlannerPeekHeight,
                     expandedHeight = routePlannerExpandedHeight,
@@ -361,9 +383,11 @@ private fun MainContent(
                 } else {
                     oktSheetHeight
                 },
+                sidePanelInset = if (usesSidePanel) sidePanelMapInset() else 0.dp,
             )
             FloatingActionContainer(
                 mainUiState = uiState,
+                isPanelOpen = panelLists.list != null,
                 onSearchClicked = {
                     onEvent(MainUiEvents.SearchClicked)
                 },
@@ -415,36 +439,27 @@ private fun MainContent(
                     onSupportClicked()
                 },
             )
-            AnimatedContent(
-                targetState = uiState.sheet as? Sheet.RoutePlanner,
-                transitionSpec = {
-                    (slideInVertically { it } togetherWith slideOutVertically { it }).using(null)
-                },
-                // Each mode has its own ViewModel, so switching between them composes a new sheet
-                contentKey = { it?.mode },
-                label = "routePlannerSheet",
-            ) { sheet ->
-                sheet?.let {
-                    // Reset after the slide-out, so the closing sheet keeps its detent while it leaves
-                    DisposableEffect(Unit) {
-                        onDispose { routePlannerDetent = RoutePlannerDetent.EXPANDED }
-                    }
-                    RoutePlannerSheetOverlay(
-                        hint = uiState.visibleRoutePlannerHint.takeUnless { isRoutePlannerAtMaxHeight },
-                        stops = sheet.stops,
-                        restored = sheet.restored,
-                        mode = sheet.mode,
-                        mapEvent = routePlannerMapEvent,
-                        detent = routePlannerDetent,
-                        onDetentChange = { routePlannerDetent = it },
-                        maxExpandedHeight = routePlannerMaxHeight,
-                        onEvent = onEvent,
-                        onLocationIqClicked = onLocationIqClicked,
-                        onMinimizedHeightMeasured = { routePlannerPeekHeight = it },
-                        onExpandedHeightMeasured = { routePlannerExpandedHeight = it },
-                    )
-                }
-            }
+            MainSidePanelLayer(
+                uiState = uiState,
+                sheet = panelSheet?.takeUnless { it is Sheet.RoutePlanner },
+                panelLists = panelLists,
+                onEvent = onEvent,
+                onLocationIqClicked = onLocationIqClicked,
+                onGpxGuideClicked = onGpxGuideClicked,
+            )
+            RoutePlannerLayer(
+                sheet = uiState.sheet as? Sheet.RoutePlanner,
+                isInSidePanel = usesSidePanel,
+                hint = uiState.visibleRoutePlannerHint.takeUnless { isRoutePlannerAtMaxHeight && !usesSidePanel },
+                mapEvent = routePlannerMapEvent,
+                detent = routePlannerDetent,
+                onDetentChange = { routePlannerDetent = it },
+                maxExpandedHeight = routePlannerMaxHeight,
+                onEvent = onEvent,
+                onLocationIqClicked = onLocationIqClicked,
+                onMinimizedHeightMeasured = { routePlannerPeekHeight = it },
+                onExpandedHeightMeasured = { routePlannerExpandedHeight = it },
+            )
             if (showModalBottomSheet) {
                 MainModalBottomSheet(
                     uiState = uiState,
@@ -485,6 +500,36 @@ private fun MainContent(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun SheetSwipeDismissEffect(
+    sheetState: SheetState,
+    sheet: () -> Sheet?,
+    usesSidePanel: () -> Boolean,
+    onEvent: (MainUiEvents) -> Unit,
+) {
+    LaunchedEffect(Unit) {
+        // Only a shown to hidden change is a swipe, the initial Hidden is a sheet that was not shown yet
+        var previousValue: SheetValue? = null
+        snapshotFlow { sheetState.currentValue }
+            .distinctUntilChanged()
+            .collect { value ->
+                val previous = previousValue
+                previousValue = value
+                val shown = sheet() ?: return@collect
+                // The sheet hides when its content moves to the side panel, which is no dismiss
+                if (!shown.isStandard() || shown is Sheet.RoutePlanner || usesSidePanel()) return@collect
+                val dismissed = if (shown.isPeeking()) {
+                    previous != null && previous != SheetValue.Hidden && value == SheetValue.Hidden
+                } else {
+                    previous == SheetValue.Expanded && value != SheetValue.Expanded
+                }
+                if (dismissed) {
+                    onEvent(MainUiEvents.SheetSwipeDismissed(shown))
+                }
+            }
     }
 }
 
@@ -540,11 +585,51 @@ private fun routePlannerMapInset(
 }
 
 @Composable
-private fun RoutePlannerSheetOverlay(
+private fun MainSidePanelLayer(
+    uiState: MainUiState,
+    sheet: Sheet?,
+    panelLists: SidePanelListController,
+    onEvent: (MainUiEvents) -> Unit,
+    onLocationIqClicked: () -> Unit,
+    onGpxGuideClicked: () -> Unit,
+) {
+    MapSidePanelHost(
+        sheet = sheet,
+        list = panelLists.list,
+        listContent = { list, isPushed ->
+            SidePanelListPage(
+                list = list,
+                isPushed = isPushed,
+                onClose = panelLists::close,
+                onEvent = onEvent,
+                onGpxGuideClicked = onGpxGuideClicked,
+            )
+        },
+    ) { shownSheet, maxHeight ->
+        MainStandardBottomSheet(
+            uiState = uiState.copy(sheet = shownSheet),
+            sheetState = null,
+            onEvent = onEvent,
+            onGpxCollectionClicked = { panelLists.open(SidePanelList.GPX_COLLECTION) },
+            onPlaceHistoryClicked = { panelLists.open(SidePanelList.PLACE_HISTORY) },
+            onDestinationsClicked = { panelLists.open(SidePanelList.DESTINATIONS) },
+            onLocationIqClicked = onLocationIqClicked,
+            onGpxPeekHeightMeasured = {},
+            oktSheetHeight = maxHeight,
+            landscapesSheetHeights = LandscapesSheetHeights(
+                collapsed = maxHeight,
+                expanded = maxHeight,
+                isExpandable = false,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun RoutePlannerLayer(
+    sheet: Sheet.RoutePlanner?,
+    isInSidePanel: Boolean,
     hint: RoutePlannerHint?,
-    stops: List<RoutePlannerWaypoint>,
-    restored: RoutePlannerSession?,
-    mode: RoutePlannerMode,
     mapEvent: RoutePlannerMapEvent?,
     detent: RoutePlannerDetent,
     onDetentChange: (RoutePlannerDetent) -> Unit,
@@ -554,86 +639,195 @@ private fun RoutePlannerSheetOverlay(
     onMinimizedHeightMeasured: (Dp) -> Unit,
     onExpandedHeightMeasured: (Dp) -> Unit,
 ) {
-    val context = LocalContext.current
-    // Keeps the last hint while it animates out
-    var shownHint by remember { mutableStateOf(hint) }
-    if (hint != null && hint != shownHint) shownHint = hint
-    CompositionLocalProvider(
-        LocalViewModelStoreOwner provides rememberViewModelStoreOwner(),
-    ) {
-        RoutePlannerSheet(
-            detent = detent,
-            onDetentChange = onDetentChange,
-            maxExpandedHeight = maxExpandedHeight,
-            aboveSheet = {
-                AnimatedVisibility(
-                    visible = hint != null,
-                    enter = fadeIn() + slideInVertically { it / 2 },
-                    exit = fadeOut() + slideOutVertically { it / 2 },
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        shownHint?.let {
-                            RoutePlannerHintCard(
-                                hint = it,
-                                onDismiss = { onEvent(MainUiEvents.RoutePlannerHintDismissed) },
-                            )
-                        }
-                    }
-                }
-            },
-        ) { sheetModifier, reveal ->
-            RoutePlannerBottomSheet(
-                stops = stops,
-                restored = restored,
-                mode = mode,
-                mapEvent = mapEvent,
-                detent = detent,
-                onDetentChange = onDetentChange,
-                onLocationIqClick = onLocationIqClicked,
-                onMinimizedHeightMeasured = onMinimizedHeightMeasured,
-                onExpandedHeightMeasured = onExpandedHeightMeasured,
-                modifier = sheetModifier,
-                reveal = reveal,
-                onRoutePlanUpdated = { routePlan, markers, isAwaitingRoutePlan, isRoutePlanLoading ->
-                    onEvent(
-                        MainUiEvents.RoutePlanUpdated(
-                            routePlan,
-                            markers,
-                            isAwaitingRoutePlan,
-                            isRoutePlanLoading,
-                            mode,
-                        ),
-                    )
-                },
-                onSessionChanged = { session -> onEvent(MainUiEvents.RoutePlannerStateChanged(session)) },
-                onPickOnMapChanged = { onEvent(MainUiEvents.RoutePlannerPickOnMapChanged(it)) },
-                onMoveStopChanged = { onEvent(MainUiEvents.RoutePlannerMoveStopChanged(it)) },
-                onSelectedStopChanged = { onEvent(MainUiEvents.RoutePlannerSelectedStopChanged(it)) },
-                onEffect = { effect ->
-                    when (effect) {
-                        is RoutePlannerUiEffects.RoutePlanSaved -> {
-                            onEvent(GpxUiEvents.RoutePlanGpxSaved(effect.fileUri))
-                        }
-                        RoutePlannerUiEffects.MinimizeSheet -> onDetentChange(RoutePlannerDetent.MINIMIZED)
-                        RoutePlannerUiEffects.Close -> onEvent(MainUiEvents.SheetDismissed)
-                        RoutePlannerUiEffects.RoutePlanSaveFailed -> Unit
-                        is RoutePlannerUiEffects.OpenUrl -> context.openUrl(effect.url)
-                    }
-                },
-            )
+    AnimatedContent(
+        targetState = sheet,
+        transitionSpec = {
+            if (isInSidePanel) {
+                (sidePanelEnterTransition() togetherWith sidePanelExitTransition()).using(null)
+            } else {
+                (slideInVertically { it } togetherWith slideOutVertically { it }).using(null)
+            }
+        },
+        // Each mode has its own ViewModel, so switching between them composes a new sheet
+        contentKey = { it?.mode },
+        label = "routePlannerSheet",
+    ) { target ->
+        target?.let {
+            // Reset after the slide-out, so the closing sheet keeps its detent while it leaves
+            DisposableEffect(Unit) {
+                onDispose { onDetentChange(RoutePlannerDetent.EXPANDED) }
+            }
+            // One owner for the sheet and the panel, so the planner keeps its session when the window resizes
+            CompositionLocalProvider(
+                LocalViewModelStoreOwner provides rememberViewModelStoreOwner(),
+            ) {
+                RoutePlannerSheetOverlay(
+                    hint = hint,
+                    stops = it.stops,
+                    restored = it.restored,
+                    mode = it.mode,
+                    mapEvent = mapEvent,
+                    detent = detent,
+                    onDetentChange = onDetentChange,
+                    maxExpandedHeight = maxExpandedHeight,
+                    isInSidePanel = isInSidePanel,
+                    onEvent = onEvent,
+                    onLocationIqClicked = onLocationIqClicked,
+                    onMinimizedHeightMeasured = onMinimizedHeightMeasured,
+                    onExpandedHeightMeasured = onExpandedHeightMeasured,
+                )
+            }
         }
     }
 }
 
 @Composable
+private fun RoutePlannerSheetOverlay(
+    hint: RoutePlannerHint?,
+    stops: List<RoutePlannerWaypoint>,
+    restored: RoutePlannerSession?,
+    mode: RoutePlannerMode,
+    mapEvent: RoutePlannerMapEvent?,
+    detent: RoutePlannerDetent,
+    onDetentChange: (RoutePlannerDetent) -> Unit,
+    maxExpandedHeight: Dp,
+    isInSidePanel: Boolean,
+    onEvent: (MainUiEvents) -> Unit,
+    onLocationIqClicked: () -> Unit,
+    onMinimizedHeightMeasured: (Dp) -> Unit,
+    onExpandedHeightMeasured: (Dp) -> Unit,
+) {
+    // Keeps the last hint while it animates out
+    var shownHint by remember { mutableStateOf(hint) }
+    if (hint != null && hint != shownHint) shownHint = hint
+    val hintCard: @Composable () -> Unit = {
+        AnimatedVisibility(
+            visible = hint != null,
+            enter = fadeIn() + slideInVertically { it / 2 },
+            exit = fadeOut() + slideOutVertically { it / 2 },
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
+                contentAlignment = Alignment.Center,
+            ) {
+                shownHint?.let {
+                    RoutePlannerHintCard(
+                        hint = it,
+                        onDismiss = { onEvent(MainUiEvents.RoutePlannerHintDismissed) },
+                    )
+                }
+            }
+        }
+    }
+    val isShortPanel = isInSidePanel && isShortWindow()
+    val content: @Composable (Modifier, RoutePlannerReveal) -> Unit = { contentModifier, reveal ->
+        RoutePlannerSheetContent(
+            stops = stops,
+            restored = restored,
+            mode = mode,
+            mapEvent = mapEvent,
+            detent = detent,
+            onDetentChange = onDetentChange,
+            onEvent = onEvent,
+            onLocationIqClicked = onLocationIqClicked,
+            onMinimizedHeightMeasured = onMinimizedHeightMeasured,
+            onExpandedHeightMeasured = onExpandedHeightMeasured,
+            modifier = contentModifier,
+            reveal = reveal,
+            isCompact = isShortPanel,
+        )
+    }
+    if (isInSidePanel) {
+        SidePanelArea {
+            Column(
+                modifier = Modifier.width(Dimens.SidePanelWidth),
+                verticalArrangement = Arrangement.Bottom,
+            ) {
+                hintCard()
+                MapSidePanel(
+                    isFullHeight = false,
+                    modifier = Modifier.weight(1f, fill = false),
+                ) {
+                    content(Modifier, remember(detent) { RoutePlannerReveal.fixed(detent) })
+                }
+            }
+        }
+    } else {
+        RoutePlannerSheet(
+            detent = detent,
+            onDetentChange = onDetentChange,
+            maxExpandedHeight = maxExpandedHeight,
+            aboveSheet = hintCard,
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun RoutePlannerSheetContent(
+    stops: List<RoutePlannerWaypoint>,
+    restored: RoutePlannerSession?,
+    mode: RoutePlannerMode,
+    mapEvent: RoutePlannerMapEvent?,
+    detent: RoutePlannerDetent,
+    onDetentChange: (RoutePlannerDetent) -> Unit,
+    onEvent: (MainUiEvents) -> Unit,
+    onLocationIqClicked: () -> Unit,
+    onMinimizedHeightMeasured: (Dp) -> Unit,
+    onExpandedHeightMeasured: (Dp) -> Unit,
+    modifier: Modifier,
+    reveal: RoutePlannerReveal,
+    isCompact: Boolean = false,
+) {
+    val context = LocalContext.current
+    RoutePlannerBottomSheet(
+        stops = stops,
+        restored = restored,
+        mode = mode,
+        mapEvent = mapEvent,
+        detent = detent,
+        onDetentChange = onDetentChange,
+        onLocationIqClick = onLocationIqClicked,
+        onMinimizedHeightMeasured = onMinimizedHeightMeasured,
+        onExpandedHeightMeasured = onExpandedHeightMeasured,
+        modifier = modifier,
+        reveal = reveal,
+        isCompact = isCompact,
+        onRoutePlanUpdated = { routePlan, markers, isAwaitingRoutePlan, isRoutePlanLoading ->
+            onEvent(
+                MainUiEvents.RoutePlanUpdated(
+                    routePlan,
+                    markers,
+                    isAwaitingRoutePlan,
+                    isRoutePlanLoading,
+                    mode,
+                ),
+            )
+        },
+        onSessionChanged = { session -> onEvent(MainUiEvents.RoutePlannerStateChanged(session)) },
+        onPickOnMapChanged = { onEvent(MainUiEvents.RoutePlannerPickOnMapChanged(it)) },
+        onMoveStopChanged = { onEvent(MainUiEvents.RoutePlannerMoveStopChanged(it)) },
+        onSelectedStopChanged = { onEvent(MainUiEvents.RoutePlannerSelectedStopChanged(it)) },
+        onEffect = { effect ->
+            when (effect) {
+                is RoutePlannerUiEffects.RoutePlanSaved -> {
+                    onEvent(GpxUiEvents.RoutePlanGpxSaved(effect.fileUri))
+                }
+                RoutePlannerUiEffects.MinimizeSheet -> onDetentChange(RoutePlannerDetent.MINIMIZED)
+                RoutePlannerUiEffects.Close -> onEvent(MainUiEvents.SheetDismissed)
+                RoutePlannerUiEffects.RoutePlanSaveFailed -> Unit
+                is RoutePlannerUiEffects.OpenUrl -> context.openUrl(effect.url)
+            }
+        },
+    )
+}
+
+@Composable
 private fun MainStandardBottomSheet(
     uiState: MainUiState,
-    sheetState: SheetState,
+    sheetState: SheetState?,
     onEvent: (MainUiEvents) -> Unit,
     onGpxCollectionClicked: () -> Unit,
     onPlaceHistoryClicked: () -> Unit,
@@ -644,6 +838,13 @@ private fun MainStandardBottomSheet(
     landscapesSheetHeights: LandscapesSheetHeights,
 ) {
     val coroutineScope = rememberCoroutineScope()
+    // In the side panel there is no sheet to hide first
+    val hideThen: (MainUiEvents?) -> Unit = { event ->
+        coroutineScope.launch {
+            sheetState?.hide()
+            event?.let(onEvent)
+        }
+    }
     when (val sheet = uiState.sheet) {
         is Sheet.Gpx -> {
             GpxDetailsBottomSheet(
@@ -667,12 +868,7 @@ private fun MainStandardBottomSheet(
                 onReverseDirectionClick = {
                     onEvent(GpxUiEvents.GpxDirectionReversed)
                 },
-                onCloseClick = {
-                    coroutineScope.launch {
-                        sheetState.hide()
-                        onEvent(GpxUiEvents.GpxCloseClicked)
-                    }
-                },
+                onCloseClick = { hideThen(GpxUiEvents.GpxCloseClicked) },
                 onCollapsedHeightMeasured = onGpxPeekHeightMeasured,
             )
         }
@@ -686,12 +882,7 @@ private fun MainStandardBottomSheet(
                     onSectionWebsiteClick = { onEvent(OktUiEvents.OktSectionWebsiteClicked(it)) },
                     onSectionReverseClick = { onEvent(OktUiEvents.OktSectionReverseClicked(it)) },
                     onStampClick = { onEvent(OktUiEvents.OktMarkerClicked(it)) },
-                    onCloseClick = {
-                        coroutineScope.launch {
-                            sheetState.hide()
-                            onEvent(OktUiEvents.OktCloseClicked)
-                        }
-                    },
+                    onCloseClick = { hideThen(OktUiEvents.OktCloseClicked) },
                 )
             }
         }
@@ -704,13 +895,8 @@ private fun MainStandardBottomSheet(
                     onCategoryClick = { onEvent(LandscapesUiEvents.CategoryClicked(it)) },
                     onShowAllClick = { onEvent(LandscapesUiEvents.LandscapesShowAllClicked) },
                     onDestinationClick = { onEvent(LandscapesUiEvents.LandscapesDestinationClicked(it)) },
-                    onCloseClick = {
-                        coroutineScope.launch {
-                            sheetState.hide()
-                            onEvent(LandscapesUiEvents.LandscapesCloseClicked)
-                        }
-                    },
-                    onSwipeDown = { coroutineScope.launch { sheetState.hide() } },
+                    onCloseClick = { hideThen(LandscapesUiEvents.LandscapesCloseClicked) },
+                    onSwipeDown = { hideThen(null) },
                 )
             }
         }
@@ -725,12 +911,7 @@ private fun MainStandardBottomSheet(
                     onMapsNavigationClick = {
                         onEvent(MainUiEvents.PlaceDetailsMapsNavigationClicked)
                     },
-                    onCloseClick = {
-                        coroutineScope.launch {
-                            sheetState.hide()
-                            onEvent(MainUiEvents.PlaceDetailsCloseClicked)
-                        }
-                    },
+                    onCloseClick = { hideThen(MainUiEvents.PlaceDetailsCloseClicked) },
                 )
             }
         }
@@ -739,46 +920,17 @@ private fun MainStandardBottomSheet(
                 LocalViewModelStoreOwner provides rememberViewModelStoreOwner(),
             ) {
                 SearchBottomSheet(
-                    isSheetExpanded = sheetState.rememberIsNearlyExpanded(),
+                    isSheetExpanded = sheetState?.rememberIsNearlyExpanded() ?: true,
+                    // A hidden sheet reports its own swipe dismiss, the panel has none
                     onCloseClick = {
-                        coroutineScope.launch { sheetState.hide() }
+                        hideThen(MainUiEvents.SheetSwipeDismissed(sheet).takeIf { sheetState == null })
                     },
-                    onPlaceSelected = { place ->
-                        coroutineScope.launch {
-                            sheetState.hide()
-                            onEvent(MainUiEvents.SearchPlaceSelected(place))
-                        }
-                    },
-                    onRecentPlaceSelected = { place ->
-                        coroutineScope.launch {
-                            sheetState.hide()
-                            onEvent(MainUiEvents.SearchRecentPlaceSelected(place))
-                        }
-                    },
-                    onSearchPlaceHistorySelected = { place ->
-                        coroutineScope.launch {
-                            sheetState.hide()
-                            onEvent(MainUiEvents.SearchResultPlaceHistorySelected(place))
-                        }
-                    },
-                    onDestinationSelected = { destination ->
-                        coroutineScope.launch {
-                            sheetState.hide()
-                            onEvent(MainUiEvents.SearchDestinationSelected(destination))
-                        }
-                    },
-                    onSearchDestinationSelected = { destination ->
-                        coroutineScope.launch {
-                            sheetState.hide()
-                            onEvent(MainUiEvents.SearchResultDestinationSelected(destination))
-                        }
-                    },
-                    onGpxFileSelected = { fileUri ->
-                        coroutineScope.launch {
-                            sheetState.hide()
-                            onEvent(GpxUiEvents.GpxFileReopened(fileUri))
-                        }
-                    },
+                    onPlaceSelected = { hideThen(MainUiEvents.SearchPlaceSelected(it)) },
+                    onRecentPlaceSelected = { hideThen(MainUiEvents.SearchRecentPlaceSelected(it)) },
+                    onSearchPlaceHistorySelected = { hideThen(MainUiEvents.SearchResultPlaceHistorySelected(it)) },
+                    onDestinationSelected = { hideThen(MainUiEvents.SearchDestinationSelected(it)) },
+                    onSearchDestinationSelected = { hideThen(MainUiEvents.SearchResultDestinationSelected(it)) },
+                    onGpxFileSelected = { hideThen(GpxUiEvents.GpxFileReopened(it)) },
                     onSeeAllGpxClicked = {
                         onEvent(MainUiEvents.SearchSeeAllClicked(SearchSection.GPX))
                         onGpxCollectionClicked()

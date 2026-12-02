@@ -125,6 +125,7 @@ fun MapContent(
     modifier: Modifier = Modifier,
     routePlannerBottomInset: Dp? = null,
     listSheetHeight: Dp? = null,
+    sidePanelInset: Dp = 0.dp,
     altitude: Int? = null,
 ) {
     val density = LocalDensity.current
@@ -145,6 +146,7 @@ fun MapContent(
     val currentRoutePlannerInset by rememberUpdatedState(routePlannerBottomInset)
     val isRoutePlanPending by rememberUpdatedState(mapUiState.isRoutePlanPending)
     val currentListSheetHeight by rememberUpdatedState(listSheetHeight)
+    val currentSidePanelInset by rememberUpdatedState(sidePanelInset)
 
     LaunchedEffect(mapUiState.rotationEnabled) {
         mapState.gesturesSettings = GesturesSettings { rotateEnabled = mapUiState.rotationEnabled }
@@ -172,6 +174,7 @@ fun MapContent(
                 isLandscape,
                 currentRoutePlannerInset,
                 currentListSheetHeight,
+                currentSidePanelInset,
             )
         }
     }
@@ -433,6 +436,7 @@ private fun MapViewportState.handleMapEffect(
     isLandscape: Boolean,
     routePlannerBottomInset: Dp?,
     listSheetHeight: Dp?,
+    sidePanelInset: Dp,
 ) {
     when (effect) {
         is MapUiEffects.UpdateCamera -> moveCamera(
@@ -441,6 +445,7 @@ private fun MapViewportState.handleMapEffect(
             isLandscape,
             routePlannerBottomInset,
             listSheetHeight,
+            sidePanelInset,
         )
         is MapUiEffects.ShowMyLocation -> followLocation(effect)
         is MapUiEffects.Zoom -> zoom(effect.zoomIn)

@@ -10,9 +10,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -37,11 +40,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
@@ -57,7 +60,9 @@ import hu.mostoha.mobile.kmp.huki.model.mapper.toInfoViewData
 import hu.mostoha.mobile.kmp.huki.model.network.NetworkError
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
+import hu.mostoha.mobile.kmp.huki.ui.components.LocalIsInSidePanel
 import hu.mostoha.mobile.kmp.huki.ui.components.SearchField
+import hu.mostoha.mobile.kmp.huki.ui.components.sheetBottomInset
 import hu.mostoha.mobile.kmp.huki.util.AnimationConstants.SEARCH_CONTENT_FADE_IN_DURATION
 import hu.mostoha.mobile.kmp.huki.util.AnimationConstants.SEARCH_CONTENT_FADE_OUT_DURATION
 import hu.mostoha.mobile.kmp.huki.util.millis
@@ -126,10 +131,7 @@ private fun SearchBottomSheetContent(
     modifier: Modifier = Modifier,
 ) {
     val focusRequester = remember { FocusRequester() }
-    val density = LocalDensity.current
-    val navigationBarBottomPadding = with(density) {
-        WindowInsets.navigationBars.getBottom(this).toDp()
-    }
+    val navigationBarBottomPadding = sheetBottomInset()
 
     LaunchedEffect(showContent) {
         if (showContent) focusRequester.requestFocus()
@@ -155,7 +157,8 @@ private fun SearchBottomSheetContent(
                     .fillMaxWidth()
                     .padding(
                         start = Dimens.Small,
-                        top = Dimens.Medium,
+                        // The sheet's header sits below the status bar, the panel's has no such room
+                        top = if (LocalIsInSidePanel.current) Dimens.ExtraLarge else Dimens.Medium,
                         end = Dimens.Large,
                         bottom = Dimens.Medium,
                     ),
@@ -178,7 +181,13 @@ private fun SearchBottomSheetContent(
                 )
             }
             Spacer(modifier = Modifier.width(Dimens.Small))
-            val bottomPadding = Dimens.ExtraLarge + navigationBarBottomPadding
+            // The keyboard covers the panel's lower part, the last results scroll above it
+            val keyboardOverlap = if (LocalIsInSidePanel.current) {
+                WindowInsets.ime.exclude(WindowInsets.navigationBars).asPaddingValues().calculateBottomPadding()
+            } else {
+                0.dp
+            }
+            val bottomPadding = Dimens.ExtraLarge + navigationBarBottomPadding + keyboardOverlap
             val contentType = if (showContent) uiState.toContentType() else SearchContentType.EMPTY
             AnimatedContent(
                 targetState = contentType to uiState,

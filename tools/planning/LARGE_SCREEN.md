@@ -19,19 +19,19 @@ Status per screen on wide windows. `[x]` done, `[ ]` left, `–` stays as it is.
 
 | iOS   | Android | Screen                                           | Wide window                                                               | Phase |
 |-------|---------|--------------------------------------------------|---------------------------------------------------------------------------|-------|
-| `[x]` | `[ ]`   | Search                                           | side panel                                                                | 1     |
-| `[x]` | `[ ]`   | Place Details                                    | side panel, measured height                                               | 1     |
-| `[x]` | `[ ]`   | Route Planner + Round-trip Wizard                | side panel, measured height; session kept across sheet ↔ panel            | 2     |
-| `[x]` | `[ ]`   | GPX Details                                      | side panel                                                                | 2     |
-| `[x]` | `[ ]`   | OKT sections                                     | side panel                                                                | 2     |
-| `[x]` | `[ ]`   | Landscapes                                       | side panel, no collapse on select                                         | 2     |
-| `[x]` | `[ ]`   | Menu                                             | centered sheet with its own navigation                                    | 3     |
-| `[x]` | `[ ]`   | Settings, guides, Licences, LocationIQ           | pushed inside the Menu sheet                                              | 3     |
+| `[x]` | `[x]`   | Search                                           | side panel                                                                | 1     |
+| `[x]` | `[x]`   | Place Details                                    | side panel, measured height                                               | 1     |
+| `[x]` | `[x]`   | Route Planner + Round-trip Wizard                | side panel, measured height; session kept across sheet ↔ panel            | 2     |
+| `[x]` | `[x]`   | GPX Details                                      | side panel                                                                | 2     |
+| `[x]` | `[x]`   | OKT sections                                     | side panel                                                                | 2     |
+| `[x]` | `[x]`   | Landscapes                                       | side panel, no collapse on select                                         | 2     |
+| `[x]` | `[x]`   | Menu                                             | centered sheet with its own navigation                                    | 3     |
+| `[x]` | `[x]`   | Settings, guides, Licences, LocationIQ           | pushed inside the Menu sheet                                              | 3     |
 | `[x]` | –       | Floating controls on the Duo cover screen        | clear of the side status bar (portrait) and the corner camera (landscape) | 3     |
-| `[x]` | `[ ]`   | Place History (Search "See all", Menu)           | side panel: pushed over Search, or the panel's first page                 | 4a    |
-| `[x]` | `[ ]`   | GPX Collection (Search, GPX layer menu, Menu)    | side panel: pushed over Search, or the panel's first page                 | 4a    |
-| `[x]` | `[ ]`   | Destinations (Search "See all", Discover "List") | side panel: pushed over Search, or the panel's first page                 | 4a    |
-| `[x]` | `[ ]`   | Lists: fit at 380 pt                             | GPX Collection rows and picker, Destinations tabs, with long values / HU  | 4c    |
+| `[x]` | `[x]`   | Place History (Search "See all", Menu)           | side panel: pushed over Search, or the panel's first page                 | 4a    |
+| `[x]` | `[x]`   | GPX Collection (Search, GPX layer menu, Menu)    | side panel: pushed over Search, or the panel's first page                 | 4a    |
+| `[x]` | `[x]`   | Destinations (Search "See all", Discover "List") | side panel: pushed over Search, or the panel's first page                 | 4a    |
+| `[x]` | `[x]`   | Lists: fit at 380 pt                             | GPX Collection rows and picker, Destinations tabs, with long values / HU  | 4c    |
 | `[x]` | –       | OKT / Landscapes resume buttons, GPX controls    | follow the Duo corner camera rule like the other floating controls        | 7     |
 | –     | –       | Layer settings                                   | sheet: bottom-anchored, the live map stays visible above it               | –     |
 | –     | –       | What's New, alerts, file picker, share sheets    | system / centered sheet                                                   | –     |
@@ -47,7 +47,7 @@ Status per screen on wide windows. `[x]` done, `[ ]` left, `–` stays as it is.
 | –      | 4b    | Dropped: back from a picked item to its list                                                    |
 | `[x]`  | 4c    | iOS: the lists' layouts at 380 pt                                                               |
 | `[x]`  | 7     | iOS: cleanup: OKT / Landscapes plain toolbar, drop `SheetNavigationContainer`                   |
-| `[ ]`  | 8     | Android: the same panel and rules, then tablet / landscape Previews                             |
+| `[x]`  | 8     | Android: the same panel and rules, the Menu dialog and the lists in the panel                   |
 | `[ ]`  | 9     | Foldable postures: Android `FoldingFeature` hinge avoidance, iPhone Duo fold / unfold pass      |
 
 ### Phase 3: panel navigation stack, Menu sheet, Duo cover screen (done)
@@ -96,14 +96,44 @@ whatever opened them, and the map stays visible next to them. Phone: full-screen
 - OKT / Landscapes use a plain `.toolbar` again. `sheetNavigationStack()` wraps them in a `NavigationStack` as a sheet;
   in the side panel the panel's own stack hosts the toolbar. `SheetNavigationContainer` is gone.
 
+### Phase 8: Android (done)
+
+- `usesSidePanel()` (`ui/components/MapSidePanel.kt`): width at least medium (600 dp), from `currentWindowAdaptiveInfo()`.
+- `MainSidePanel.kt` hosts the standard sheets (`Sheet.isStandard()`) in `MapSidePanel` with the same content
+  composables; the bottom sheet stays hidden and its swipe-dismiss check skips that hide. `LocalIsInSidePanel` hides
+  the drag handles, drops the navigation bar inset (`sheetBottomInset()`) and the Landscapes header drag.
+- The route planner keeps one call site and one `ViewModelStoreOwner` for the sheet and the panel, so a resize keeps
+  its session.
+- Camera: `ContentPadding.toEdgeInset(sidePanelInset)` uses `Dimens.sidePanelContentPadding`, like iOS.
+- Wide windows put the search bar bottom-start with a fixed width, like landscape.
+- Checked on the Pixel Tablet, the unfolded Pixel 10 Pro Fold and the Pixel 10a in landscape (Search, Place Details,
+  planner, GPX, OKT, Landscapes); Pixel 10a portrait unchanged.
+- Short windows (phone landscape): the planner scrolls the block between its header and its stats / Save as one
+  (`RoutePlannerContent(isCompact)`), as the stop list alone would get only a sliver of the height.
+- Search keeps the panel's full height with the keyboard up (`SidePanelArea` leaves out the IME inset); its results
+  scroll above the keyboard.
+- Menu (`RootNavHost.kt`): wide windows open the `MENU_SHEET` dialog (`Dimens.MenuSheetWidth` / `MenuSheetHeight`)
+  with its own `NavHost` of the Menu pages (`menuPages`), shared with the phone's root graph. Map actions set the Main
+  entry's `savedStateHandle` and pop to Main, which closes the dialog. A window narrowed with it open gets it at full
+  size.
+- Lists (`MainSidePanelLists.kt`): `SidePanelListController` opens Destinations, Place History and GPX Collection in
+  the panel on wide windows and navigates to their pages on narrow ones. Search's "See all" pushes the list over Search
+  (back arrow, Search stays composed under it); Discover, the GPX layer menu and the Menu open it as the panel's first
+  page (close button, floating controls hidden). A picked item's sheet takes its place; a narrowed window continues it
+  as the full-screen page; it survives process death (`rememberSaveable`).
+- Checked: restoration (OKT, Destinations) on the tablet, rotation with a panel / list / the Menu open on the phone,
+  dark mode on the tablet and the phone.
+- Known: rotating a phone from portrait to landscape keeps the camera, so a fitted route can end up behind the panel;
+  iOS does the same.
+
 ## Wide-window rule
 
 One helper per platform:
 
 - **iOS**: `LayoutMode.usesSidePanel` (`UI/Extensions/AdaptiveLayout.swift`) = regular width and height (`isPad`) or
   compact height (`isLandscape`).
-- **Android**: `WindowSizeClass` from `currentWindowAdaptiveInfo()`: expanded width, or medium width in landscape.
-  Needs `androidx.compose.material3.adaptive`; check the material3 version ceiling first.
+- **Android**: `usesSidePanel()` = `WindowSizeClass` from `currentWindowAdaptiveInfo()` at least medium width (600 dp):
+  tablets in both orientations (like iPad), unfolded foldables and phone landscape.
 
 ## Architecture (iOS, as built)
 
@@ -148,7 +178,7 @@ One helper per platform:
 | `[ ]`  | Full Maestro suite on an iPad simulator; TestTags stay on the panel content                            |
 | `[ ]`  | Rotation with the panel open, state restoration, VoiceOver focus when the panel opens                  |
 | `[ ]`  | Dark mode, keyboard with Search in the panel                                                           |
-| `[ ]`  | Android: Pixel 10 plus a tablet / foldable AVD                                                         |
+| `[x]`  | Android: Pixel 10a (portrait, landscape), Pixel Tablet, Pixel 10 Pro Fold unfolded                     |
 
 Run `shared_run_route_planner_regression.sh` on the touched platforms for every planner or panel change: no double
 camera moves, no sheet / panel jumps.

@@ -12,8 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
@@ -25,10 +23,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -56,6 +52,7 @@ import hu.mostoha.mobile.kmp.huki.theme.dividerColor
 import hu.mostoha.mobile.kmp.huki.ui.components.InfoView
 import hu.mostoha.mobile.kmp.huki.ui.components.PlaceRow
 import hu.mostoha.mobile.kmp.huki.ui.components.ScreenViewEffect
+import hu.mostoha.mobile.kmp.huki.ui.components.TopBarNavigationButton
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.mokoString
 import kotlinx.coroutines.flow.Flow
@@ -68,6 +65,7 @@ import kotlin.time.Duration.Companion.days
 fun PlaceHistoryScreen(
     onBack: () -> Unit,
     onOpenPlace: (OsmType, String) -> Unit,
+    isClosable: Boolean = false,
     viewModel: PlaceHistoryViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -77,6 +75,7 @@ fun PlaceHistoryScreen(
         uiEffects = viewModel.uiEffects,
         onEvent = viewModel::onEvent,
         onBack = onBack,
+        isClosable = isClosable,
         onOpenPlace = onOpenPlace,
     )
 }
@@ -89,6 +88,7 @@ private fun PlaceHistoryContent(
     onEvent: (PlaceHistoryUiEvents) -> Unit,
     onBack: () -> Unit,
     onOpenPlace: (OsmType, String) -> Unit,
+    isClosable: Boolean = false,
 ) {
     LaunchedEffect(uiEffects) {
         uiEffects.collect { effect ->
@@ -116,15 +116,12 @@ private fun PlaceHistoryContent(
                 title = { Text(text = mokoString(SharedRes.strings.place_history_title)) },
                 subtitle = { Text(text = subtitle) },
                 navigationIcon = {
-                    IconButton(
-                        modifier = Modifier.testTag(TestTags.PLACE_HISTORY_BACK_BUTTON),
+                    TopBarNavigationButton(
+                        isClose = isClosable,
+                        backContentDescription = mokoString(SharedRes.strings.place_history_a11y_back),
                         onClick = { onEvent(PlaceHistoryUiEvents.BackClicked) },
-                    ) {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_back),
-                            contentDescription = mokoString(SharedRes.strings.place_history_a11y_back),
-                        )
-                    }
+                        modifier = Modifier.testTag(TestTags.PLACE_HISTORY_BACK_BUTTON),
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = barColor,

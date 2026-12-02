@@ -2,6 +2,7 @@ package hu.mostoha.mobile.kmp.huki.model.mapper
 
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.EdgeInsets
 import com.mapbox.maps.extension.compose.animation.viewport.MapViewportState
@@ -144,6 +145,7 @@ internal fun MapViewportState.moveCamera(
     isLandscape: Boolean,
     routePlannerBottomInset: Dp? = null,
     listSheetHeight: Dp? = null,
+    sidePanelInset: Dp = 0.dp,
 ) {
     val durationMs = if (effect.animated) effect.durationMs else 0L
     when (val target = effect.target) {
@@ -155,7 +157,15 @@ internal fun MapViewportState.moveCamera(
                     effect.bearing?.let { bearing(it) }
                     effect.pitch?.let { pitch(it) }
                     effect.contentPadding?.let {
-                        padding(it.toEdgeInset(density, isLandscape, routePlannerBottomInset, listSheetHeight))
+                        padding(
+                            it.toEdgeInset(
+                                density,
+                                isLandscape,
+                                routePlannerBottomInset,
+                                listSheetHeight,
+                                sidePanelInset,
+                            ),
+                        )
                     }
                 }
                 .build(),
@@ -174,7 +184,15 @@ internal fun MapViewportState.moveCamera(
                         effect.bearing?.let { bearing(it) }
                         effect.pitch?.let { pitch(it) }
                         effect.contentPadding?.let {
-                            padding(it.toEdgeInset(density, isLandscape, routePlannerBottomInset, listSheetHeight))
+                            padding(
+                                it.toEdgeInset(
+                                    density,
+                                    isLandscape,
+                                    routePlannerBottomInset,
+                                    listSheetHeight,
+                                    sidePanelInset,
+                                ),
+                            )
                         }
                         target.maxZoom?.let { maxZoom(it) }
                     }

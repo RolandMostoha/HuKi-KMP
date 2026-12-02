@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -55,6 +54,7 @@ import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.theme.dividerColor
 import hu.mostoha.mobile.kmp.huki.ui.components.ScreenViewEffect
+import hu.mostoha.mobile.kmp.huki.ui.components.TopBarNavigationButton
 import hu.mostoha.mobile.kmp.huki.ui.components.VersionPill
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.mokoColor
@@ -80,6 +80,7 @@ fun MenuScreen(
     onPlaceHistoryClicked: () -> Unit,
     onLicencesClicked: () -> Unit,
     onSupportClicked: () -> Unit,
+    isClosable: Boolean = false,
     viewModel: MenuViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -89,6 +90,7 @@ fun MenuScreen(
         menuUiEffects = viewModel.menuUiEffects,
         onEvent = viewModel::onEvent,
         onBack = onBack,
+        isClosable = isClosable,
         onSettingsClicked = onSettingsClicked,
         onRoutePlannerClicked = onRoutePlannerClicked,
         onRoundTripWizardClicked = onRoundTripWizardClicked,
@@ -121,6 +123,7 @@ private fun MenuContent(
     onPlaceHistoryClicked: () -> Unit,
     onLicencesClicked: () -> Unit,
     onSupportClicked: () -> Unit,
+    isClosable: Boolean = false,
 ) {
     val context = LocalContext.current
     LaunchedEffect(menuUiEffects) {
@@ -158,15 +161,12 @@ private fun MenuContent(
             TopAppBar(
                 title = {},
                 navigationIcon = {
-                    IconButton(
-                        modifier = Modifier.testTag(TestTags.MENU_BACK_BUTTON),
+                    TopBarNavigationButton(
+                        isClose = isClosable,
+                        backContentDescription = mokoString(SharedRes.strings.menu_a11y_back),
                         onClick = { onEvent(MenuUiEvents.BackClicked) },
-                    ) {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_back),
-                            contentDescription = mokoString(SharedRes.strings.menu_a11y_back),
-                        )
-                    }
+                        modifier = Modifier.testTag(TestTags.MENU_BACK_BUTTON),
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = backgroundColor,

@@ -45,7 +45,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.icerock.moko.resources.StringResource
-import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.Strings
 import hu.mostoha.mobile.kmp.huki.features.gpxcollection.GpxCollectionUiEffects
@@ -70,6 +69,7 @@ import hu.mostoha.mobile.kmp.huki.ui.components.ConnectedToggleGroup
 import hu.mostoha.mobile.kmp.huki.ui.components.GpxFileCard
 import hu.mostoha.mobile.kmp.huki.ui.components.InfoView
 import hu.mostoha.mobile.kmp.huki.ui.components.ScreenViewEffect
+import hu.mostoha.mobile.kmp.huki.ui.components.TopBarNavigationButton
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.mokoString
 import hu.mostoha.mobile.kmp.huki.util.shareGpxFile
@@ -89,6 +89,7 @@ fun GpxCollectionScreen(
     onOpenGpx: (String) -> Unit,
     onOpenRoutePlanner: (String) -> Unit,
     isEnterTransitionSettled: Boolean = true,
+    isClosable: Boolean = false,
     viewModel: GpxCollectionViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -99,6 +100,7 @@ fun GpxCollectionScreen(
         uiEffects = viewModel.uiEffects,
         onEvent = viewModel::onEvent,
         onBack = onBack,
+        isClosable = isClosable,
         onOpenTutorial = onOpenTutorial,
         onOpenGpx = onOpenGpx,
         onOpenRoutePlanner = onOpenRoutePlanner,
@@ -116,6 +118,7 @@ private fun GpxCollectionContent(
     onOpenGpx: (String) -> Unit,
     onOpenRoutePlanner: (String) -> Unit,
     isListVisible: Boolean = true,
+    isClosable: Boolean = false,
 ) {
     val context = LocalContext.current
     LaunchedEffect(uiEffects) {
@@ -154,15 +157,12 @@ private fun GpxCollectionContent(
                 title = { Text(text = mokoString(SharedRes.strings.gpx_collection_title)) },
                 subtitle = { Text(text = if (uiState.isLoading) "" else subtitle) },
                 navigationIcon = {
-                    IconButton(
-                        modifier = Modifier.testTag(TestTags.GPX_COLLECTION_BACK_BUTTON),
+                    TopBarNavigationButton(
+                        isClose = isClosable,
+                        backContentDescription = mokoString(SharedRes.strings.gpx_collection_a11y_back),
                         onClick = { onEvent(GpxCollectionUiEvents.BackClicked) },
-                    ) {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_back),
-                            contentDescription = mokoString(SharedRes.strings.gpx_collection_a11y_back),
-                        )
-                    }
+                        modifier = Modifier.testTag(TestTags.GPX_COLLECTION_BACK_BUTTON),
+                    )
                 },
                 actions = {
                     IconButton(

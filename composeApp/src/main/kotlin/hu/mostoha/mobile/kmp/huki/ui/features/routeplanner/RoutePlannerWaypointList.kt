@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -81,6 +82,7 @@ fun RoutePlannerWaypointList(
     onEvent: (RoutePlannerUiEvents) -> Unit,
     modifier: Modifier = Modifier,
     rowHeight: Dp = Dimens.RoutePlannerRowHeight,
+    isScrolledByParent: Boolean = false,
 ) {
     Column(
         modifier = modifier
@@ -88,7 +90,12 @@ fun RoutePlannerWaypointList(
             .clip(RoundedCornerShape(Dimens.Large))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = SURFACE_ALPHA)),
     ) {
-        ReorderableStops(uiState = uiState, rowHeight = rowHeight, onEvent = onEvent)
+        ReorderableStops(
+            uiState = uiState,
+            rowHeight = rowHeight,
+            isScrolledByParent = isScrolledByParent,
+            onEvent = onEvent,
+        )
         if (uiState.isMaxStopsReached) {
             RoutePlannerMaxStopsRow(
                 maxStopCount = RoutePlanConstants.MAX_WAYPOINT_COUNT,
@@ -103,6 +110,7 @@ fun RoutePlannerWaypointList(
 private fun ColumnScope.ReorderableStops(
     uiState: RoutePlannerUiState,
     rowHeight: Dp,
+    isScrolledByParent: Boolean,
     onEvent: (RoutePlannerUiEvents) -> Unit,
 ) {
     val stops = uiState.stops
@@ -151,8 +159,15 @@ private fun ColumnScope.ReorderableStops(
         state = listState,
         modifier = Modifier
             .fillMaxWidth()
-            // Fills only what the stops need, so the max stops row stays under the last stop
-            .weight(weight = 1f, fill = false)
+            .then(
+                if (isScrolledByParent) {
+                    // A scrolling parent gives no height limit, which a lazy list needs; this one fits every stop
+                    Modifier.heightIn(max = rowHeight * RoutePlanConstants.MAX_WAYPOINT_COUNT * 2)
+                } else {
+                    // Fills only what the stops need, so the max stops row stays under the last stop
+                    Modifier.weight(weight = 1f, fill = false)
+                },
+            )
             .testTag(TestTags.ROUTE_PLANNER_WAYPOINT_LIST),
     ) {
         itemsIndexed(stops, key = { _, stop -> stop.id }) { index, _ ->

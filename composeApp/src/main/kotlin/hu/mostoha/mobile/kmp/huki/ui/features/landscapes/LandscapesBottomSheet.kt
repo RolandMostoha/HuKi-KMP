@@ -11,11 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -70,6 +67,8 @@ import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.theme.SharedDimens
 import hu.mostoha.mobile.kmp.huki.ui.components.DragHandle
+import hu.mostoha.mobile.kmp.huki.ui.components.LocalIsInSidePanel
+import hu.mostoha.mobile.kmp.huki.ui.components.sheetBottomInset
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.mokoColor
 import hu.mostoha.mobile.kmp.huki.util.mokoImage
@@ -146,7 +145,7 @@ fun LandscapesBottomSheet(
                 start = Dimens.MediumLarge,
                 top = Dimens.Small,
                 end = Dimens.MediumLarge,
-                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + Dimens.ExtraLarge,
+                bottom = sheetBottomInset() + Dimens.ExtraLarge,
             ),
             verticalArrangement = Arrangement.spacedBy(Dimens.ExtraSmall),
         ) {
@@ -235,6 +234,7 @@ private fun Modifier.sheetHeaderDrag(
     return this
         .draggable(
             orientation = Orientation.Vertical,
+            enabled = !LocalIsInSidePanel.current,
             state = rememberDraggableState { delta ->
                 val height = sheetHeight.value - with(density) { delta.toDp() }
                 sheetHeight.dragHeight = height.coerceIn(sheetHeights.collapsed / 2, sheetHeights.expanded)

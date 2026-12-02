@@ -3,7 +3,14 @@ package hu.mostoha.mobile.kmp.huki.navigation
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,18 +18,29 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import hu.mostoha.mobile.kmp.huki.model.domain.OsmType
 import hu.mostoha.mobile.kmp.huki.repository.IncomingLinkStore
+import hu.mostoha.mobile.kmp.huki.theme.Dimens
+import hu.mostoha.mobile.kmp.huki.ui.components.usesSidePanel
 import hu.mostoha.mobile.kmp.huki.ui.features.destinations.DestinationsScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.gpxcollection.GpxCollectionScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.gpxguide.GpxGuideScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.licences.LicencesScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.locationiq.LocationIqScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.main.MainScreen
+import hu.mostoha.mobile.kmp.huki.ui.features.main.SidePanelList
+import hu.mostoha.mobile.kmp.huki.ui.features.main.isShortWindow
 import hu.mostoha.mobile.kmp.huki.ui.features.menu.MenuScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.placehistory.PlaceHistoryScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.quickguide.QuickGuideScreen
@@ -40,6 +58,7 @@ private data object Main
 
 private object Routes {
     const val MENU = "menu"
+    const val MENU_SHEET = "menu_sheet"
     const val SETTINGS = "settings"
     const val DESTINATIONS = "destinations"
     const val GPX_COLLECTION = "gpx_collection"
@@ -60,11 +79,13 @@ private object Routes {
     const val EXTRA_PLACE_OSM_ID_KEY = "extra_place_osm_id"
     const val EXTRA_DESTINATION_ID_KEY = "extra_destination_id"
     const val EXTRA_DESTINATION_ROUTE_ID_KEY = "extra_destination_route_id"
+    const val EXTRA_OPEN_PANEL_LIST_KEY = "extra_open_panel_list"
 }
 
 @Composable
 fun RootNavHost(incomingLinkStore: IncomingLinkStore = koinInject()) {
     val navController = rememberNavController()
+    val usesSidePanel = usesSidePanel()
     LaunchedEffect(navController) {
         incomingLinkStore.linkOpened.collect {
             navController.popBackStack(route = Main, inclusive = false)
@@ -73,30 +94,10 @@ fun RootNavHost(incomingLinkStore: IncomingLinkStore = koinInject()) {
     NavHost(
         navController = navController,
         startDestination = Main,
-        enterTransition = {
-            slideIntoContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Start,
-                animationSpec = tween(NAVIGATION_TRANSITION_DURATION.millis()),
-            )
-        },
-        exitTransition = {
-            slideOutOfContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Start,
-                animationSpec = tween(NAVIGATION_TRANSITION_DURATION.millis()),
-            )
-        },
-        popEnterTransition = {
-            slideIntoContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.End,
-                animationSpec = tween(NAVIGATION_TRANSITION_DURATION.millis()),
-            )
-        },
-        popExitTransition = {
-            slideOutOfContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.End,
-                animationSpec = tween(NAVIGATION_TRANSITION_DURATION.millis()),
-            )
-        },
+        enterTransition = navigationEnterTransition,
+        exitTransition = navigationExitTransition,
+        popEnterTransition = navigationPopEnterTransition,
+        popExitTransition = navigationPopExitTransition,
     ) {
         composable<Main> { entry ->
             val openGpxUri by entry.savedStateHandle
@@ -132,8 +133,12 @@ fun RootNavHost(incomingLinkStore: IncomingLinkStore = koinInject()) {
             val openMapLabelScale by entry.savedStateHandle
                 .getStateFlow(Routes.EXTRA_OPEN_MAP_LABEL_SCALE_KEY, false)
                 .collectAsStateWithLifecycle()
+            val openPanelList by entry.savedStateHandle
+                .getStateFlow<String?>(Routes.EXTRA_OPEN_PANEL_LIST_KEY, null)
+                .collectAsStateWithLifecycle()
             MainScreen(
-                onMenuClicked = { navController.navigate(Routes.MENU) },
+                // Wide windows open the Menu over the map, with its pages inside it
+                onMenuClicked = { navController.navigate(if (usesSidePanel) Routes.MENU_SHEET else Routes.MENU) },
                 onSupportClicked = { navController.navigate(Routes.SUPPORT) },
                 onLocationIqClicked = { navController.navigate(Routes.LOCATION_IQ) },
                 onGpxCollectionClicked = { navController.navigate(Routes.GPX_COLLECTION) },
@@ -167,43 +172,16 @@ fun RootNavHost(incomingLinkStore: IncomingLinkStore = koinInject()) {
                 onOpenMapLabelScaleConsumed = {
                     entry.savedStateHandle[Routes.EXTRA_OPEN_MAP_LABEL_SCALE_KEY] = false
                 },
+                openPanelList = openPanelList?.let { SidePanelList.valueOf(it) },
+                onOpenPanelListConsumed = { entry.savedStateHandle[Routes.EXTRA_OPEN_PANEL_LIST_KEY] = null },
             )
         }
-        composable(Routes.MENU) {
-            MenuScreen(
-                onBack = { navController.popBackStack() },
-                onSettingsClicked = { navController.navigate(Routes.SETTINGS) },
-                onRoutePlannerClicked = {
-                    navController.getBackStackEntry<Main>().savedStateHandle[Routes.EXTRA_OPEN_ROUTE_PLANNER_KEY] = true
-                    navController.popBackStack<Main>(inclusive = false)
-                },
-                onRoundTripWizardClicked = {
-                    navController.getBackStackEntry<Main>()
-                        .savedStateHandle[Routes.EXTRA_OPEN_ROUND_TRIP_WIZARD_KEY] = true
-                    navController.popBackStack<Main>(inclusive = false)
-                },
-                onDiscoverClicked = {
-                    navController.getBackStackEntry<Main>().savedStateHandle[Routes.EXTRA_OPEN_DISCOVER_KEY] = true
-                    navController.popBackStack<Main>(inclusive = false)
-                },
-                onGpxCollectionClicked = { navController.navigate(Routes.GPX_COLLECTION) },
-                onGpxGuideClicked = { navController.navigate(Routes.GPX_GUIDE) },
-                onTrailSymbolsGuideClicked = { navController.navigate(Routes.TRAIL_SYMBOLS_GUIDE) },
-                onQuickGuideClicked = { navController.navigate(Routes.QUICK_GUIDE) },
-                onPlaceHistoryClicked = { navController.navigate(Routes.PLACE_HISTORY) },
-                onLicencesClicked = { navController.navigate(Routes.LICENCES) },
-                onSupportClicked = { navController.navigate(Routes.SUPPORT) },
-            )
-        }
-        composable(Routes.SETTINGS) {
-            SettingsScreen(
-                onBack = { navController.popBackStack() },
-                onMapLabelScaleClicked = {
-                    val mainEntry = navController.getBackStackEntry<Main>()
-                    mainEntry.savedStateHandle[Routes.EXTRA_OPEN_MAP_LABEL_SCALE_KEY] = true
-                    navController.popBackStack<Main>(inclusive = false)
-                },
-            )
+        menuPages(pages = navController, root = navController, isInSheet = false)
+        dialog(
+            route = Routes.MENU_SHEET,
+            dialogProperties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            MenuSheet(root = navController)
         }
         composable(Routes.DESTINATIONS) {
             DestinationsScreen(
@@ -246,39 +224,137 @@ fun RootNavHost(incomingLinkStore: IncomingLinkStore = koinInject()) {
                 },
             )
         }
-        composable(Routes.GPX_GUIDE) {
-            GpxGuideScreen(
-                onBack = { navController.popBackStack() },
-            )
-        }
-        composable(Routes.QUICK_GUIDE) {
-            QuickGuideScreen(
-                onBack = { navController.popBackStack() },
-                onGpxGuideClicked = { navController.navigate(Routes.GPX_GUIDE) },
-            )
-        }
-        composable(Routes.TRAIL_SYMBOLS_GUIDE) {
-            TrailSymbolsGuideScreen(
-                onBack = { navController.popBackStack() },
-            )
-        }
-        composable(Routes.LICENCES) {
-            LicencesScreen(
-                onBack = { navController.popBackStack() },
-                onLocationIqClicked = { navController.navigate(Routes.LOCATION_IQ) },
-            )
-        }
-        composable(Routes.LOCATION_IQ) {
-            LocationIqScreen(
-                onBack = { navController.popBackStack() },
-            )
-        }
-        composable(Routes.SUPPORT) {
-            SupportScreen(
-                onBack = { navController.popBackStack() },
-            )
+    }
+}
+
+private fun NavGraphBuilder.menuPages(pages: NavController, root: NavController, isInSheet: Boolean) {
+    menuPage(pages = pages, root = root, isInSheet = isInSheet)
+    composable(Routes.SETTINGS) {
+        SettingsScreen(
+            onBack = { pages.popBackStack() },
+            onMapLabelScaleClicked = { root.openOnMap(Routes.EXTRA_OPEN_MAP_LABEL_SCALE_KEY, true) },
+        )
+    }
+    composable(Routes.GPX_GUIDE) {
+        GpxGuideScreen(onBack = { pages.popBackStack() })
+    }
+    composable(Routes.QUICK_GUIDE) {
+        QuickGuideScreen(
+            onBack = { pages.popBackStack() },
+            onGpxGuideClicked = { pages.navigate(Routes.GPX_GUIDE) },
+        )
+    }
+    composable(Routes.TRAIL_SYMBOLS_GUIDE) {
+        TrailSymbolsGuideScreen(onBack = { pages.popBackStack() })
+    }
+    composable(Routes.LICENCES) {
+        LicencesScreen(
+            onBack = { pages.popBackStack() },
+            onLocationIqClicked = { pages.navigate(Routes.LOCATION_IQ) },
+        )
+    }
+    composable(Routes.LOCATION_IQ) {
+        LocationIqScreen(onBack = { pages.popBackStack() })
+    }
+    composable(Routes.SUPPORT) {
+        SupportScreen(onBack = { pages.popBackStack() })
+    }
+}
+
+private fun NavController.openOnMap(key: String, value: Any) {
+    getBackStackEntry<Main>().savedStateHandle[key] = value
+    popBackStack<Main>(inclusive = false)
+}
+
+private fun NavGraphBuilder.menuPage(pages: NavController, root: NavController, isInSheet: Boolean) {
+    composable(Routes.MENU) {
+        MenuScreen(
+            // The sheet's first page closes the sheet
+            onBack = { root.popBackStack() },
+            onSettingsClicked = { pages.navigate(Routes.SETTINGS) },
+            onRoutePlannerClicked = { root.openOnMap(Routes.EXTRA_OPEN_ROUTE_PLANNER_KEY, true) },
+            onRoundTripWizardClicked = { root.openOnMap(Routes.EXTRA_OPEN_ROUND_TRIP_WIZARD_KEY, true) },
+            onDiscoverClicked = { root.openOnMap(Routes.EXTRA_OPEN_DISCOVER_KEY, true) },
+            onGpxCollectionClicked = {
+                if (isInSheet) {
+                    root.openOnMap(Routes.EXTRA_OPEN_PANEL_LIST_KEY, SidePanelList.GPX_COLLECTION.name)
+                } else {
+                    pages.navigate(Routes.GPX_COLLECTION)
+                }
+            },
+            onGpxGuideClicked = { pages.navigate(Routes.GPX_GUIDE) },
+            onTrailSymbolsGuideClicked = { pages.navigate(Routes.TRAIL_SYMBOLS_GUIDE) },
+            onQuickGuideClicked = { pages.navigate(Routes.QUICK_GUIDE) },
+            onPlaceHistoryClicked = {
+                if (isInSheet) {
+                    root.openOnMap(Routes.EXTRA_OPEN_PANEL_LIST_KEY, SidePanelList.PLACE_HISTORY.name)
+                } else {
+                    pages.navigate(Routes.PLACE_HISTORY)
+                }
+            },
+            onLicencesClicked = { pages.navigate(Routes.LICENCES) },
+            onSupportClicked = { pages.navigate(Routes.SUPPORT) },
+            isClosable = isInSheet,
+        )
+    }
+}
+
+@Composable
+private fun MenuSheet(root: NavController) {
+    val pages = rememberNavController()
+    // A window narrowed while the sheet is open, e.g. by a rotation, gets it at full size like a phone's Menu
+    val isWide = usesSidePanel()
+    val margin = if (isShortWindow()) Dimens.Small else Dimens.ExtraLarge
+    Surface(
+        modifier = if (isWide) {
+            Modifier
+                .padding(horizontal = Dimens.ExtraLarge, vertical = margin)
+                .sizeIn(maxWidth = Dimens.MenuSheetWidth, maxHeight = Dimens.MenuSheetHeight)
+                .fillMaxSize()
+        } else {
+            Modifier.fillMaxSize()
+        },
+        shape = if (isWide) RoundedCornerShape(Dimens.ExtraLarge) else RectangleShape,
+    ) {
+        NavHost(
+            navController = pages,
+            startDestination = Routes.MENU,
+            enterTransition = navigationEnterTransition,
+            exitTransition = navigationExitTransition,
+            popEnterTransition = navigationPopEnterTransition,
+            popExitTransition = navigationPopExitTransition,
+        ) {
+            menuPages(pages = pages, root = root, isInSheet = true)
         }
     }
+}
+
+private val navigationEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+    slideIntoContainer(
+        towards = AnimatedContentTransitionScope.SlideDirection.Start,
+        animationSpec = tween(NAVIGATION_TRANSITION_DURATION.millis()),
+    )
+}
+
+private val navigationExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+    slideOutOfContainer(
+        towards = AnimatedContentTransitionScope.SlideDirection.Start,
+        animationSpec = tween(NAVIGATION_TRANSITION_DURATION.millis()),
+    )
+}
+
+private val navigationPopEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+    slideIntoContainer(
+        towards = AnimatedContentTransitionScope.SlideDirection.End,
+        animationSpec = tween(NAVIGATION_TRANSITION_DURATION.millis()),
+    )
+}
+
+private val navigationPopExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+    slideOutOfContainer(
+        towards = AnimatedContentTransitionScope.SlideDirection.End,
+        animationSpec = tween(NAVIGATION_TRANSITION_DURATION.millis()),
+    )
 }
 
 /**
