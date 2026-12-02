@@ -32,6 +32,10 @@ extension MainView {
         return safeAreaInsets.leading + Dimens.sidePanelMargin + Dimens.sidePanelWidth
     }
 
+    var cornerCutout: CornerCutout? {
+        CornerCutout(insets: safeAreaInsets, isLandscape: isLandscape)
+    }
+
     /// The sheet presented natively; side panel sheets are left out.
     func nativeSheetBinding(uiState: MainUiState) -> Binding<Sheet?> {
         Binding(

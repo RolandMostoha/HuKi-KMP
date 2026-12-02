@@ -31,9 +31,8 @@ extension MainView {
                     viewModel.onEvent(event: GpxUiEventsGpxCloseClicked())
                 }
             )
-            .safeAreaPadding(.horizontal)
             .padding(.bottom, isLandscape ? 12 : 0)
-            .ignoresSafeArea(.container, edges: isLandscape ? .bottom : [])
+            .bottomLeadingControlInsets(isLandscape: isLandscape, cornerCutout: cornerCutout)
             .transition(.opacity)
         }
     }

@@ -153,6 +153,7 @@ struct MainView: View {
                         mainActionGlassID: mainActionGlassID,
                         mainActionGlassNamespace: mainActionGlassNamespace,
                         isMapCovered: isSidePanelListOpen,
+                        fabBottomLift: cornerCutout == .bottomTrailing ? safeAreaInsets.trailing : 0,
                         onLayersClicked: {
                             viewModel.onEvent(event: MainUiEventsLayersClicked.shared)
                         },
@@ -182,13 +183,13 @@ struct MainView: View {
                     )
                     .padding(.bottom, isLandscape ? 12 : 0)
                 }
-                .safeAreaPadding(isLandscape ? .leading : .horizontal)
-                .ignoresSafeArea(.container, edges: isLandscape ? .bottom : [])
+                .floatingControlsInsets(isLandscape: isLandscape, cornerCutout: cornerCutout)
                     .sheet(
                         item: nativeSheetBinding(uiState: uiState),
                         onDismiss: handleSheetDismiss
                     ) { sheet in
                         sheetContent(for: sheet, uiState: uiState)
+                            .ignoresSideStatusBarInset(!isLandscape)
                             .onAppear {
                                 presentedSheet = sheet
                                 if case .routePlanner = onEnum(of: sheet) {
@@ -351,10 +352,9 @@ private extension MainView {
                 }
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-            .safeAreaPadding(.horizontal)
             .padding(.leading, 11)
             .padding(.bottom, isLandscape ? 12 : 0)
-            .ignoresSafeArea(.container, edges: isLandscape ? .bottom : [])
+            .bottomLeadingControlInsets(isLandscape: isLandscape, cornerCutout: cornerCutout)
             .transition(.scale.combined(with: .opacity))
         }
     }
@@ -366,10 +366,9 @@ private extension MainView {
                 viewModel.onEvent(event: LandscapesUiEventsLandscapesResumeClicked.shared)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-            .safeAreaPadding(.horizontal)
             .padding(.leading, 11)
             .padding(.bottom, isLandscape ? 12 : 0)
-            .ignoresSafeArea(.container, edges: isLandscape ? .bottom : [])
+            .bottomLeadingControlInsets(isLandscape: isLandscape, cornerCutout: cornerCutout)
             .transition(.scale.combined(with: .opacity))
         }
     }

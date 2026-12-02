@@ -9,6 +9,8 @@ struct FloatingActionContainer: View {
     let mainActionGlassNamespace: Namespace.ID
     /// True while the side panel shows a page with no sheet behind it, which hides the controls like a sheet does.
     var isMapCovered = false
+    /// Raises the FABs above a camera in the bottom-trailing corner.
+    var fabBottomLift: CGFloat = 0
     let onLayersClicked: () -> Void
     let onDiscoverClicked: () -> Void
     let onMyLocationClicked: () -> Void
@@ -33,6 +35,7 @@ struct FloatingActionContainer: View {
                     }
                     Spacer(minLength: 0)
                     fabControls
+                        .padding(.bottom, fabBottomLift)
                 }
             } else {
                 VStack(spacing: 20) {
