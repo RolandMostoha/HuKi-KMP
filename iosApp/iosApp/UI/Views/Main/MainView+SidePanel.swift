@@ -26,10 +26,10 @@ extension MainView {
         }
     }
 
-    /// Leading map width the side panel covers, measured from the screen edge like the map's camera padding.
+    /// Leading map width the side panel covers past the safe area, which the map adds to its camera padding itself.
     var sidePanelMapInset: CGFloat {
         guard layoutMode.usesSidePanel else { return 0 }
-        return safeAreaInsets.leading + Dimens.sidePanelMargin + Dimens.sidePanelWidth
+        return Dimens.sidePanelMargin + Dimens.sidePanelWidth
     }
 
     var cornerCutout: CornerCutout? {
