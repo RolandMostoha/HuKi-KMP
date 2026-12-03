@@ -281,6 +281,31 @@ class MainViewModelSessionTest {
     }
 
     @Test
+    fun `Given a restored Route Planner - When the sheets move to the side panel - Then the restored camera is not replayed`() {
+        runTest {
+            val routePlannerSession = RoutePlannerSession(
+                routeProfile = RoutePlannerProfile.BIKE,
+                waypoints = listOf(
+                    Location(47.76, 18.96).toRoutePlannerWaypoint(),
+                    Location(47.70, 18.80).toRoutePlannerWaypoint(),
+                ),
+            )
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+            viewModel.onEvent(MainUiEvents.RoutePlannerClicked)
+            viewModel.onEvent(MainUiEvents.RoutePlannerStateChanged(routePlannerSession))
+            val restored = restoreViewModel(viewModel.sessionSnapshot(), granted = false)
+            restored.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = false))
+            restored.emittedMapEffects()
+
+            restored.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = true))
+            advanceUntilIdle()
+
+            restored.emittedMapEffects().filterIsInstance<MapUiEffects.UpdateCamera>() shouldBe emptyList()
+        }
+    }
+
+    @Test
     fun `Given an open Round-trip Wizard - When it is opened again from the menu - Then its session is kept`() {
         runTest {
             val wizardSession = RoutePlannerSession(

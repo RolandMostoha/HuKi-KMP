@@ -299,6 +299,10 @@ private fun MainContent(
         },
     )
 
+    LaunchedEffect(usesSidePanel) {
+        onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel))
+    }
+
     SheetSwipeDismissEffect(
         sheetState = standardSheetState,
         sheet = { currentSheet },
@@ -777,8 +781,8 @@ private fun RoutePlannerSheetContent(
     onLocationIqClicked: () -> Unit,
     onMinimizedHeightMeasured: (Dp) -> Unit,
     onExpandedHeightMeasured: (Dp) -> Unit,
-    modifier: Modifier,
     reveal: RoutePlannerReveal,
+    modifier: Modifier = Modifier,
     isCompact: Boolean = false,
 ) {
     val context = LocalContext.current

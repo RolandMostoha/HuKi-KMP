@@ -123,8 +123,12 @@ whatever opened them, and the map stays visible next to them. Phone: full-screen
   as the full-screen page; it survives process death (`rememberSaveable`).
 - Checked: restoration (OKT, Destinations) on the tablet, rotation with a panel / list / the Menu open on the phone,
   dark mode on the tablet and the phone.
-- Known: rotating a phone from portrait to landscape keeps the camera, so a fitted route can end up behind the panel;
-  iOS does the same.
+- Camera re-fit on a layout change (fold, rotation, resize): the open sheet's last fit is framed again around the
+  panel or the sheet, unless the map moved since. Android: a fold recreates the activity, so `MainViewModel` keeps the
+  fit and replays it on `MapLayoutChanged`; a gesture sends `MapMovedByUser`. iOS: the map keeps the fit with the
+  viewport it set (`MapView+CameraFit.swift`) and applies it again on a size or panel change while the viewport is
+  still that one. A restored session's camera is no fit.
+- iOS camera padding: the map adds the safe area itself, so the panel inset leaves it out.
 
 ## Wide-window rule
 

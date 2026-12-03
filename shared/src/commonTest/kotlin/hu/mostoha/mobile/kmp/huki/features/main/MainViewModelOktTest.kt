@@ -501,4 +501,80 @@ class MainViewModelOktTest {
             viewModel.uiState.value.mapUiState.okt.shouldNotBeNull()
         }
     }
+
+    @Test
+    fun `Given Okt fit - When the sheets move to the side panel - Then camera fits the trail again`() {
+        runTest {
+            val viewModel = createOpenedViewModel()
+            viewModel.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = false))
+            advanceUntilIdle()
+
+            viewModel.mapUiEffects.test {
+                // The effects of opening the trail
+                expectMostRecentItem()
+                viewModel.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = true))
+                advanceUntilIdle()
+
+                val effect = expectMostRecentItem().shouldBeInstanceOf<MapUiEffects.UpdateCamera>()
+                effect.contentPadding shouldBe ContentPadding.MAP_OKT
+                effect.target shouldBe CameraTarget.Bounds(viewModel.uiState.value.mapUiState.okt!!.baseLine.bounds)
+            }
+        }
+    }
+
+    @Test
+    fun `Given Okt fit moved by the user - When the sheets move to the side panel - Then camera stays`() {
+        runTest {
+            val viewModel = createOpenedViewModel()
+            viewModel.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = false))
+            viewModel.onEvent(MainUiEvents.MapMovedByUser)
+            advanceUntilIdle()
+
+            viewModel.mapUiEffects.test {
+                // The effects of opening the trail
+                expectMostRecentItem()
+                viewModel.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = true))
+                advanceUntilIdle()
+
+                expectNoEvents()
+            }
+        }
+    }
+
+    @Test
+    fun `Given Okt fit - When the same layout is reported again - Then camera stays`() {
+        runTest {
+            val viewModel = createOpenedViewModel()
+            viewModel.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = true))
+            advanceUntilIdle()
+
+            viewModel.mapUiEffects.test {
+                // The effects of opening the trail
+                expectMostRecentItem()
+                viewModel.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = true))
+                advanceUntilIdle()
+
+                expectNoEvents()
+            }
+        }
+    }
+
+    @Test
+    fun `Given Okt fit and a closed sheet - When the sheets move to the side panel - Then camera stays`() {
+        runTest {
+            val viewModel = createOpenedViewModel()
+            viewModel.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = false))
+            viewModel.onEvent(OktUiEvents.OktCloseClicked)
+            advanceUntilIdle()
+
+            viewModel.mapUiEffects.test {
+                // The effects of opening the trail
+                expectMostRecentItem()
+                viewModel.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = true))
+                advanceUntilIdle()
+
+                expectNoEvents()
+            }
+        }
+    }
 }

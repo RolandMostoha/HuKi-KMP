@@ -217,6 +217,13 @@ class MainViewModel(
      * The map keeps the padding of the last camera move while panning, so the saved center is only valid with it.
      */
     private var cameraPadding: ContentPadding? = null
+
+    /**
+     * The open sheet's last camera fit, framed again when the sheets move between the bottom sheet and the side panel.
+     * Any other camera move, by the user or the app, drops it.
+     */
+    private var lastCameraFit: MapUiEffects.UpdateCamera? = null
+    private var usesSidePanel: Boolean? = null
     private var myLocation: Location? = null
 
     private var oktTrail: OktTrail? = null
@@ -277,6 +284,8 @@ class MainViewModel(
             is LandscapesUiEvents -> onLandscapesEvent(event)
             // Map events
             is MainUiEvents.MapCameraChanged -> mapCameraStore.update(event.cameraPosition)
+            MainUiEvents.MapMovedByUser -> lastCameraFit = null
+            is MainUiEvents.MapLayoutChanged -> refitCameraForLayout(event.usesSidePanel)
             // Place Details events
             is MainUiEvents.MapLongClicked -> handleMapLongClick(event.location)
             MainUiEvents.PlaceDetailsCloseClicked -> closePlaceDetails()
@@ -911,6 +920,8 @@ class MainViewModel(
                         animated = false,
                     ),
                 )
+                // The restored place is where the user left the map, not a fit of the sheet's content
+                lastCameraFit = null
             } else {
                 // A fresh start flies in from the Hungary overview, a restored session keeps its place
                 showMyLocation(myLocationStatus, animated = restoredSession == null, alreadyFollowing = false)
@@ -2002,11 +2013,26 @@ class MainViewModel(
         }
     }
 
+    private fun refitCameraForLayout(usesSidePanel: Boolean) {
+        val previous = this.usesSidePanel
+        this.usesSidePanel = usesSidePanel
+        if (previous == null || previous == usesSidePanel || _uiState.value.sheet == null) return
+        val fit = lastCameraFit ?: return
+        viewModelScope.launch { sendEffect(fit) }
+    }
+
     private suspend fun sendEffect(uiEffect: UiEffect) {
         Logger.d { "UiEffect: ${uiEffect.toString().trimLongLists()}" }
         when (uiEffect) {
-            is MapUiEffects.UpdateCamera -> cameraPadding = uiEffect.contentPadding
-            is MapUiEffects.ShowMyLocation -> cameraPadding = null
+            is MapUiEffects.UpdateCamera -> {
+                cameraPadding = uiEffect.contentPadding
+                lastCameraFit = uiEffect.takeIf { it.contentPadding != null }
+            }
+            is MapUiEffects.ShowMyLocation -> {
+                cameraPadding = null
+                lastCameraFit = null
+            }
+            is MapUiEffects -> lastCameraFit = null
             else -> Unit
         }
         when (uiEffect) {

@@ -62,80 +62,49 @@ internal fun MapSidePanelHost(
 ) {
     SidePanelArea {
         val panelMaxHeight = maxHeight
-        // An open sheet takes the place of a list opened as the panel's first page
-        val root = sheet?.let { SidePanelRoot.SheetRoot(it) } ?: list?.let { SidePanelRoot.ListRoot(it) }
         AnimatedContent(
-            targetState = root,
+            targetState = sheet,
             transitionSpec = {
                 (sidePanelEnterTransition() togetherWith sidePanelExitTransition()).using(SizeTransform(clip = false))
             },
             contentAlignment = Alignment.BottomStart,
             // Updates of the same sheet, like a GPX loading its details, stay in the shown panel
-            contentKey = { target ->
-                when (target) {
-                    is SidePanelRoot.SheetRoot -> target.sheet::class
-                    is SidePanelRoot.ListRoot -> target.list
-                    null -> null
-                }
-            },
+            contentKey = { it?.let { target -> target::class } },
             label = "sidePanel",
         ) { target ->
-            when (target) {
-                is SidePanelRoot.SheetRoot -> SheetPanel(
-                    sheet = target.sheet,
-                    pushedList = list.takeIf { target.sheet is Sheet.Search },
-                    maxHeight = panelMaxHeight,
-                    content = content,
-                    listContent = listContent,
-                )
-                is SidePanelRoot.ListRoot -> MapSidePanel(isFullHeight = true) {
-                    listContent(target.list, false)
+            target?.let { SheetPanel(sheet = it, maxHeight = panelMaxHeight, content = content) }
+        }
+        // A list is pushed over Search, which stays composed under it, or is the panel's first page without a sheet
+        val isPushed = sheet is Sheet.Search
+        AnimatedContent(
+            targetState = list.takeIf { sheet == null || isPushed },
+            transitionSpec = {
+                val enter = if (isPushed) slideInHorizontally { it } else sidePanelEnterTransition()
+                val exit = if (isPushed) slideOutHorizontally { it } else sidePanelExitTransition()
+                (enter togetherWith exit).using(SizeTransform(clip = false))
+            },
+            contentAlignment = Alignment.BottomStart,
+            label = "sidePanelList",
+        ) { shown ->
+            shown?.let {
+                MapSidePanel(isFullHeight = true) {
+                    listContent(it, isPushed)
                 }
-                null -> Unit
             }
         }
     }
 }
 
 @Composable
-private fun SheetPanel(
-    sheet: Sheet,
-    pushedList: SidePanelList?,
-    maxHeight: Dp,
-    content: @Composable (sheet: Sheet, maxHeight: Dp) -> Unit,
-    listContent: @Composable (list: SidePanelList, isPushed: Boolean) -> Unit,
-) {
+private fun SheetPanel(sheet: Sheet, maxHeight: Dp, content: @Composable (sheet: Sheet, maxHeight: Dp) -> Unit) {
     val isFullHeight = sheet.isFullHeightPanel()
     MapSidePanel(isFullHeight = isFullHeight) {
-        if (isFullHeight) {
+        // A measured card scrolls when the window is shorter than it, e.g. a phone in landscape
+        val scrollModifier = if (isFullHeight) Modifier else Modifier.verticalScroll(rememberScrollState())
+        Box(modifier = scrollModifier) {
             content(sheet, maxHeight)
-        } else {
-            // A measured card scrolls when the window is shorter than it, e.g. a phone in landscape
-            Box(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                content(sheet, maxHeight)
-            }
-        }
-        // Search stays composed under a list pushed over it, so going back keeps its query
-        AnimatedContent(
-            targetState = pushedList,
-            transitionSpec = {
-                if (targetState != null) {
-                    slideInHorizontally { it } togetherWith ExitTransition.KeepUntilTransitionsFinished
-                } else {
-                    EnterTransition.None togetherWith slideOutHorizontally { it }
-                }
-            },
-            label = "sidePanelPushedList",
-        ) { shown ->
-            shown?.let { listContent(it, true) }
         }
     }
-}
-
-private sealed interface SidePanelRoot {
-    data class SheetRoot(val sheet: Sheet) : SidePanelRoot
-
-    data class ListRoot(val list: SidePanelList) : SidePanelRoot
 }
 
 /**

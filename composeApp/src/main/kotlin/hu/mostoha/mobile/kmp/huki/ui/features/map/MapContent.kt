@@ -34,8 +34,13 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import co.touchlab.kermit.Logger
+import com.mapbox.android.gestures.MoveGestureDetector
+import com.mapbox.android.gestures.RotateGestureDetector
+import com.mapbox.android.gestures.ShoveGestureDetector
+import com.mapbox.android.gestures.StandardScaleGestureDetector
 import com.mapbox.geojson.Point
 import com.mapbox.maps.ImageHolder
+import com.mapbox.maps.MapView
 import com.mapbox.maps.extension.compose.MapEffect
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.MapboxMapComposable
@@ -52,7 +57,12 @@ import com.mapbox.maps.plugin.LocationPuck2D
 import com.mapbox.maps.plugin.PuckBearing
 import com.mapbox.maps.plugin.gestures.OnMapClickListener
 import com.mapbox.maps.plugin.gestures.OnMapLongClickListener
+import com.mapbox.maps.plugin.gestures.OnMoveListener
+import com.mapbox.maps.plugin.gestures.OnRotateListener
+import com.mapbox.maps.plugin.gestures.OnScaleListener
+import com.mapbox.maps.plugin.gestures.OnShoveListener
 import com.mapbox.maps.plugin.gestures.generated.GesturesSettings
+import com.mapbox.maps.plugin.gestures.gestures
 import com.mapbox.maps.plugin.locationcomponent.LocationComponentConstants.LOCATION_INDICATOR_LAYER
 import com.mapbox.maps.plugin.locationcomponent.OnIndicatorPositionChangedListener
 import com.mapbox.maps.plugin.locationcomponent.location
@@ -288,6 +298,7 @@ fun MapContent(
                         }
                     }
                     mapView.location.addOnIndicatorPositionChangedListener(positionListener)
+                    mapView.addUserMoveListener { onEvent(MainUiEvents.MapMovedByUser) }
                     mapView.viewport.addStatusObserver { from, to, reason ->
                         Logger.d { "Mapbox: Viewport status: from=$from, to=$to, reason=$reason" }
                         if (from.isFollow() && (to.isIdle() || to.isOverview())) {
@@ -429,6 +440,45 @@ private fun dismissInfoWindows(mapUiState: MapUiState, onEvent: (MainUiEvents) -
         }
         else -> false
     }
+
+private fun MapView.addUserMoveListener(onMoved: () -> Unit) {
+    gestures.addOnMoveListener(
+        object : OnMoveListener {
+            override fun onMoveBegin(detector: MoveGestureDetector) = onMoved()
+
+            override fun onMove(detector: MoveGestureDetector): Boolean = false
+
+            override fun onMoveEnd(detector: MoveGestureDetector) = Unit
+        },
+    )
+    gestures.addOnScaleListener(
+        object : OnScaleListener {
+            override fun onScaleBegin(detector: StandardScaleGestureDetector) = onMoved()
+
+            override fun onScale(detector: StandardScaleGestureDetector) = Unit
+
+            override fun onScaleEnd(detector: StandardScaleGestureDetector) = Unit
+        },
+    )
+    gestures.addOnRotateListener(
+        object : OnRotateListener {
+            override fun onRotateBegin(detector: RotateGestureDetector) = onMoved()
+
+            override fun onRotate(detector: RotateGestureDetector) = Unit
+
+            override fun onRotateEnd(detector: RotateGestureDetector) = Unit
+        },
+    )
+    gestures.addOnShoveListener(
+        object : OnShoveListener {
+            override fun onShoveBegin(detector: ShoveGestureDetector) = onMoved()
+
+            override fun onShove(detector: ShoveGestureDetector) = Unit
+
+            override fun onShoveEnd(detector: ShoveGestureDetector) = Unit
+        },
+    )
+}
 
 private fun MapViewportState.handleMapEffect(
     effect: MapUiEffects,
