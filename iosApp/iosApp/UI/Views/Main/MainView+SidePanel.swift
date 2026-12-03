@@ -102,6 +102,12 @@ extension MainView {
         }
         .onChange(of: layoutMode.usesSidePanel, initial: true) { _, usesSidePanel in
             currentLayout.usesSidePanel = usesSidePanel
+            #if DEBUG
+            // A screenshot scene frames its camera for the layout
+            if AppLaunchConfig.shared.screenshotScene != nil {
+                viewModel.onEvent(event: MainUiEventsMapLayoutChanged(usesSidePanel: usesSidePanel))
+            }
+            #endif
             // A narrowed window has no panel, so an open list continues as the full-screen page
             guard !usesSidePanel, let list = sidePanelList else { return }
             sidePanelList = nil

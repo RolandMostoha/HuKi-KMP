@@ -51,6 +51,7 @@ import hu.mostoha.mobile.kmp.huki.service.FakeCrashlyticsService
 import hu.mostoha.mobile.kmp.huki.service.LocationMonitoringService
 import hu.mostoha.mobile.kmp.huki.util.AppLaunchConfig
 import hu.mostoha.mobile.kmp.huki.util.MyLocationCameraAnimation
+import hu.mostoha.mobile.kmp.huki.util.ScreenshotScene
 import hu.mostoha.mobile.kmp.huki.util.decodeSession
 import hu.mostoha.mobile.kmp.huki.util.mainSessionSavedStateHandle
 import hu.mostoha.mobile.kmp.huki.util.reversed
@@ -101,6 +102,7 @@ class MainViewModelSessionTest {
     fun tearDown() {
         Dispatchers.resetMain()
         AppLaunchConfig.importGpxPath = null
+        AppLaunchConfig.screenshotScene = null
     }
 
     private fun createViewModel(
@@ -429,6 +431,28 @@ class MainViewModelSessionTest {
             val restored = restoreViewModel(viewModel.sessionSnapshot(), showWhatsNew = true)
 
             restored.uiState.value.sheet shouldBe Sheet.Landscapes
+        }
+    }
+
+    @Test
+    fun `Given a screenshot scene and a saved session - When the map reports its layout - Then the scene bounds are framed`() {
+        runTest {
+            val scene = ScreenshotScene.DANUBE_BEND
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+            viewModel.onEvent(OktUiEvents.OktTypeClicked(OktType.OKT))
+            advanceUntilIdle()
+            AppLaunchConfig.screenshotScene = scene
+
+            val restored = restoreViewModel(viewModel.sessionSnapshot())
+            restored.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = false))
+            advanceUntilIdle()
+
+            restored.uiState.value.mapUiState.okt.shouldBeNull()
+            restored.uiState.value.myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
+            restored.emittedMapEffects() shouldBe listOf(
+                MapUiEffects.UpdateCamera(target = scene.bounds, bearing = 0.0, pitch = 0.0, animated = false),
+            )
         }
     }
 

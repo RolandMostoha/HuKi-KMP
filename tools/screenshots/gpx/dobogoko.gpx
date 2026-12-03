@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="HuKi screenshots" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Dobogókő</name>
+  </metadata>
+  <trk>
+    <name>Dobogókő</name>
+    <trkseg>
+      <trkpt lat="47.717545" lon="18.897619"/>
+      <trkpt lat="47.717558" lon="18.897635"/>
+      <trkpt lat="47.717588" lon="18.897679"/>
+      <trkpt lat="47.717614" lon="18.897714"/>
+      <trkpt lat="47.717632" lon="18.897732"/>
+      <trkpt lat="47.717662" lon="18.897755"/>
+      <trkpt lat="47.717691" lon="18.897775"/>
+      <trkpt lat="47.717787" lon="18.897825"/>
+      <trkpt lat="47.718118" lon="18.897950"/>
+      <trkpt lat="47.718334" lon="18.898029"/>
+      <trkpt lat="47.718719" lon="18.898148"/>
+      <trkpt lat="47.718854" lon="18.898101"/>
+      <trkpt lat="47.718936" lon="18.898063"/>
+      <trkpt lat="47.718988" lon="18.897998"/>
+      <trkpt lat="47.719089" lon="18.898096"/>
+      <trkpt lat="47.719150" lon="18.898154"/>
+      <trkpt lat="47.719160" lon="18.898165"/>
+      <trkpt lat="47.719245" lon="18.898280"/>
+      <trkpt lat="47.719333" lon="18.898386"/>
+      <trkpt lat="47.719363" lon="18.898416"/>
+      <trkpt lat="47.719399" lon="18.898441"/>
+      <trkpt lat="47.719413" lon="18.898449"/>
+      <trkpt lat="47.719444" lon="18.898467"/>
+      <trkpt lat="47.719483" lon="18.898492"/>
+      <trkpt lat="47.719488" lon="18.898498"/>
+      <trkpt lat="47.719495" lon="18.898509"/>
+      <trkpt lat="47.719509" lon="18.898537"/>
+      <trkpt lat="47.719516" lon="18.898554"/>
+      <trkpt lat="47.719522" lon="18.898571"/>
+      <trkpt lat="47.719533" lon="18.898610"/>
+      <trkpt lat="47.719537" lon="18.898621"/>
+      <trkpt lat="47.719540" lon="18.898628"/>
+      <trkpt lat="47.719545" lon="18.898632"/>
+      <trkpt lat="47.719507" lon="18.898838"/>
+      <trkpt lat="47.719451" lon="18.899130"/>
+      <trkpt lat="47.719615" lon="18.899174"/>
+    </trkseg>
+  </trk>
+</gpx>
