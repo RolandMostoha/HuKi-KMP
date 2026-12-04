@@ -48,7 +48,8 @@ Other paths:
 
 Store content lives in `composeApp/fastlane/metadata/android/<locale>/` (`en-US`, `hu-HU`) and is delivered by fastlane
 (run from `composeApp/`): `title.txt` (30 chars), `short_description.txt` (80), `full_description.txt` (4000),
-`images/` (`icon.png`, `featureGraphic.png`, `phoneScreenshots/`). Release notes are generated, never edited:
+`images/` (`icon.png`, `featureGraphic.png`, `phoneScreenshots/`, `tenInchScreenshots/`). Foldable screenshots are
+uploaded by hand in Play Console: the Play API has no image type for them yet. Release notes are generated, never edited:
 `generateAndroidStoreReleaseNotes` renders `tools/release/whatsnew/android/v<X>/` into the gitignored
 `changelogs/default.txt` (Play limit: 500 chars).
 

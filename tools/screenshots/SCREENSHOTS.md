@@ -74,6 +74,46 @@ bar (`FeatureFlags.DEBUG_CAMERA_PANEL_ENABLED`) and moves the camera to a typed 
   screen, 2–6 the open one.
 - The AppMockUp `.mockup` design sources that produce those PNGs and the raw captures live in Google Drive
   (`HuKi/App Store Screenshots <yyyy> <MM>/`), not in git: they are gitignored.
+- Android tablet: `composeApp/fastlane/metadata/android/<locale>/images/tenInchScreenshots/` (`1_en-US.png` …),
+  uploaded with the listing like `phoneScreenshots/`.
+- Android foldable: uploaded by hand in Play Console. Neither fastlane nor the Play API has a foldable image type yet.
+
+## Framing Android tablet and foldable screenshots
+
+AppMockUp has no proper Pixel Tablet / Fold devices, so these are framed by a script instead:
+`tools/python/frame_play_screenshots.py` puts each raw capture into Google's official Pixel frame and onto the usual
+HuKi background, with the phone screenshot's title above it.
+
+1. Capture every scene on the `Pixel_Tablet`, `foldable_1_1` and `foldable_4_3` emulators (`android_screenshot_scene.sh`,
+   see above). For the cover screen, fold `foldable_4_3` (`adb -s <serial> emu fold`) and capture scene 1 only. Check
+   the status bar: after a fold, SystemUI may drop demo mode on the cover screen (real clock, VPN / satellite icons).
+   Switch Developer options → System UI demo mode off and on again (`adb shell am start -a
+   com.android.settings.action.DEMO_MODE` opens it), then recapture.
+2. Copy `tools/screenshots/raw/android_tablet/` and `android_foldable/` to the Drive folder's `raw/`.
+3. Render, with Pillow (`python3 -m venv <dir> && <dir>/bin/pip install pillow`):
+   `<dir>/bin/python tools/python/frame_play_screenshots.py "<drive>/raw" "<drive>/play_framed"`
+4. Copy `play_framed/tablet/` into `tenInchScreenshots/` (renamed `<scene>_<locale>.png`), upload the `foldable_*`
+   folders in Play Console.
+
+| Output | Frame (Android Studio `device-art-resources`) | Background | Size |
+|---|---|---|---|
+| Tablet | `pixel_tablet`, bezel recoloured near-black | `huki_app_store_wide_bg.png` | 2560x1440 (16:9) |
+| Foldable inner 1:1 | `pixel_10_pro_fold/default` | `huki_app_store_bg_ipad_2048x2732.png` | 2160x2160 |
+| Foldable inner 4:3 | `pixel_fold/default` | same, cropped higher (`bg_y=0.45`) | 2880x2160 |
+| Foldable cover 10:16 | `pixel_fold/closed`, scene 1 only, no title | same | 1350x2160 |
+
+How it works:
+- Frames: Android Studio ships Google's frames in `Android Studio.app/Contents/plugins/android/resources/device-art-resources/<device>/`:
+  `back.webp` (the bezel, transparent screen hole), `mask.webp` (opaque only outside the rounded screen corners, drawn
+  over the capture) and `layout` (screen size and its offset in `back.webp`). Set `ANDROID_STUDIO` if Studio is
+  elsewhere than `~/Applications` or `/Applications`.
+- Aspect ratio: the Fold screens don't match Play's exact 1:1 / 4:3 / 10:16 captures. Instead of cropping the capture,
+  the script widens (or heightens) the frame by repeating its two flattest bezel columns (rows), so the whole
+  capture shows.
+- Title: SF Pro Display Medium, white, 7.5% of the short side, on a fixed baseline from the font size (not the glyphs),
+  so accents and descenders never move the title or the device: every screenshot of a set lines up in both languages.
+- Device: fitted below the title into 90% of the width, with a soft drop shadow.
+- Play limits: every output is under 8 MB as PNG.
 
 ---
 
