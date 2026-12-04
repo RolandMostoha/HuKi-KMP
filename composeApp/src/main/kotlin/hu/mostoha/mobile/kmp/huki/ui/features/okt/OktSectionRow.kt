@@ -25,8 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -66,6 +64,8 @@ import hu.mostoha.mobile.kmp.huki.model.domain.OktStampItem
 import hu.mostoha.mobile.kmp.huki.model.domain.RouteStats
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
+import hu.mostoha.mobile.kmp.huki.ui.components.HuKiDropdownMenu
+import hu.mostoha.mobile.kmp.huki.ui.components.HuKiDropdownMenuItem
 import hu.mostoha.mobile.kmp.huki.util.AnimationConstants.EXPAND_ANIM_DURATION
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.formatter.DistanceFormatter
@@ -288,97 +288,41 @@ private fun OktSectionMenu(
                 contentDescription = mokoString(SharedRes.strings.okt_a11y_section_menu, section.name),
             )
         }
-        DropdownMenu(
+        HuKiDropdownMenu(
             expanded = isExpanded,
             onDismissRequest = { isExpanded = false },
-            shape = RoundedCornerShape(Dimens.Large),
-            containerColor = MaterialTheme.colorScheme.surface,
-            tonalElevation = 0.dp,
-            shadowElevation = Dimens.FloatingActionElevation,
         ) {
-            val itemContentPadding = PaddingValues(
-                start = Dimens.Large,
-                end = Dimens.Huge,
-                top = Dimens.Medium,
-                bottom = Dimens.Medium,
-            )
-            val iconColor = MaterialTheme.colorScheme.onSurfaceVariant
-            DropdownMenuItem(
-                text = {
-                    OktMenuItemText(
-                        title = mokoString(SharedRes.strings.okt_menu_details),
-                        subtitle = mokoString(SharedRes.strings.okt_menu_details_subtitle),
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        ImageVector.vectorResource(R.drawable.ic_language),
-                        contentDescription = null,
-                        tint = iconColor,
-                    )
-                },
+            HuKiDropdownMenuItem(
+                iconRes = R.drawable.ic_language,
+                title = mokoString(SharedRes.strings.okt_menu_details),
+                subtitle = mokoString(SharedRes.strings.okt_menu_details_subtitle),
                 onClick = {
                     isExpanded = false
                     onWebsiteClick()
                 },
-                contentPadding = itemContentPadding,
             )
-            DropdownMenuItem(
-                text = {
-                    OktMenuItemText(
-                        title = mokoString(SharedRes.strings.okt_menu_start),
-                        subtitle = mokoString(SharedRes.strings.okt_menu_start_subtitle, section.name),
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        ImageVector.vectorResource(R.drawable.ic_play_arrow),
-                        contentDescription = null,
-                        tint = iconColor,
-                    )
-                },
+            HuKiDropdownMenuItem(
+                iconRes = R.drawable.ic_play_arrow,
+                title = mokoString(SharedRes.strings.okt_menu_start),
+                subtitle = mokoString(SharedRes.strings.okt_menu_start_subtitle, section.name),
                 onClick = {
                     isExpanded = false
                     onStartClick()
                 },
-                contentPadding = itemContentPadding,
             )
             if (section.stamps.isNotEmpty()) {
-                DropdownMenuItem(
-                    text = {
-                        OktMenuItemText(
-                            title = mokoString(SharedRes.strings.okt_menu_reverse),
-                            subtitle = mokoString(SharedRes.strings.okt_menu_reverse_subtitle),
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            ImageVector.vectorResource(R.drawable.ic_swap_horiz),
-                            contentDescription = null,
-                            tint = iconColor,
-                        )
-                    },
+                HuKiDropdownMenuItem(
+                    iconRes = R.drawable.ic_swap_horiz,
+                    title = mokoString(SharedRes.strings.okt_menu_reverse),
+                    subtitle = mokoString(SharedRes.strings.okt_menu_reverse_subtitle),
                     onClick = {
                         isExpanded = false
                         onReverseClick()
                     },
-                    contentPadding = itemContentPadding,
                     modifier = Modifier.testTagAsResourceId(TestTags.OKT_SECTION_REVERSE),
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun OktMenuItemText(title: String, subtitle: String) {
-    Column {
-        Text(text = title, style = MaterialTheme.typography.bodyLarge)
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
