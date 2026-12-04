@@ -95,9 +95,9 @@ fun HuKiDropdownMenuItem(
 }
 
 @Composable
-fun HuKiDropdownMenuDivider() {
+fun HuKiDropdownMenuDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(
-        modifier = Modifier.padding(vertical = Dimens.Small),
+        modifier = modifier.padding(vertical = Dimens.Small),
         thickness = 1.dp,
         color = MaterialTheme.colorScheme.dividerColor,
     )
