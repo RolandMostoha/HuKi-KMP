@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.mapbox.geojson.Feature
 import com.mapbox.geojson.LineString
 import com.mapbox.geojson.Point
@@ -58,6 +59,20 @@ fun ContentPadding.toEdgeInset(
     isLandscape: Boolean,
     routePlannerBottomInset: Dp? = null,
     listSheetHeight: Dp? = null,
+    sidePanelInset: Dp = 0.dp,
+): EdgeInsets =
+    // A started OKT section closes its sheet, so the map has no panel to leave room for
+    if (sidePanelInset > 0.dp && this != ContentPadding.MAP_OKT_STARTED) {
+        Dimens.sidePanelContentPadding(sidePanelInset).toEdgeInset(density)
+    } else {
+        toSheetEdgeInset(density, isLandscape, routePlannerBottomInset, listSheetHeight)
+    }
+
+private fun ContentPadding.toSheetEdgeInset(
+    density: Density,
+    isLandscape: Boolean,
+    routePlannerBottomInset: Dp?,
+    listSheetHeight: Dp?,
 ): EdgeInsets =
     when (this) {
         ContentPadding.MAP_GPX -> if (isLandscape) {

@@ -217,6 +217,14 @@ class MainViewModel(
      * The map keeps the padding of the last camera move while panning, so the saved center is only valid with it.
      */
     private var cameraPadding: ContentPadding? = null
+
+    /**
+     * The open sheet's last camera fit, framed again when the sheets move between the bottom sheet and the side panel.
+     * Any other camera move, by the user or the app, drops it.
+     */
+    private var lastCameraFit: MapUiEffects.UpdateCamera? = null
+    private var usesSidePanel: Boolean? = null
+    private var isScreenshotSceneCameraPending = false
     private var myLocation: Location? = null
 
     private var oktTrail: OktTrail? = null
@@ -277,6 +285,8 @@ class MainViewModel(
             is LandscapesUiEvents -> onLandscapesEvent(event)
             // Map events
             is MainUiEvents.MapCameraChanged -> mapCameraStore.update(event.cameraPosition)
+            MainUiEvents.MapMovedByUser -> lastCameraFit = null
+            is MainUiEvents.MapLayoutChanged -> refitCameraForLayout(event.usesSidePanel)
             // Place Details events
             is MainUiEvents.MapLongClicked -> handleMapLongClick(event.location)
             MainUiEvents.PlaceDetailsCloseClicked -> closePlaceDetails()
@@ -900,7 +910,11 @@ class MainViewModel(
             }
             // The linked location moves the camera instead of the fly-in to my location
             if (hasLaunchLink) return@launch
-            if (restoredSession != null && !myLocationStatus.isFollowing) {
+            if (AppLaunchConfig.screenshotScene != null) {
+                // The scene's framing depends on the layout, which the map reports once it is measured
+                isScreenshotSceneCameraPending = true
+                usesSidePanel?.let(::showScreenshotSceneCamera)
+            } else if (restoredSession != null && !myLocationStatus.isFollowing) {
                 val camera = restoredSession.camera
                 sendEffect(
                     MapUiEffects.UpdateCamera(
@@ -911,6 +925,8 @@ class MainViewModel(
                         animated = false,
                     ),
                 )
+                // The restored place is where the user left the map, not a fit of the sheet's content
+                lastCameraFit = null
             } else {
                 // A fresh start flies in from the Hungary overview, a restored session keeps its place
                 showMyLocation(myLocationStatus, animated = restoredSession == null, alreadyFollowing = false)
@@ -921,7 +937,9 @@ class MainViewModel(
     private fun initSession(hasLaunchLink: Boolean): MainSession? {
         savedStateHandle.registerMainSession(::sessionSnapshot)
         if (AppLaunchConfig.importGpxPath != null || hasLaunchLink) return null
-        val session = savedStateHandle.restoreMainSession() ?: return null
+        val session = AppLaunchConfig.screenshotScene?.toMainSession(AppLaunchConfig.screenshotGpxPath)
+            ?: savedStateHandle.restoreMainSession()
+            ?: return null
         restoreSession(session)
         return session
     }
@@ -2002,11 +2020,55 @@ class MainViewModel(
         }
     }
 
+    private fun refitCameraForLayout(usesSidePanel: Boolean) {
+        val previous = this.usesSidePanel
+        this.usesSidePanel = usesSidePanel
+        if (isScreenshotSceneCameraPending) return showScreenshotSceneCamera(usesSidePanel)
+        if (previous == null || previous == usesSidePanel || _uiState.value.sheet == null) return
+        val fit = lastCameraFit ?: return
+        viewModelScope.launch { sendEffect(fit) }
+    }
+
+    private fun showScreenshotSceneCamera(usesSidePanel: Boolean) {
+        val scene = AppLaunchConfig.screenshotScene ?: return
+        isScreenshotSceneCameraPending = false
+        // The side panel leaves room for the Landscapes list next to the map, the bottom sheet does not
+        val showsLandscapesPanel = usesSidePanel && scene.showsSheetInSidePanel && scene.landscapes != null
+        viewModelScope.launch {
+            if (showsLandscapesPanel) {
+                // The restored landscapes load later, and their hidden sheet must not close the panel again
+                uiState.first { it.mapUiState.landscapes != null }
+                showSheet(Sheet.Landscapes)
+            }
+            sendEffect(
+                MapUiEffects.UpdateCamera(
+                    target = scene.boundsFor(usesSidePanel),
+                    bearing = 0.0,
+                    pitch = 0.0,
+                    contentPadding = if (showsLandscapesPanel) {
+                        ContentPadding.MAP_LANDSCAPES_DESTINATION
+                    } else {
+                        scene.cameraPadding
+                    },
+                    animated = false,
+                ),
+            )
+            lastCameraFit = null
+        }
+    }
+
     private suspend fun sendEffect(uiEffect: UiEffect) {
         Logger.d { "UiEffect: ${uiEffect.toString().trimLongLists()}" }
         when (uiEffect) {
-            is MapUiEffects.UpdateCamera -> cameraPadding = uiEffect.contentPadding
-            is MapUiEffects.ShowMyLocation -> cameraPadding = null
+            is MapUiEffects.UpdateCamera -> {
+                cameraPadding = uiEffect.contentPadding
+                lastCameraFit = uiEffect.takeIf { it.contentPadding != null }
+            }
+            is MapUiEffects.ShowMyLocation -> {
+                cameraPadding = null
+                lastCameraFit = null
+            }
+            is MapUiEffects -> lastCameraFit = null
             else -> Unit
         }
         when (uiEffect) {

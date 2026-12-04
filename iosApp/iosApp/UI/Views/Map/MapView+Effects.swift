@@ -34,4 +34,31 @@ extension MapView {
         }
         onRoutePlanMarkerDragged(location(at: from), location(at: target))
     }
+
+    func resetBearing(proxy: MapProxy) {
+        guard let map = proxy.map else { return }
+        withViewportAnimation(.default(maxDuration: AnimationConstants.shared.MAP_FOLLOW_ANIM_DURATION_S)) {
+            viewport = .resetBearingTarget(cameraState: map.cameraState).padding(appliedCameraPadding)
+        }
+    }
+
+    func showMyLocation(_ effect: MapUiEffectsShowMyLocation, proxy: MapProxy) {
+        guard let target = viewport.followLocationTarget(
+            effect.myLocationStatus,
+            cameraZoom: proxy.map?.cameraState.zoom
+        ) else { return }
+        let duration = Double(effect.maxDurationMs) / 1000
+        appliedCameraPadding = SwiftUI.EdgeInsets()
+        withViewportAnimation(.default(maxDuration: duration)) {
+            viewport = target
+        }
+    }
+
+    func zoom(_ effect: MapUiEffectsZoom, proxy: MapProxy) {
+        guard let map = proxy.map else { return }
+        let target = viewport.zoomTarget(effect, cameraState: map.cameraState).padding(appliedCameraPadding)
+        withViewportAnimation(.default(maxDuration: AnimationConstants.shared.MAP_FOLLOW_ANIM_DURATION_S)) {
+            viewport = target
+        }
+    }
 }

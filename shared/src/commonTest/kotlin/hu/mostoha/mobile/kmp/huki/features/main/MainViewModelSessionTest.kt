@@ -51,6 +51,7 @@ import hu.mostoha.mobile.kmp.huki.service.FakeCrashlyticsService
 import hu.mostoha.mobile.kmp.huki.service.LocationMonitoringService
 import hu.mostoha.mobile.kmp.huki.util.AppLaunchConfig
 import hu.mostoha.mobile.kmp.huki.util.MyLocationCameraAnimation
+import hu.mostoha.mobile.kmp.huki.util.ScreenshotScene
 import hu.mostoha.mobile.kmp.huki.util.decodeSession
 import hu.mostoha.mobile.kmp.huki.util.mainSessionSavedStateHandle
 import hu.mostoha.mobile.kmp.huki.util.reversed
@@ -101,6 +102,7 @@ class MainViewModelSessionTest {
     fun tearDown() {
         Dispatchers.resetMain()
         AppLaunchConfig.importGpxPath = null
+        AppLaunchConfig.screenshotScene = null
     }
 
     private fun createViewModel(
@@ -281,6 +283,31 @@ class MainViewModelSessionTest {
     }
 
     @Test
+    fun `Given a restored Route Planner - When the sheets move to the side panel - Then the restored camera is not replayed`() {
+        runTest {
+            val routePlannerSession = RoutePlannerSession(
+                routeProfile = RoutePlannerProfile.BIKE,
+                waypoints = listOf(
+                    Location(47.76, 18.96).toRoutePlannerWaypoint(),
+                    Location(47.70, 18.80).toRoutePlannerWaypoint(),
+                ),
+            )
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+            viewModel.onEvent(MainUiEvents.RoutePlannerClicked)
+            viewModel.onEvent(MainUiEvents.RoutePlannerStateChanged(routePlannerSession))
+            val restored = restoreViewModel(viewModel.sessionSnapshot(), granted = false)
+            restored.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = false))
+            restored.emittedMapEffects()
+
+            restored.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = true))
+            advanceUntilIdle()
+
+            restored.emittedMapEffects().filterIsInstance<MapUiEffects.UpdateCamera>() shouldBe emptyList()
+        }
+    }
+
+    @Test
     fun `Given an open Round-trip Wizard - When it is opened again from the menu - Then its session is kept`() {
         runTest {
             val wizardSession = RoutePlannerSession(
@@ -404,6 +431,28 @@ class MainViewModelSessionTest {
             val restored = restoreViewModel(viewModel.sessionSnapshot(), showWhatsNew = true)
 
             restored.uiState.value.sheet shouldBe Sheet.Landscapes
+        }
+    }
+
+    @Test
+    fun `Given a screenshot scene and a saved session - When the map reports its layout - Then the scene bounds are framed`() {
+        runTest {
+            val scene = ScreenshotScene.DANUBE_BEND
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+            viewModel.onEvent(OktUiEvents.OktTypeClicked(OktType.OKT))
+            advanceUntilIdle()
+            AppLaunchConfig.screenshotScene = scene
+
+            val restored = restoreViewModel(viewModel.sessionSnapshot())
+            restored.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = false))
+            advanceUntilIdle()
+
+            restored.uiState.value.mapUiState.okt.shouldBeNull()
+            restored.uiState.value.myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
+            restored.emittedMapEffects() shouldBe listOf(
+                MapUiEffects.UpdateCamera(target = scene.bounds, bearing = 0.0, pitch = 0.0, animated = false),
+            )
         }
     }
 

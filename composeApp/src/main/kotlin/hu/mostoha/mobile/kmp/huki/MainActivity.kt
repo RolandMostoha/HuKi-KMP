@@ -19,6 +19,7 @@ import hu.mostoha.mobile.kmp.huki.repository.IncomingLinkStore
 import hu.mostoha.mobile.kmp.huki.repository.SettingsRepository
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.util.AppLaunchConfig
+import hu.mostoha.mobile.kmp.huki.util.ScreenshotScene
 import hu.mostoha.mobile.kmp.huki.util.copyTestGpxToCache
 import hu.mostoha.mobile.kmp.huki.util.isDebugBuild
 import hu.mostoha.mobile.kmp.huki.util.toIncomingLink
@@ -37,6 +38,12 @@ class MainActivity : ComponentActivity() {
         AppLaunchConfig.skipWhatsNew = intent.getBooleanExtra(AppLaunchConfig.ARG_SKIP_WHATS_NEW, false)
         if (isDebugBuild && intent.getBooleanExtra(AppLaunchConfig.ARG_IMPORT_GPX, false)) {
             AppLaunchConfig.importGpxPath = copyTestGpxToCache()
+        }
+        if (isDebugBuild && intent.hasExtra(AppLaunchConfig.ARG_SCREENSHOT_SCENE)) {
+            AppLaunchConfig.screenshotScene =
+                ScreenshotScene.fromId(intent.getIntExtra(AppLaunchConfig.ARG_SCREENSHOT_SCENE, 0))
+            AppLaunchConfig.screenshotGpxPath = intent.getStringExtra(AppLaunchConfig.ARG_SCREENSHOT_GPX)
+            AppLaunchConfig.skipWhatsNew = true
         }
         // A recreated activity still holds its launch intent, which was already opened
         if (savedInstanceState == null) openIncomingLink(intent)

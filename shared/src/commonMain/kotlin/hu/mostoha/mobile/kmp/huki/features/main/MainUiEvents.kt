@@ -55,6 +55,12 @@ sealed interface MainUiEvents {
      * Map events
      */
     data class MapCameraChanged(val cameraPosition: CameraPosition) : MainUiEvents
+    data object MapMovedByUser : MainUiEvents
+
+    /**
+     * The map's sheets moved between the bottom sheet and the side panel, e.g. on a fold or a rotation.
+     */
+    data class MapLayoutChanged(val usesSidePanel: Boolean) : MainUiEvents
 
     /**
      * Place Details events

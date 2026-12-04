@@ -12,14 +12,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -71,6 +70,7 @@ import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.ui.components.DragHandle
 import hu.mostoha.mobile.kmp.huki.ui.components.PoweredByAttribution
 import hu.mostoha.mobile.kmp.huki.ui.components.PrimaryButton
+import hu.mostoha.mobile.kmp.huki.ui.components.sheetBottomInset
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.mokoString
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -87,9 +87,11 @@ fun RoutePlannerContent(
     onDetentChange: (RoutePlannerDetent) -> Unit = {},
     onMinimizedHeightMeasured: (Dp) -> Unit = {},
     onExpandedHeightMeasured: (Dp) -> Unit = {},
+    isCompact: Boolean = false,
 ) {
     val density = LocalDensity.current
-    val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val navBarInset = sheetBottomInset()
+
     val isMinimized = detent == RoutePlannerDetent.MINIMIZED
     val stopListAlpha by animateFloatAsState(
         targetValue = if (uiState.isRoutePlanLoading) 0f else 1f,
@@ -159,6 +161,8 @@ fun RoutePlannerContent(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        // Too short for the stop list to share the height, so the whole block scrolls instead
+                        .then(if (isCompact) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                         .padding(
                             start = Dimens.ExtraLarge,
                             top = Dimens.ExtraSmall,
@@ -181,7 +185,7 @@ fun RoutePlannerContent(
                         visible = uiState.isStopListVisible && !uiState.isRoundTripWizard,
                         enter = fadeIn() + expandVertically(),
                         exit = fadeOut() + shrinkVertically(),
-                        modifier = Modifier.weight(weight = 1f, fill = false),
+                        modifier = if (isCompact) Modifier else Modifier.weight(weight = 1f, fill = false),
                     ) {
                         Box {
                             Column(
@@ -191,7 +195,8 @@ fun RoutePlannerContent(
                                 RoutePlannerWaypointList(
                                     uiState = uiState,
                                     onEvent = onEvent,
-                                    modifier = Modifier.weight(weight = 1f, fill = false),
+                                    isScrolledByParent = isCompact,
+                                    modifier = if (isCompact) Modifier else Modifier.weight(weight = 1f, fill = false),
                                 )
                                 RoutePlannerStopActions(
                                     isAddStopEnabled = uiState.isAddStopEnabled,

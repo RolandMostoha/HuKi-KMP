@@ -24,17 +24,12 @@ struct MapView: View {
     var routePlannerDetent: RoutePlannerDetent = .expanded
     var routePlannerSheetHeight: CGFloat = Dimens.routePlannerDetentHeight
     var listSheetHeight: CGFloat = Dimens.oktDetentMinHeight
-    /// Width the side panel covers on the leading edge, 0 without a panel.
+    /// Width the side panel covers past the leading safe area, 0 without a panel.
     var sidePanelInset: CGFloat = 0
 
     @Environment(\.colorScheme) private var colorScheme
 
     private var isDarkMode: Bool { colorScheme == .dark }
-    /// Light-only base maps keep light markers and lines, whatever the app theme is.
-    var mapColorScheme: ColorScheme {
-        uiState.mapUiState.baseLayer.isDarkMap(isDarkMode: isDarkMode) ? .dark : .light
-    }
-
     private let viewportObserver = ViewportObserver()
     private let strings = Strings()
 
@@ -49,11 +44,14 @@ struct MapView: View {
 
     @State var routePlannerMapInset = Dimens.routePlannerDetentHeight
     @State private var listSheetMapInset = Dimens.oktDetentMinHeight
+    // The effects task's copy of the view keeps the inset it started with, so the camera reads this one
+    @State private var sidePanelMapInset: CGFloat = 0
 
     // Panning turns the viewport idle and drops its padding while the camera keeps it, so it is tracked here
-    @State private var appliedCameraPadding = SwiftUI.EdgeInsets()
+    @State var appliedCameraPadding = SwiftUI.EdgeInsets()
 
-    @State private var viewport = Viewport.camera(
+    @State var cameraFit: CameraFit?
+    @State var viewport = Viewport.camera(
         center: MapConstants.shared.HUNGARY_CAMERA_POSITION.location.coordinate,
         zoom: MapConstants.shared.HUNGARY_CAMERA_POSITION.zoom,
         bearing: MapConstants.shared.HUNGARY_CAMERA_POSITION.bearing,
@@ -238,6 +236,11 @@ struct MapView: View {
                 .ignoresSafeArea()
                 .onGeometryChange(for: CGSize.self) { $0.size } action: {
                     isMapLandscape = AdaptiveLayout.isLandscapeViewport(mapSize: $0)
+                    refitCameraForLayout()
+                }
+                .onChange(of: sidePanelInset, initial: true) {
+                    sidePanelMapInset = $1
+                    refitCameraForLayout()
                 }
                 .onChange(of: routePlannerSheetHeight, initial: true) { routePlannerMapInset = $1 }
                 .task(id: uiState.mapUiState.selectedRoutePlanStop == nil) { await refitAfterStopSelection() }
@@ -272,6 +275,10 @@ struct MapView: View {
 }
 
 extension MapView {
+    /// Light-only base maps keep light markers and lines, whatever the app theme is.
+    var mapColorScheme: ColorScheme {
+        uiState.mapUiState.baseLayer.isDarkMap(isDarkMode: isDarkMode) ? .dark : .light
+    }
 
     // Mirrors the Mapbox compass: always shown while the live compass drives the bearing,
     // otherwise only once the camera is rotated away from north.
@@ -329,13 +336,6 @@ extension MapView {
         }
     }
 
-    func resetBearing(proxy: MapProxy) {
-        guard let map = proxy.map else { return }
-        withViewportAnimation(.default(maxDuration: AnimationConstants.shared.MAP_FOLLOW_ANIM_DURATION_S)) {
-            viewport = .resetBearingTarget(cameraState: map.cameraState).padding(appliedCameraPadding)
-        }
-    }
-
     func updateCamera(_ effect: MapUiEffectsUpdateCamera) {
         if effect.contentPadding == .mapRoutePlanner {
             lastRoutePlannerCamera = effect
@@ -346,14 +346,16 @@ extension MapView {
             ? .default(maxDuration: duration)
             : .easeInOut(duration: duration)
         appliedCameraPadding = targetPadding
+        let target = Viewport.target(
+            for: effect,
+            isLandscape: isMapLandscape,
+            routePlannerSheetHeight: routePlannerMapInset,
+            listSheetHeight: listSheetMapInset,
+            sidePanelInset: sidePanelMapInset
+        )
+        cameraFit = effect.contentPadding != nil ? CameraFit(effect: effect, viewport: target) : nil
         withViewportAnimation(effect.animated ? animation : .default(maxDuration: 0)) {
-            viewport = .target(
-                for: effect,
-                isLandscape: isMapLandscape,
-                routePlannerSheetHeight: routePlannerMapInset,
-                listSheetHeight: listSheetMapInset,
-                sidePanelInset: sidePanelInset
-            )
+            viewport = target
         }
     }
 
@@ -362,7 +364,7 @@ extension MapView {
             isLandscape: isMapLandscape,
             routePlannerSheetHeight: routePlannerMapInset,
             listSheetHeight: listSheetMapInset,
-            sidePanelInset: sidePanelInset
+            sidePanelInset: sidePanelMapInset
         ) ?? SwiftUI.EdgeInsets()
     }
 
@@ -371,25 +373,5 @@ extension MapView {
               let effect = lastRoutePlannerCamera else { return }
         routePlannerMapInset = inset ?? routePlannerSheetHeight
         updateCamera(effect)
-    }
-
-    func showMyLocation(_ effect: MapUiEffectsShowMyLocation, proxy: MapProxy) {
-        guard let target = viewport.followLocationTarget(
-            effect.myLocationStatus,
-            cameraZoom: proxy.map?.cameraState.zoom
-        ) else { return }
-        let duration = Double(effect.maxDurationMs) / 1000
-        appliedCameraPadding = SwiftUI.EdgeInsets()
-        withViewportAnimation(.default(maxDuration: duration)) {
-            viewport = target
-        }
-    }
-
-    func zoom(_ effect: MapUiEffectsZoom, proxy: MapProxy) {
-        guard let map = proxy.map else { return }
-        let target = viewport.zoomTarget(effect, cameraState: map.cameraState).padding(appliedCameraPadding)
-        withViewportAnimation(.default(maxDuration: AnimationConstants.shared.MAP_FOLLOW_ANIM_DURATION_S)) {
-            viewport = target
-        }
     }
 }

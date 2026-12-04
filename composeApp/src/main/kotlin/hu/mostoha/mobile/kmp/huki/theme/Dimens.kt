@@ -1,6 +1,7 @@
 package hu.mostoha.mobile.kmp.huki.theme
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -171,4 +172,20 @@ object Dimens {
         bottom = 40.dp,
         end = 40.dp,
     )
+
+    val SidePanelWidth = 380.dp
+    val SidePanelMargin = 16.dp
+    val MenuSheetWidth = 640.dp
+    val MenuSheetHeight = 760.dp
+
+    /**
+     * Camera padding that keeps the target in the map area next to the side panel.
+     */
+    fun sidePanelContentPadding(panelInset: Dp) =
+        PaddingValues(
+            top = 60.dp,
+            start = panelInset + 60.dp,
+            bottom = 60.dp,
+            end = 60.dp,
+        )
 }

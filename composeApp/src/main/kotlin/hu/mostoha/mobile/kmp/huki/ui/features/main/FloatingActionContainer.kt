@@ -50,6 +50,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.MyLocationStatus
 import hu.mostoha.mobile.kmp.huki.model.domain.SupportAnimal
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
+import hu.mostoha.mobile.kmp.huki.ui.components.usesSidePanel
 import hu.mostoha.mobile.kmp.huki.ui.features.landscapes.LandscapesResumeFab
 import hu.mostoha.mobile.kmp.huki.ui.features.okt.OktResumeFab
 import hu.mostoha.mobile.kmp.huki.util.TestTags
@@ -77,9 +78,13 @@ fun FloatingActionContainer(
     onMenuClicked: () -> Unit,
     onSupportClicked: () -> Unit,
     modifier: Modifier = Modifier,
+    isPanelOpen: Boolean = false,
 ) {
+    // A list in the side panel covers the controls like a sheet does
+    val isMapClear = mainUiState.sheet == null && !isPanelOpen
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val isSearchBarVisible = mainUiState.isSearchBarVisible && mainUiState.sheet == null
+    val isWide = usesSidePanel()
+    val isSearchBarVisible = mainUiState.isSearchBarVisible && isMapClear
     val fabStartPadding = Dimens.Medium + Dimens.Medium
     val fabBottomPadding = if (isLandscape) Dimens.Small else Dimens.Small + Dimens.Large
     Box(
@@ -95,7 +100,7 @@ fun FloatingActionContainer(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = fabStartPadding, bottom = fabBottomPadding),
-            visible = mainUiState.sheet == null && okt != null,
+            visible = isMapClear && okt != null,
             enter = slideInHorizontally(initialOffsetX = { -it }) + fadeIn(),
             exit = slideOutHorizontally(targetOffsetX = { -it }) + fadeOut(),
         ) {
@@ -108,14 +113,14 @@ fun FloatingActionContainer(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = fabStartPadding, bottom = fabBottomPadding),
-            visible = mainUiState.sheet == null && landscapes != null,
+            visible = isMapClear && landscapes != null,
             enter = slideInHorizontally(initialOffsetX = { -it }) + fadeIn(),
             exit = slideOutHorizontally(targetOffsetX = { -it }) + fadeOut(),
         ) {
             resumeGrouping?.let { LandscapesResumeFab(grouping = it, onClick = onLandscapesResumeClicked) }
         }
-        if (isLandscape) {
-            // Landscape: search bar bottom-start with a fixed width, FABs dropped to bottom-end.
+        if (isWide) {
+            // Wide: search bar bottom-start with a fixed width, FABs dropped to bottom-end.
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
@@ -146,6 +151,7 @@ fun FloatingActionContainer(
                         vertical = Dimens.Small,
                     ),
                 mainUiState = mainUiState,
+                isVisible = isMapClear,
                 onLayersClicked = onLayersClicked,
                 onMyLocationClicked = onMyLocationClicked,
                 onMyLocationLongClicked = onMyLocationLongClicked,
@@ -177,6 +183,7 @@ fun FloatingActionContainer(
                     Spacer(modifier = Modifier.weight(1f))
                     FabColumnAction(
                         mainUiState = mainUiState,
+                        isVisible = isMapClear,
                         onLayersClicked = onLayersClicked,
                         onMyLocationClicked = onMyLocationClicked,
                         onMyLocationLongClicked = onMyLocationLongClicked,
@@ -196,7 +203,7 @@ fun FloatingActionContainer(
         }
         AnimatedVisibility(
             modifier = Modifier.align(Alignment.BottomStart),
-            visible = mainUiState.sheet == null && mainUiState.mapUiState.isGpxShown,
+            visible = isMapClear && mainUiState.mapUiState.isGpxShown,
             enter = slideInHorizontally(initialOffsetX = { -it }) + fadeIn(),
             exit = slideOutHorizontally(targetOffsetX = { -it }) + fadeOut(),
         ) {
@@ -222,6 +229,7 @@ fun FloatingActionContainer(
 @Composable
 private fun FabColumnAction(
     mainUiState: MainUiState,
+    isVisible: Boolean,
     onLayersClicked: () -> Unit,
     onMyLocationClicked: () -> Unit,
     onMyLocationLongClicked: () -> Unit,
@@ -231,7 +239,7 @@ private fun FabColumnAction(
 ) {
     AnimatedVisibility(
         modifier = modifier,
-        visible = mainUiState.sheet == null,
+        visible = isVisible,
         enter = slideInHorizontally(initialOffsetX = { it }) + fadeIn(),
         exit = slideOutHorizontally(targetOffsetX = { it }) + fadeOut(),
     ) {

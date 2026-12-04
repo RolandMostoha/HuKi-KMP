@@ -59,6 +59,7 @@ fun RoutePlannerBottomSheet(
     onSelectedStopChanged: (Location?) -> Unit = {},
     onMinimizedHeightMeasured: (Dp) -> Unit = {},
     onExpandedHeightMeasured: (Dp) -> Unit = {},
+    isCompact: Boolean = false,
     viewModel: RoutePlannerViewModel = koinViewModel { parametersOf(stops, restored, mode) },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -123,6 +124,7 @@ fun RoutePlannerBottomSheet(
         onExpandedHeightMeasured = onExpandedHeightMeasured,
         modifier = modifier,
         reveal = reveal,
+        isCompact = isCompact,
     )
     // Removing a modal sheet from composition skips its exit animation, so it is hidden first
     LaunchedEffect(uiState.isWaypointSearchVisible) {

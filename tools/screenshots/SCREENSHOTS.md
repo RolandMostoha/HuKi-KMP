@@ -3,84 +3,129 @@
 Each screenshot is one store asset: a map camera framing plus the simulated GPS
 position for the location puck, plus the UI state (theme + open sheet) to show.
 
-## Global setup
+## Automated scenes
 
-- **Demo mode**: ON — clean status bar (`ios_toggle_demo_mode.sh` / `android_toggle_demo_mode.sh`)
-- **Languages**: capture every screenshot in both `en-US` and `hu-HU`
-  (`ios_toggle_language.sh` / `android_toggle_language.sh`)
-- Open the debug camera panel by tapping the map scale bar (debug builds only, see `FeatureFlags.DEBUG_CAMERA_PANEL_ENABLED`).
-  The panel shows the live camera readout **and** a `lat,lon,zoom` input with a go button
-  that jumps the camera there — read a framing off the readout, then reapply it any time.
-    - **Camera** → type the scene's `lat,lon,zoom` into the panel input and tap go
-    - **Location** → `ios_fix_location.sh <lat,lon>` / `adb emu geo fix <lon> <lat>`
-    - **Theme** → `ios_toggle_dark_mode.sh` / `android_toggle_dark_mode.sh`
-- File naming: [iOS/iPad/Android]_store_screenshot_[X]_[HU/EN].png
+One command sets a scene up and captures it, in both languages by default:
+
+```bash
+tools/scripts/ios_screenshot_scene.sh <scene> [en|hu|both] [--setup-only] [simulator-udid]
+tools/scripts/android_screenshot_scene.sh <scene> [en|hu|both] [--setup-only] [emulator-serial]
+```
+
+- Device side (`tools/screenshots/scenes.sh`): demo status bar, theme and simulated location per scene, then the
+  app language (only the app's, the system language stays).
+- **Demo status bar**: iOS `simctl status_bar override` (9:41). Android uses SystemUI's own demo mode only:
+  Developer options on → System UI demo mode → "Enable demo mode" + "Show demo mode" (the
+  `sysui_demo_allowed` / `sysui_tuner_demo_on` settings). No manual `com.android.systemui.demo` overrides of the
+  clock, network, battery or notifications: they conflict with it. Dismiss leftover notifications (e.g. "Set a
+  screen lock") by hand, demo mode keeps their icons.
+- App side (`ScreenshotScene` in shared code): the debug app launched with `screenshotScene <id>` opens the scene's
+  feature and fits the camera to the scene's bounds, so one scene frames the same area on every screen. Tune the
+  framing by editing the bounds, not per device.
+- Capture: every active display, saved to `raw/<device>/<prefix>_store_screenshot_[X]_[EN/HU].png`. A switched-off
+  display (folded inner screen) is skipped.
+
+| Device                         | Folder / prefix                            |
+|--------------------------------|--------------------------------------------|
+| iPhone                         | `iphone/iOS`                               |
+| iPad                           | `ipad/iPad`                                |
+| iPhone Duo cover / inner       | `duo_outer/iPhoneDuo_outer`, `duo_inner/iPhoneDuo_inner` |
+| Android phone                  | `android/Android`                          |
+| Android tablet                 | `android_tablet/Android_tablet`            |
+| Pixel Fold cover (folded)      | `android_fold_outer/Android_fold_outer`    |
+| Play foldable (`foldable_1_1`, `foldable_4_3` AVDs) | `android_foldable/Android_foldable_[1x1/4x3/10x16/16x10]` |
+
+The iPhone Duo gets every scene on both screens (AppMockUp takes one device per file), from two simulators: one kept
+folded, one unfolded. The Pixel Fold only on its folded cover screen (`adb -s <serial> emu fold`). Maestro taps don't reach the Duo cover screen.
+
+Google Play's foldable section (required for new apps and updates from April 2027) needs at least one exact 1:1
+inner, 4:3 inner and 10:16 outer screenshot, 3 to 8 in all, 16:10 outer optional
+([guide](https://developer.android.com/google/play/requirements/screenshots-android-cli)). The `foldable_1_1`
+(2106x2106, unfolded) and `foldable_4_3` (2688x2016 unfolded, 1260x2016 folded) AVDs have exactly those screens:
+capture 1:1 unfolded on the first, 4:3 unfolded and 10:16 folded on the second (`adb -s <serial> emu fold` / `unfold`).
+Other sizes from these emulators are skipped.
+
+`--setup-only` leaves the scene open for a manual touch-up: the debug camera panel opens by tapping the map scale
+bar (`FeatureFlags.DEBUG_CAMERA_PANEL_ENABLED`) and moves the camera to a typed `lat,lon,zoom`.
+
+### Scene options (`ScreenshotScene`)
+
+- `bounds`: the area the camera fits. The scene is framed once the map reports its layout (`MapLayoutChanged`), so
+  the framing knows whether the sheets sit in a bottom sheet or in the side panel.
+- `compactBounds`: replaces `bounds` in the bottom sheet layout, where a tall sheet leaves little map. A box smaller
+  than the content zooms in, the content then reaches into the sheet's top and side padding.
+- `cameraPadding`: the `ContentPadding` the fit keeps clear, e.g. `MAP_GPX` above the GPX sheet.
+- `gpx`: opens the GPX the script passes (`SCENE_GPX` in `scenes.sh`), with its sheet and distance labels on or off.
+- `routePlanner`: restores the Route Planner with its stops. The first stop uses the planner's `my_location` id, and
+  the last waypoint is the planner's empty "add stop" slot. The planner fits the route itself once it arrives.
+- `landscapes` + `showsSheetInSidePanel`: restores Landscapes with a selection; in the side panel layout the
+  Landscapes list opens next to the map, the bottom sheet stays hidden.
+- No location puck: put the scene's location in `scenes.sh` outside the frame (scenes 3 and 5).
+
+## Store files
+
 - Location (iOS): `iosApp/fastlane/screenshots/en-US/` and `iosApp/fastlane/screenshots/hu/` — this is
   the `deliver` layout, so these files ARE the App Store assets; there is no copy/sync step. `deliver`
   infers the device class from pixel size (iPhone 6.3" = 1206x2622, iPad 13" = 2064x2752) and orders
   screenshots by filename, so keep the numeric prefix.
 - The AppMockUp project files in `tools/screenshots/appmockup/` stay here as the design sources that
   produce those PNGs.
-- iPad uses its own camera framing per scene (different aspect ratio than iPhone/Android) — see the
-  **Camera (iPad)** row per screenshot below.
-
-Two camera scenes are reused across the screenshots: **danube_bend** and **okt_15**.
 
 ---
 
 ## Screenshot — Default map - Dunakanyar
 
-- light mode
-- default opened app state, no sheet
-
-|               | Lat/Long/Zoom           |
-|---------------|-------------------------|
-| Camera        | 47.78055,18.93411,11.63 |
-| Camera (iPad) | 47.78286,18.93539,12.63 |
-| Location      | 47.78951,18.93471       |
+- Automated: scene `1`, `ScreenshotScene.DANUBE_BEND`
+- light mode, default opened app state, no sheet
+- Location: 47.78951,18.93471
 
 ---
 
 ## Screenshot — Navigation
 
-- dark mode.
-- OUTDOORS layer
-- GPX - just a simple route plan from My location
-- Markers, My location marker, Info window font sizes + padding are increased temporarily
-
-|               | Lat/Long/Zoom           |
-|---------------|-------------------------|
-| Camera        | 47.71840,18.89840,16.50 |
-| Camera (iPad) | -                       |
-| Location      | 47.71755,18.89761       |
+- Automated: scene `2`, `ScreenshotScene.NAVIGATION`
+- dark mode
+- GPX [dobogoko.gpx](gpx/dobogoko.gpx) (307 m footpath route from the location puck), sheet hidden, all distance
+  labels on, so the end shows "307 m · 5 min" and the start shows "Start"
+- Location: 47.71755,18.89761 (Dobogókő)
+- Not automated: the old setup temporarily increased marker, location puck and info window sizes; skipped on purpose
 
 ---
 
 ## Screenshot — GPX tracks
 
-- [tihanyi_kortura.gpx](../gpx/tihanyi_kortura.gpx) is opened.
-- OUTDOORS layer
+- Automated: scene `3`, `ScreenshotScene.GPX_TRACKS`
+- light mode
+- [tihanyi_kortura.gpx](../gpx/tihanyi_kortura.gpx) opened with its sheet, `MAP_GPX` camera padding
+- `compactBounds` zooms in on the bottom sheet layout, `bounds` fits the whole loop next to the side panel
+- No location puck: location in Budapest (47.49791,19.04023)
 
 ---
 
 ## Screenshot — Route Planner
 
-- From Dobogókő to Rám-hegy
-- OUTDOORS layer
+- Automated: scene `4`, `ScreenshotScene.ROUTE_PLANNER`
+- light mode
+- Route Planner, On Trails, My location → Rám-hegy, `MAP_ROUTE_PLANNER` camera padding; the planner fits the route
+- Location: 47.71755,18.89761 (Dobogókő). The Android script waits for the emulator to report it: a previous scene's
+  location further than 25 km from Rám-hegy makes the planner drop "My location"
 
 ---
 
 ## Screenshot — Destinations
 
-- Börzsöny landscape selected
-- OUTDOORS layer
-- Csóványos destination selected
+- Automated: scene `5`, `ScreenshotScene.DESTINATIONS`
+- light mode
+- Landscapes: Börzsöny selected, Csóványos destination selected (info window)
+- Bottom sheet layout: no sheet. Side panel layout: the Landscapes list opens next to the map
+  (`showsSheetInSidePanel`)
+- No location puck: location in Debrecen (47.53160,21.62730)
 
 ---
 
-
 ## Screenshot — OKT
 
+- Not automated, skipped for now
 - OKT 17 opened, Törökmező turistaház stamp selected
 
 |          | Lat/Long/Zoom     |

@@ -33,6 +33,15 @@ struct HukiApp: App {
                 ofType: "gpx"
             )
         }
+        if let index = args.firstIndex(of: AppLaunchConfig.shared.ARG_SCREENSHOT_SCENE), index + 1 < args.count,
+           let id = Int32(args[index + 1]) {
+            AppLaunchConfig.shared.screenshotScene = ScreenshotScene.companion.fromId(id: id)
+            if let gpxIndex = args.firstIndex(of: AppLaunchConfig.shared.ARG_SCREENSHOT_GPX),
+               gpxIndex + 1 < args.count {
+                AppLaunchConfig.shared.screenshotGpxPath = args[gpxIndex + 1]
+            }
+            AppLaunchConfig.shared.skipWhatsNew = true
+        }
         #endif
         doInitKoin(
             analyticsService: IosAnalyticsService(),

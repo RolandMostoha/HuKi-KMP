@@ -26,10 +26,10 @@ extension MainView {
         }
     }
 
-    /// Leading map width the side panel covers, measured from the screen edge like the map's camera padding.
+    /// Leading map width the side panel covers past the safe area, which the map adds to its camera padding itself.
     var sidePanelMapInset: CGFloat {
         guard layoutMode.usesSidePanel else { return 0 }
-        return safeAreaInsets.leading + Dimens.sidePanelMargin + Dimens.sidePanelWidth
+        return Dimens.sidePanelMargin + Dimens.sidePanelWidth
     }
 
     var cornerCutout: CornerCutout? {
@@ -102,6 +102,12 @@ extension MainView {
         }
         .onChange(of: layoutMode.usesSidePanel, initial: true) { _, usesSidePanel in
             currentLayout.usesSidePanel = usesSidePanel
+            #if DEBUG
+            // A screenshot scene frames its camera for the layout
+            if AppLaunchConfig.shared.screenshotScene != nil {
+                viewModel.onEvent(event: MainUiEventsMapLayoutChanged(usesSidePanel: usesSidePanel))
+            }
+            #endif
             // A narrowed window has no panel, so an open list continues as the full-screen page
             guard !usesSidePanel, let list = sidePanelList else { return }
             sidePanelList = nil
