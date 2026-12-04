@@ -32,7 +32,7 @@ Store content lives in `iosApp/fastlane/` (metadata, screenshots, review notes) 
     - `tools/release/whatsnew/ios/v<X>/` — EN + HU notes and `metadata.json`
     - `iosApp/fastlane/metadata/` — (if changed) description, promo text, keywords
     - `iosApp/fastlane/screenshots/` — (if changed)
-    - `tools/screenshots/` — (if changed) raw captures, `SCREENSHOTS.md` and the AppMockUp `.mockup` design sources, so the store assets and their sources stay in one commit
+    - `tools/screenshots/SCREENSHOTS.md` — (if changed); raw captures and the AppMockUp `.mockup` design sources go to Google Drive, not git
 2. `bundle exec fastlane verify` — read-only; checks App Store Connect agrees with `version.properties`.
 3. Tag that commit: `git tag ios/v<X> && git push origin ios/v<X>`.
 4. The tag runs `.github/workflows/github-workflow-ios-release.yml`, two jobs in parallel. Nothing is submitted for review.

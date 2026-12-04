@@ -22,7 +22,8 @@ tools/scripts/android_screenshot_scene.sh <scene> [en|hu|both] [--setup-only] [e
 - App side (`ScreenshotScene` in shared code): the debug app launched with `screenshotScene <id>` opens the scene's
   feature and fits the camera to the scene's bounds, so one scene frames the same area on every screen. Tune the
   framing by editing the bounds, not per device.
-- Capture: every active display, saved to `raw/<device>/<prefix>_store_screenshot_[X]_[EN/HU].png`. A switched-off
+- Capture: every active display, saved to `raw/<device>/<prefix>_store_screenshot_[X]_[EN/HU].png` (gitignored: move a
+  finished set to Google Drive next to its AppMockUp exports). A switched-off
   display (folded inner screen) is skipped.
 
 | Device                         | Folder / prefix                            |
@@ -68,8 +69,8 @@ bar (`FeatureFlags.DEBUG_CAMERA_PANEL_ENABLED`) and moves the camera to a typed 
   the `deliver` layout, so these files ARE the App Store assets; there is no copy/sync step. `deliver`
   infers the device class from pixel size (iPhone 6.3" = 1206x2622, iPad 13" = 2064x2752) and orders
   screenshots by filename, so keep the numeric prefix.
-- The AppMockUp project files in `tools/screenshots/appmockup/` stay here as the design sources that
-  produce those PNGs.
+- The AppMockUp `.mockup` design sources that produce those PNGs and the raw captures live in Google Drive
+  (`HuKi/App Store Screenshots <yyyy> <MM>/`), not in git: they are gitignored.
 
 ---
 
