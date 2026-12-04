@@ -76,7 +76,10 @@ bar (`FeatureFlags.DEBUG_CAMERA_PANEL_ENABLED`) and moves the camera to a typed 
   (`HuKi/App Store Screenshots <yyyy> <MM>/`), not in git: they are gitignored.
 - Android tablet: `composeApp/fastlane/metadata/android/<locale>/images/tenInchScreenshots/` (`1_en-US.png` …),
   uploaded with the listing like `phoneScreenshots/`.
-- Android foldable: uploaded by hand in Play Console. Neither fastlane nor the Play API has a foldable image type yet.
+- Android foldable: `composeApp/fastlane/metadata/android/<locale>/images/foldableScreenshots/`, in store order, like the
+  iPhone Duo set and with each of Play's required ratios: `1` the 10:16 cover screen and `2` the 1:1 inner screen, both
+  scene 1, then `3`–`6` the 4:3 inner screen (scenes 2–5). Uploaded by hand in Play Console: neither fastlane nor the Play
+  API has a foldable image type yet, so supply skips the folder.
 
 ## Framing Android tablet and foldable screenshots
 
@@ -92,8 +95,8 @@ HuKi background, with the phone screenshot's title above it.
 2. Copy `tools/screenshots/raw/android_tablet/` and `android_foldable/` to the Drive folder's `raw/`.
 3. Render, with Pillow (`python3 -m venv <dir> && <dir>/bin/pip install pillow`):
    `<dir>/bin/python tools/python/frame_play_screenshots.py "<drive>/raw" "<drive>/play_framed"`
-4. Copy `play_framed/tablet/` into `tenInchScreenshots/` (renamed `<scene>_<locale>.png`), upload the `foldable_*`
-   folders in Play Console.
+4. Copy `play_framed/tablet/` into `tenInchScreenshots/` (renamed `<scene>_<locale>.png`) and the foldable set into
+   `foldableScreenshots/` (see Store files), then upload the foldable ones in Play Console in that order.
 
 | Output | Frame (Android Studio `device-art-resources`) | Background | Size |
 |---|---|---|---|
