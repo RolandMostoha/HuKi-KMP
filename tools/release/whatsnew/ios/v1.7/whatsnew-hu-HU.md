@@ -1,0 +1,5 @@
+- Freemap réteg EU túraútvonalakkal
+- Kereső a szomszédos országokban is
+- iPhone Duo, iPad és fekvő nézet
+- Legutóbbi GPX fájlok a GPX rétegben
+- OpenTopo alaptérkép

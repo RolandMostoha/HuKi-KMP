@@ -1,0 +1,5 @@
+- Freemap overlay with EU hiking trails
+- Search in neighbour countries too
+- iPad, iPhone Duo and landscape support
+- Recent GPX files in the GPX layer
+- OpenTopo as a base map

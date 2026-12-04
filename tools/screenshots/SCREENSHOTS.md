@@ -30,7 +30,7 @@ tools/scripts/android_screenshot_scene.sh <scene> [en|hu|both] [--setup-only] [e
 |--------------------------------|--------------------------------------------|
 | iPhone                         | `iphone/iOS`                               |
 | iPad                           | `ipad/iPad`                                |
-| iPhone Duo cover / inner       | `duo_outer/iPhoneDuo_outer`, `duo_inner/iPhoneDuo_inner` |
+| iPhone Duo closed / open       | `duo_closed/iPhoneDuo_closed`, `duo_open/iPhoneDuo_open` |
 | Android phone                  | `android/Android`                          |
 | Android tablet                 | `android_tablet/Android_tablet`            |
 | Pixel Fold cover (folded)      | `android_fold_outer/Android_fold_outer`    |
@@ -69,6 +69,9 @@ bar (`FeatureFlags.DEBUG_CAMERA_PANEL_ENABLED`) and moves the camera to a typed 
   the `deliver` layout, so these files ARE the App Store assets; there is no copy/sync step. `deliver`
   infers the device class from pixel size (iPhone 6.3" = 1206x2622, iPad 13" = 2064x2752) and orders
   screenshots by filename, so keep the numeric prefix.
+- iPhone Duo (fastlane ≥ 2.241.1): closed 1398x2034 and open 2853x2007 (or 2007x2853) both go into the one
+  `APP_IPHONE_DUO` set, 10 screenshots at most, ordered by filename: `iPhoneDuo_store_screenshot_1` is the closed
+  screen, 2–6 the open one.
 - The AppMockUp `.mockup` design sources that produce those PNGs and the raw captures live in Google Drive
   (`HuKi/App Store Screenshots <yyyy> <MM>/`), not in git: they are gitignored.
 

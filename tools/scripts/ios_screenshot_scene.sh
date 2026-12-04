@@ -81,7 +81,7 @@ fi
 target_for_display() {
   case "$DEVICE_NAME" in
     *Duo*)
-      if [ "$1" = "primary" ]; then echo "duo_outer/iPhoneDuo_outer"; else echo "duo_inner/iPhoneDuo_inner"; fi ;;
+      if [ "$1" = "primary" ]; then echo "duo_closed/iPhoneDuo_closed"; else echo "duo_open/iPhoneDuo_open"; fi ;;
     *iPad*) echo "ipad/iPad" ;;
     *) echo "iphone/iOS" ;;
   esac
