@@ -31,12 +31,12 @@ struct MapView: View {
 
     private var isDarkMode: Bool { colorScheme == .dark }
     private let viewportObserver = ViewportObserver()
-    private let strings = Strings()
+    let strings = Strings()
 
-    @State private var cameraBearing: Double = 0
+    @State var cameraBearing: Double = 0
     @State private var cameraZoom: Double = 0
     @State private var cameraCenter = CLLocationCoordinate2D()
-    @State private var isMapLandscape = false
+    @State var isMapLandscape = false
     @State private var isDebugCameraPanelVisible = false
     @State private var isDraggingRoutePlanMarker = false
     @State private var lastRoutePlannerCamera: MapUiEffectsUpdateCamera?
@@ -256,16 +256,7 @@ struct MapView: View {
                     }
                 }
 
-                if isCompassVisible {
-                    CompassOrnamentView(
-                        bearing: cameraBearing,
-                        accessibilityLabel: strings.get(id: SharedRes.strings().my_location_a11y_compass),
-                        onTap: onCompassClicked
-                    )
-                    .padding(.top, CGFloat(SharedDimens.shared.MAP_COMPASS_TOP_PADDING))
-                    .padding(.trailing, 16)
-                    .transition(.opacity)
-                }
+                compassOrnament
                 altitudeOrnament
                 debugCameraPanel
             }

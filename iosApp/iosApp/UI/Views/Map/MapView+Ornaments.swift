@@ -16,6 +16,27 @@ extension MapView {
         .animation(.stateChange, value: uiState.myLocationState.altitude == nil)
     }
 
+    // Landscape moves the compass off the zoom buttons, below the scale bar and the altitude
+    private static let landscapeCompassTopPadding: CGFloat = 64
+
+    @ViewBuilder
+    var compassOrnament: some View {
+        if isCompassVisible {
+            let topPadding = isMapLandscape
+                ? Self.landscapeCompassTopPadding
+                : CGFloat(SharedDimens.shared.MAP_COMPASS_TOP_PADDING)
+            CompassOrnamentView(
+                bearing: cameraBearing,
+                accessibilityLabel: strings.get(id: SharedRes.strings().my_location_a11y_compass),
+                onTap: onCompassClicked
+            )
+            .padding(.top, topPadding)
+            .padding(isMapLandscape ? .leading : .trailing, 16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isMapLandscape ? .topLeading : .topTrailing)
+            .transition(.opacity)
+        }
+    }
+
     func isFacingNorth(_ bearing: Double) -> Bool {
         let tolerance = MapConstants.shared.MAP_FACING_NORTH_TOLERANCE
         let rotation = abs(bearing)

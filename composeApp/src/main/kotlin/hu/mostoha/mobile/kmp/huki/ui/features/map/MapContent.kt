@@ -3,6 +3,7 @@ package hu.mostoha.mobile.kmp.huki.ui.features.map
 import android.content.Context
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,6 +49,7 @@ import com.mapbox.maps.extension.compose.animation.viewport.MapViewportState
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
+import com.mapbox.maps.extension.compose.ornaments.compass.MapCompassScope
 import com.mapbox.maps.extension.compose.rememberMapState
 import com.mapbox.maps.extension.compose.style.BooleanValue
 import com.mapbox.maps.extension.compose.style.sources.GeoJSONData
@@ -124,6 +126,11 @@ private const val ROUTE_PLANNER_SETTLE_FRAMES = 2
 private val RoutePlannerInsetTolerance = 12.dp
 private const val SCALE_BAR_RATIO_LANDSCAPE = 0.25f
 private val ALTITUDE_TOP_PADDING = 32.dp
+
+/**
+ * Landscape moves the compass off the zoom buttons, below the scale bar and the altitude.
+ */
+private val COMPASS_LANDSCAPE_TOP_PADDING = 52.dp
 private const val DIRECTION_LAYER_SUFFIX = "_direction"
 private const val SLOPE_LAYER_SUFFIX = "_slope"
 
@@ -241,19 +248,12 @@ fun MapContent(
                 )
             },
             compass = {
-                Compass(
-                    modifier = Modifier.padding(
-                        top = 44.dp,
-                        end = Dimens.ExtraLarge,
-                    ),
+                HuKiCompass(
+                    isLandscape = isLandscape,
                     contentPadding = insetPadding,
-                    resetToNorthUponClick = false,
-                ) {
-                    MapCompass(
-                        cameraBearing = mapViewportState::compassBearing,
-                        onClick = { onEvent(MainUiEvents.CompassClicked) },
-                    )
-                }
+                    cameraBearing = mapViewportState::compassBearing,
+                    onClick = { onEvent(MainUiEvents.CompassClicked) },
+                )
             },
             attribution = {
                 Attribution(
@@ -586,6 +586,27 @@ private fun GpxLayer(
  */
 private fun Context.toImageHolder(image: ImageResource): ImageHolder =
     ImageHolder.from(requireNotNull(ContextCompat.getDrawable(this, image.drawableResId)).toBitmap())
+
+@Composable
+private fun MapCompassScope.HuKiCompass(
+    isLandscape: Boolean,
+    contentPadding: PaddingValues,
+    cameraBearing: () -> Float,
+    onClick: () -> Unit,
+) {
+    Compass(
+        modifier = if (isLandscape) {
+            Modifier.padding(top = COMPASS_LANDSCAPE_TOP_PADDING, start = Dimens.MediumLarge)
+        } else {
+            Modifier.padding(top = 44.dp, end = Dimens.ExtraLarge)
+        },
+        alignment = if (isLandscape) Alignment.TopStart else Alignment.TopEnd,
+        contentPadding = contentPadding,
+        resetToNorthUponClick = false,
+    ) {
+        MapCompass(cameraBearing = cameraBearing, onClick = onClick)
+    }
+}
 
 private fun MapViewportState.compassBearing(): Float = cameraState?.bearing?.toFloat() ?: 0f
 
