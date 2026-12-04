@@ -1,0 +1,17 @@
+{
+  "releaseDate": "2026-12-04",
+  "message": {
+    "title": {
+      "en-US": "BEFORE YOU BEGIN",
+      "hu-HU": "MIELŐTT ÚTNAK INDULSZ"
+    },
+    "body": {
+      "en-US": "Thank you for being with me this year! Happy hiking next year too \uD83E\uDD7E",
+      "hu-HU": "Köszönöm, hogy velem tartottál az évben! Jó túrázást jövőre is \uD83E\uDD7E"
+    },
+    "footer": {
+      "en-US": "The developer of HuKi",
+      "hu-HU": "A HuKi fejlesztője"
+    }
+  }
+}
