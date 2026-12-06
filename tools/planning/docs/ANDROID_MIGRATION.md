@@ -42,7 +42,7 @@ Everything else is dropped on upgrade, and its legacy files are deleted by the c
 
 - [x] Bump `androidBuildNumber` to `1000`, above legacy v1.2.4 (versionCode 688, its latest Play release).
 - [x] Split `appVersion` per platform: `androidAppVersion=2.0`, `iosAppVersion` on its own line.
-- [x] WhatsNew per platform: a dedicated Android 2.0 message (`tools/release/whatsnew/android/v2.0/`).
+- [x] WhatsNew per platform: a dedicated Android 2.0 message (`../../release/whatsnew/android/v2.0`).
 - [x] The 2.0 message is shown to everyone, fresh installs included.
 
 ### 2. Release build `[G]`
@@ -64,9 +64,9 @@ Everything else is dropped on upgrade, and its legacy files are deleted by the c
 ### 3. CI: sign and publish with fastlane `[G]`
 
 Legacy CD (`github-workflow-deploy.yml`: `r0adkll/sign-android-release` + `r0adkll/upload-google-play`) is not
-carried over. Play publication moves to fastlane, like the iOS release (`iosApp/fastlane`).
+carried over. Play publication moves to fastlane, like the iOS release (`../../../iosApp/fastlane`).
 
-- [x] Fastlane setup in `composeApp/fastlane` (`Appfile`, `Fastfile`), package `hu.mostoha.mobile.android.huki`,
+- [x] Fastlane setup in `../../../composeApp/fastlane` (`Appfile`, `Fastfile`), package `hu.mostoha.mobile.android.huki`,
   authenticated with the `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` JSON key. Locally the key's path comes from
   `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH` in the gitignored `composeApp/fastlane/.env`.
 - [x] Lanes, mirroring iOS:
@@ -77,10 +77,10 @@ carried over. Play publication moves to fastlane, like the iOS release (`iosApp/
     configures the task, without it Mapbox native crashes stay unsymbolicated in Crashlytics.
   - `release`: promote the internal build to `production`, released to every user (no staged rollout).
 - [ ] Store content via `supply`: download the current listing (`fastlane supply init`) into
-  `composeApp/fastlane/metadata/android` (HU + EN title, descriptions, screenshots) and keep it in git.
+  `../../../composeApp/fastlane/metadata/android` (HU + EN title, descriptions, screenshots) and keep it in git.
 - [x] Release notes: `:shared:generateAndroidStoreReleaseNotes` generates `changelogs/default.txt` per locale from `tools/release/whatsnew/android/v<version>/`
   (Play limit: 500 characters).
-- [x] Release signing in Gradle (`signingConfigs.release` from env vars, or `local.properties` locally) with the
+- [x] Release signing in Gradle (`signingConfigs.release` from env vars, or `../../../local.properties` locally) with the
   **same upload key** as legacy.
 - [ ] Add the CI secrets to the HuKi-KMP repo: `ANDROID_UPLOAD_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
   `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (legacy `SIGNING_KEY`, `KEY_STORE_PASSWORD`, `ALIAS`, `KEY_PASSWORD`)

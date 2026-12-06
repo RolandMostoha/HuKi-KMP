@@ -154,7 +154,7 @@ commit-message convention.
     - `release(Android-v1.1): update store content, versioning`
 
 ### Planning files in commits
-- `tools/planning/` changes (`PLANNING.md`, its images, other planning docs) go into any commit as they are,
+- `tools/planning/` changes (`PLANNING.md`, its images, the planning docs in `docs/`) go into any commit as they are,
   even when they are unrelated to the commit's change.
 - Before committing, tick the `PLANNING.md` rows the commit completes (`[x]`).
 
@@ -316,7 +316,7 @@ val [actual] = operation(X)
   Details, Route Planner, GPX, OKT, Landscapes) open in the leading `MapSidePanel` with the same content composables
   (`MainSidePanel.kt`). Content reads `LocalIsInSidePanel` / `sheetBottomInset()` instead of the navigation bar inset.
   The Menu opens in a centered dialog with its own `NavHost` (`MENU_SHEET` in `RootNavHost.kt`); Destinations, Place
-  History and GPX Collection open in the panel (`MainSidePanelLists.kt`). Plan: `tools/planning/LARGE_SCREEN.md`.
+  History and GPX Collection open in the panel (`MainSidePanelLists.kt`).
 
 ### SwiftUI - iOS
 - Look as native as possible - Liquid Glass
@@ -335,7 +335,6 @@ val [actual] = operation(X)
   (`MainView+SidePanel.swift`). The panel has its own `NavigationStack`, drawn over the screen's one. The Menu opens in
   a form sheet with its own navigation (`MainView+MenuSheet.swift`). Destinations, Place History and GPX Collection
   open in the panel (`MainView+SidePanelLists.swift`).
-  Plan and next phases: `tools/planning/LARGE_SCREEN.md`.
 
 ### Gradle KTS & Libraries
 - Use alphabetical order in libs.versions.toml, per section.
