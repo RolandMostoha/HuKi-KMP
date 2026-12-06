@@ -73,7 +73,7 @@ Chores is a checklist which should be checked for every "feature complete" code 
 - Independent UI styling - Material Design / SwiftUI guidelines followed
 - Use official Material Design / SwiftUI components where possible, avoid custom UI solutions
 - Dark mode (Colors)
-- Device landscape mode
+- Does the change affect Landscape, Tablet or Foldable views?
 - Translations
 - Accessibility labels (e.g. strings.a11y_close)
 - TestTag IDs for Maestro element targets

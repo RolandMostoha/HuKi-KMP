@@ -45,32 +45,46 @@ struct RouteStatsRowView: View {
     }
 
     var body: some View {
-        HStack(spacing: style == .standard ? 12 : 8) {
+        let rowChips = chips(style: style)
+        let gridChips = chips(style: .compact)
+        ViewThatFits(in: .horizontal) {
+            EqualWidthHStack(spacing: style == .standard ? 12 : 8) {
+                ForEach(rowChips.indices, id: \.self) { rowChips[$0] }
+            }
+            Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                GridRow { gridChips[0]; gridChips[1] }
+                GridRow { gridChips[2]; gridChips[3] }
+            }
+        }
+    }
+
+    private func chips(style: StatChipStyle) -> [StatChipView] {
+        [
             StatChipView(
                 systemImage: "clock.fill",
                 value: travelTime,
                 label: strings.get(id: SharedRes.strings().gpx_details_travel_time),
                 style: style
-            )
+            ),
             StatChipView(
                 systemImage: "location.fill",
                 value: distance,
                 label: strings.get(id: SharedRes.strings().gpx_details_distance),
                 style: style
-            )
+            ),
             StatChipView(
                 systemImage: "chart.line.uptrend.xyaxis",
                 value: incline,
                 label: strings.get(id: SharedRes.strings().gpx_details_incline),
                 style: style
-            )
+            ),
             StatChipView(
                 systemImage: "chart.line.downtrend.xyaxis",
                 value: decline,
                 label: strings.get(id: SharedRes.strings().gpx_details_decline),
                 style: style
             )
-        }
+        ]
     }
 }
 
@@ -95,6 +109,18 @@ struct RouteStatsRowView: View {
         style: .compact
     )
     .padding()
+}
+
+#Preview("Large text") {
+    RouteStatsRowView(
+        strings: Strings(),
+        travelTime: "7h 28m",
+        distance: "24.6 km",
+        incline: "820 m",
+        decline: "760 m"
+    )
+    .padding()
+    .dynamicTypeSize(.accessibility2)
 }
 
 #Preview("Empty") {

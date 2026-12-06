@@ -86,7 +86,7 @@
     <string name="route_planner_title">Route planner</string>
     <string name="route_planner_a11y_open_graphhopper">Powered by GraphHopper. Open GraphHopper website</string>
     <string name="route_planner_profile_on_trails">On Trails</string>
-    <string name="route_planner_profile_shortest_route">Shortest route</string>
+    <string name="route_planner_profile_shortest_route">Shortest</string>
     <string name="route_planner_profile_bike">Bike</string>
     <string name="route_planner_my_location">My location</string>
     <string name="route_planner_waypoint_empty">Choose a place</string>

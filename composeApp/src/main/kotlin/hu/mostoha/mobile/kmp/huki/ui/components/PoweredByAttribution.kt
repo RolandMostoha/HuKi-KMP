@@ -47,11 +47,14 @@ fun PoweredByAttribution(
             .padding(Dimens.ExtraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = mokoString(SharedRes.strings.search_powered_by),
-            style = textStyle,
-            color = textStyle.color.takeOrElse { MaterialTheme.colorScheme.onSurfaceVariant },
-        )
+        // Sized to sit with the fixed-height logo, so the text does not follow the system font size
+        FontScaleLimit(maxFontScale = 1f) {
+            Text(
+                text = mokoString(SharedRes.strings.search_powered_by),
+                style = textStyle,
+                color = textStyle.color.takeOrElse { MaterialTheme.colorScheme.onSurfaceVariant },
+            )
+        }
         Spacer(modifier = Modifier.width(Dimens.Small))
         Icon(
             painter = logo,

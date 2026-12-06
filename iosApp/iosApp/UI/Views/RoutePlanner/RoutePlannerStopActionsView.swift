@@ -13,22 +13,36 @@ struct RoutePlannerStopActionsView: View {
     static let height: CGFloat = 44
 
     var body: some View {
-        HStack(spacing: 12) {
-            RoutePlannerStopActionButton(
-                systemImage: "plus",
-                title: strings.get(id: SharedRes.strings().route_planner_add_stop_title),
-                isEnabled: isAddStopEnabled,
-                action: onAddStopClicked
-            )
-            .accessibilityIdentifier(TestTags.shared.ROUTE_PLANNER_ADD_STOP_ROW)
-            RoutePlannerRoundTripToggle(
-                title: strings.get(id: SharedRes.strings().route_planner_round_trip),
-                isOn: isRoundTrip,
-                isEnabled: isRoundTripEnabled,
-                action: onRoundTripClicked
-            )
-            .accessibilityIdentifier(TestTags.shared.ROUTE_PLANNER_ROUND_TRIP_BUTTON)
+        ViewThatFits(in: .horizontal) {
+            EqualWidthHStack(spacing: 12) {
+                addStopButton
+                roundTripToggle
+            }
+            VStack(spacing: 12) {
+                addStopButton
+                roundTripToggle
+            }
         }
+    }
+
+    private var addStopButton: some View {
+        RoutePlannerStopActionButton(
+            systemImage: "plus",
+            title: strings.get(id: SharedRes.strings().route_planner_add_stop_title),
+            isEnabled: isAddStopEnabled,
+            action: onAddStopClicked
+        )
+        .accessibilityIdentifier(TestTags.shared.ROUTE_PLANNER_ADD_STOP_ROW)
+    }
+
+    private var roundTripToggle: some View {
+        RoutePlannerRoundTripToggle(
+            title: strings.get(id: SharedRes.strings().route_planner_round_trip),
+            isOn: isRoundTrip,
+            isEnabled: isRoundTripEnabled,
+            action: onRoundTripClicked
+        )
+        .accessibilityIdentifier(TestTags.shared.ROUTE_PLANNER_ROUND_TRIP_BUTTON)
     }
 }
 
@@ -38,10 +52,12 @@ private struct RoutePlannerStopActionButton: View {
     let isEnabled: Bool
     let action: () -> Void
 
+    @ScaledMetric(relativeTo: .subheadline) private var fontSize = 15.0
+
     var body: some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: fontSize, weight: .semibold))
                 .foregroundStyle(Color(SharedRes.colors().primary.getUIColor()))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -65,10 +81,12 @@ private struct RoutePlannerRoundTripToggle: View {
     // The system switch's fixed height, centered in the capsule so its end inset matches the top and bottom ones
     private static let switchHeight: CGFloat = 31
 
+    @ScaledMetric(relativeTo: .subheadline) private var fontSize = 15.0
+
     var body: some View {
         HStack(spacing: 8) {
             Text(title)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: fontSize, weight: .semibold))
                 .foregroundStyle(Color(SharedRes.colors().primary.getUIColor()))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -94,6 +112,19 @@ private struct RoutePlannerRoundTripToggle: View {
         .opacity(isEnabled ? 1 : 0.4)
         .animation(.toggle, value: isEnabled)
     }
+}
+
+#Preview("Large text") {
+    RoutePlannerStopActionsView(
+        strings: Strings(),
+        isAddStopEnabled: true,
+        isRoundTrip: false,
+        isRoundTripEnabled: true,
+        onAddStopClicked: {},
+        onRoundTripClicked: {}
+    )
+    .padding()
+    .dynamicTypeSize(.accessibility2)
 }
 
 #Preview {

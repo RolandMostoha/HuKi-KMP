@@ -3,10 +3,9 @@ package hu.mostoha.mobile.kmp.huki.ui.features.routeplanner
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
@@ -35,6 +34,7 @@ import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
+import hu.mostoha.mobile.kmp.huki.ui.components.AdaptiveButtonRow
 import hu.mostoha.mobile.kmp.huki.ui.components.HuKiSwitchDefaults
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.mokoString
@@ -52,26 +52,22 @@ fun RoutePlannerStopActions(
     onRoundTripClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    AdaptiveButtonRow(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.MediumLarge),
+        spacing = Dimens.MediumLarge,
     ) {
         StopActionButton(
             iconResId = R.drawable.ic_add,
             text = mokoString(SharedRes.strings.route_planner_add_stop_title),
             enabled = isAddStopEnabled,
             onClick = onAddStopClick,
-            modifier = Modifier
-                .weight(1f)
-                .testTag(TestTags.ROUTE_PLANNER_ADD_STOP_ROW),
+            modifier = Modifier.testTag(TestTags.ROUTE_PLANNER_ADD_STOP_ROW),
         )
         RoundTripSwitch(
             isChecked = isRoundTrip,
             enabled = isRoundTripEnabled,
             onClick = onRoundTripClick,
-            modifier = Modifier
-                .weight(1f)
-                .testTag(TestTags.ROUTE_PLANNER_ROUND_TRIP_BUTTON),
+            modifier = Modifier.testTag(TestTags.ROUTE_PLANNER_ROUND_TRIP_BUTTON),
         )
     }
 }
@@ -125,7 +121,7 @@ private fun RoundTripSwitch(
         modifier = modifier
             .minimumInteractiveComponentSize()
             .alpha(alpha)
-            .height(ButtonDefaults.MinHeight)
+            .heightIn(min = ButtonDefaults.MinHeight)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = CONTAINER_ALPHA))
             .toggleable(value = isChecked, enabled = enabled, role = Role.Switch, onValueChange = { onClick() })
@@ -186,6 +182,20 @@ private fun RoutePlannerStopActionsRoundTripPreview() {
         RoutePlannerStopActions(
             isAddStopEnabled = false,
             isRoundTrip = true,
+            isRoundTripEnabled = true,
+            onAddStopClick = {},
+            onRoundTripClick = {},
+        )
+    }
+}
+
+@Preview(locale = "hu", fontScale = 1.8f)
+@Composable
+private fun RoutePlannerStopActionsLargeFontPreview() {
+    HuKiTheme {
+        RoutePlannerStopActions(
+            isAddStopEnabled = true,
+            isRoundTrip = false,
             isRoundTripEnabled = true,
             onAddStopClick = {},
             onRoundTripClick = {},

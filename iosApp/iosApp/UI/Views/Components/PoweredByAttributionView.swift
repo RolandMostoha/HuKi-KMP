@@ -16,6 +16,8 @@ struct PoweredByAttributionView: View {
                 Text(strings.get(id: SharedRes.strings().search_powered_by))
                     .font(font)
                     .foregroundStyle(Color(.secondaryLabel))
+                    // Sized to sit with the fixed-height logo, so the text does not grow with Dynamic Type
+                    .dynamicTypeSize(...DynamicTypeSize.large)
                 Image(uiImage: logo)
                     .renderingMode(tintsLogo ? .template : .original)
                     .resizable()

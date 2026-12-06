@@ -21,8 +21,11 @@ import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerProfile
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
+import hu.mostoha.mobile.kmp.huki.ui.components.FontScaleLimit
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.mokoString
+
+private const val MAX_FONT_SCALE = 1.3f
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -39,32 +42,35 @@ fun RoutePlannerProfilePicker(
         checkedContainerColor = MaterialTheme.colorScheme.primary,
         checkedContentColor = MaterialTheme.colorScheme.onPrimary,
     )
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag(TestTags.ROUTE_PLANNER_PROFILE_PICKER)
-            .semantics { contentDescription = profilesLabel },
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    ) {
-        profiles.forEachIndexed { index, profile ->
-            val shapes = when (index) {
-                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                profiles.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-            }
-            ToggleButton(
-                checked = selectedProfile == profile,
-                onCheckedChange = { onProfileSelected(profile) },
-                shapes = shapes,
-                colors = colors,
-                contentPadding = PaddingValues(horizontal = Dimens.Small, vertical = Dimens.Small),
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(
-                    text = mokoString(profile.title),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+    // Three equal segments cannot grow with the text, so the labels stop scaling at a size that still fits them
+    FontScaleLimit(maxFontScale = MAX_FONT_SCALE) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .testTag(TestTags.ROUTE_PLANNER_PROFILE_PICKER)
+                .semantics { contentDescription = profilesLabel },
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        ) {
+            profiles.forEachIndexed { index, profile ->
+                val shapes = when (index) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    profiles.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                }
+                ToggleButton(
+                    checked = selectedProfile == profile,
+                    onCheckedChange = { onProfileSelected(profile) },
+                    shapes = shapes,
+                    colors = colors,
+                    contentPadding = PaddingValues(horizontal = Dimens.Small, vertical = Dimens.Small),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = mokoString(profile.title),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
@@ -83,5 +89,13 @@ private fun RoutePlannerProfilePickerPreview() {
 private fun RoutePlannerProfilePickerBikePreview() {
     HuKiTheme {
         RoutePlannerProfilePicker(selectedProfile = RoutePlannerProfile.BIKE, onProfileSelected = {})
+    }
+}
+
+@Preview(locale = "hu", fontScale = 2f)
+@Composable
+private fun RoutePlannerProfilePickerLargeFontPreview() {
+    HuKiTheme {
+        RoutePlannerProfilePicker(selectedProfile = RoutePlannerProfile.ON_TRAILS, onProfileSelected = {})
     }
 }
