@@ -1,0 +1,6 @@
+- Freemap overlay with EU hiking trails
+- Search in neighbour countries too
+- Android Tablet, Foldable and landscape support
+- Recent GPX files in the GPX layer
+- OpenTopo as a base map
+- Bugfixes
