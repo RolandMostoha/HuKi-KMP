@@ -721,6 +721,83 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `Given FollowingLiveCompass - When the map is recreated - Then uiEffect is instant ShowMyLocation keeping the zoom`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+            viewModel.onEvent(MainUiEvents.MapCreated)
+
+            viewModel.mapUiEffects.test {
+                awaitItem() shouldBe MapUiEffects.ShowMyLocation(MyLocationStatus.Following, FLY_IN_DURATION_MS)
+                viewModel.onEvent(MainUiEvents.MyLocationClicked)
+                awaitItem()
+
+                viewModel.onEvent(MainUiEvents.MapCreated)
+
+                awaitItem() shouldBe MapUiEffects.ShowMyLocation(
+                    MyLocationStatus.FollowingLiveCompass,
+                    maxDurationMs = 0,
+                    keepZoom = true,
+                )
+                ensureAllEventsConsumed()
+            }
+        }
+    }
+
+    @Test
+    fun `Given Following - When the map is created the first time - Then no uiEffect is sent`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.mapUiEffects.test {
+                awaitItem() shouldBe MapUiEffects.ShowMyLocation(MyLocationStatus.Following, FLY_IN_DURATION_MS)
+
+                viewModel.onEvent(MainUiEvents.MapCreated)
+                advanceUntilIdle()
+
+                ensureAllEventsConsumed()
+            }
+        }
+    }
+
+    @Test
+    fun `Given Default - When the map is recreated - Then no uiEffect is sent`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+            viewModel.onEvent(MainUiEvents.MapCreated)
+
+            viewModel.mapUiEffects.test {
+                awaitItem()
+                viewModel.onEvent(MainUiEvents.FollowingDisabled)
+
+                viewModel.onEvent(MainUiEvents.MapCreated)
+                advanceUntilIdle()
+
+                ensureAllEventsConsumed()
+            }
+        }
+    }
+
+    @Test
+    fun `Given Following - When a place is selected - Then following stops`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.uiState.test {
+                awaitItem().myLocationState.myLocationStatus shouldBe MyLocationStatus.Following
+
+                viewModel.onEvent(MainUiEvents.SearchPlaceSelected(TEST_PLACE))
+                advanceUntilIdle()
+
+                expectMostRecentItem().myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
+            }
+        }
+    }
+
+    @Test
     fun `Given Following - When ZoomInClicked - Then uiEffect is Zoom zoomIn`() {
         runTest {
             val viewModel = createViewModel(grantedPermission = true)
@@ -1538,6 +1615,7 @@ class MainViewModelTest {
                     mapUiState.gpxDetails shouldBe TEST_GPX_DETAILS
                     mapUiState.gpxLayerVisible shouldBe true
                 }
+                awaitItem().myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
             }
         }
     }
@@ -1911,6 +1989,7 @@ class MainViewModelTest {
 
                 awaitItem().mapUiState.gpxLayerVisible shouldBe false
                 awaitItem().mapUiState.gpxLayerVisible shouldBe true
+                awaitItem().myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
 
                 viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
 
@@ -2339,6 +2418,7 @@ class MainViewModelTest {
 
                 awaitItem().sheet shouldBe null
                 awaitItem().sheet shouldBe Sheet.Gpx(TEST_GPX_DETAILS)
+                awaitItem().myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
             }
         }
     }
@@ -2357,6 +2437,7 @@ class MainViewModelTest {
 
                 awaitItem()
                 awaitItem()
+                awaitItem().myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
 
                 viewModel.onEvent(GpxUiEvents.GpxCloseClicked)
 
@@ -2871,6 +2952,7 @@ class MainViewModelTest {
                     sheet shouldBe Sheet.PlaceDetails
                     mapUiState.placeDetails shouldBe PlaceDetails.PlaceLoaded(historyPlace)
                 }
+                awaitItem().myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
             }
         }
     }
@@ -2907,6 +2989,7 @@ class MainViewModelTest {
                     mapUiState.gpxLayerVisible shouldBe true
                     isSearchBarVisible shouldBe false
                 }
+                awaitItem().myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
 
                 viewModel.onEvent(GpxUiEvents.GpxCloseClicked)
 

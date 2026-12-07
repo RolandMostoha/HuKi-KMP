@@ -16,14 +16,11 @@ import com.mapbox.maps.plugin.viewport.data.FollowPuckViewportStateOptions
 import com.mapbox.maps.plugin.viewport.data.OverviewViewportStateOptions
 import com.mapbox.maps.plugin.viewport.data.ViewportStatusChangeReason
 import com.mapbox.maps.plugin.viewport.state.FollowPuckViewportState
-import com.mapbox.maps.plugin.viewport.state.OverviewViewportState
 import hu.mostoha.mobile.kmp.huki.features.map.MapUiEffects
 import hu.mostoha.mobile.kmp.huki.model.domain.CameraTarget
 import hu.mostoha.mobile.kmp.huki.model.domain.MyLocationStatus
 import hu.mostoha.mobile.kmp.huki.util.AnimationConstants.MAP_FOLLOW_ANIM_DURATION
 import hu.mostoha.mobile.kmp.huki.util.MapConstants
-
-fun ViewportStatus.isIdle(): Boolean = this is ViewportStatus.Idle
 
 /**
  * The follow-puck state the viewport is in or transitioning towards, or null when not following.
@@ -33,10 +30,6 @@ private fun ViewportStatus.followPuckStateOrNull(): FollowPuckViewportState? =
         ?: (this as? ViewportStatus.Transition)?.toState as? FollowPuckViewportState
 
 fun ViewportStatus.isFollow(): Boolean = followPuckStateOrNull() != null
-
-fun ViewportStatus.isOverview(): Boolean =
-    (this as? ViewportStatus.State)?.state is OverviewViewportState ||
-        (this as? ViewportStatus.Transition)?.toState is OverviewViewportState
 
 /**
  * Flushes the observer a finished follow-puck transition leaves behind until the next location update,
@@ -85,7 +78,7 @@ internal fun MapViewportState.zoom(zoomIn: Boolean) {
 internal fun MapViewportState.followLocation(effect: MapUiEffects.ShowMyLocation) {
     val alreadyFollowing = mapViewportStatus?.isFollow() == true
     val currentZoom = cameraState?.zoom ?: MapConstants.FOLLOW_LOCATION_ZOOM_LEVEL
-    val zoom = if (alreadyFollowing) {
+    val zoom = if (alreadyFollowing || effect.keepZoom) {
         currentZoom
     } else {
         currentZoom.coerceAtLeast(MapConstants.FOLLOW_LOCATION_ZOOM_LEVEL)

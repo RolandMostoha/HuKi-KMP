@@ -103,6 +103,7 @@ sealed interface MainUiEvents {
     data object MyLocationLongClicked : MainUiEvents
     data object MyLocationReceived : MainUiEvents
     data object FollowingDisabled : MainUiEvents
+    data object MapCreated : MainUiEvents
     data object CompassClicked : MainUiEvents
     data object ZoomInClicked : MainUiEvents
     data object ZoomOutClicked : MainUiEvents

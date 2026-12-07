@@ -19,6 +19,7 @@ sealed interface MapUiEffects : UiEffect {
     data class ShowMyLocation(
         val myLocationStatus: MyLocationStatus,
         val maxDurationMs: Long,
+        val keepZoom: Boolean = false,
     ) : MapUiEffects
 
     data class Zoom(val zoomIn: Boolean) : MapUiEffects

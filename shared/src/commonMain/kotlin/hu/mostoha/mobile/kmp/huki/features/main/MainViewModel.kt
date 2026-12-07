@@ -223,6 +223,7 @@ class MainViewModel(
      * Any other camera move, by the user or the app, drops it.
      */
     private var lastCameraFit: MapUiEffects.UpdateCamera? = null
+    private var isMapCreated = false
     private var usesSidePanel: Boolean? = null
     private var isScreenshotSceneCameraPending = false
     private var myLocation: Location? = null
@@ -298,8 +299,7 @@ class MainViewModel(
             MainUiEvents.RoundTripWizardClicked -> showRoundTripWizard()
             is MainUiEvents.RoutePlanUpdated -> showRoutePlan(event)
             is MainUiEvents.RoutePlannerStateChanged -> updateRoutePlannerSession(event.session)
-            is MainUiEvents.RoutePlannerPickOnMapChanged ->
-                showRoutePlannerHint(RoutePlannerHint.LONG_PRESS, event.isPickingOnMap)
+            is MainUiEvents.RoutePlannerPickOnMapChanged -> showPickOnMapHint(event.isPickingOnMap)
             is MainUiEvents.RoutePlannerMoveStopChanged -> changeRoutePlannerStopMove(event.isMovingStop)
             is MainUiEvents.RoutePlanMarkerDragged -> dragRoutePlanMarker(event.from, event.to)
             is MainUiEvents.RoutePlanMarkerClicked -> clickRoutePlanMarker(event.location)
@@ -311,6 +311,7 @@ class MainViewModel(
             MainUiEvents.MyLocationLongClicked -> enableMyLocation(MyLocationStatus.FollowingLiveCompass)
             MainUiEvents.MyLocationReceived -> updateMyLocation()
             MainUiEvents.FollowingDisabled -> disableFollowing()
+            MainUiEvents.MapCreated -> onMapCreated()
             MainUiEvents.CompassClicked -> resetCameraToNorth()
             MainUiEvents.ZoomInClicked -> zoom(zoomIn = true)
             MainUiEvents.ZoomOutClicked -> zoom(zoomIn = false)
@@ -864,6 +865,20 @@ class MainViewModel(
         }
     }
 
+    private fun onMapCreated() {
+        val isRecreated = isMapCreated
+        isMapCreated = true
+        if (isRecreated) reapplyFollowing()
+    }
+
+    private fun reapplyFollowing() {
+        val status = _uiState.value.myLocationState.myLocationStatus
+        if (!status.isFollowing) return
+        viewModelScope.launch {
+            sendEffect(MapUiEffects.ShowMyLocation(status, maxDurationMs = 0, keepZoom = true))
+        }
+    }
+
     private fun disableFollowing() {
         _uiState.updateMyLocationState {
             it.copy(myLocationStatus = MyLocationStatus.Default)
@@ -1096,6 +1111,10 @@ class MainViewModel(
                 ),
             )
         }
+    }
+
+    private fun showPickOnMapHint(isPickingOnMap: Boolean) {
+        showRoutePlannerHint(RoutePlannerHint.LONG_PRESS, isPickingOnMap)
     }
 
     private fun showRoutePlannerHint(hint: RoutePlannerHint, isShown: Boolean) {
@@ -2061,6 +2080,7 @@ class MainViewModel(
         Logger.d { "UiEffect: ${uiEffect.toString().trimLongLists()}" }
         when (uiEffect) {
             is MapUiEffects.UpdateCamera -> {
+                stopFollowing()
                 cameraPadding = uiEffect.contentPadding
                 lastCameraFit = uiEffect.takeIf { it.contentPadding != null }
             }

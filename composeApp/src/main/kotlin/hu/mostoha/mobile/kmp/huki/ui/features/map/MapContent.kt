@@ -68,6 +68,7 @@ import com.mapbox.maps.plugin.gestures.gestures
 import com.mapbox.maps.plugin.locationcomponent.LocationComponentConstants.LOCATION_INDICATOR_LAYER
 import com.mapbox.maps.plugin.locationcomponent.OnIndicatorPositionChangedListener
 import com.mapbox.maps.plugin.locationcomponent.location
+import com.mapbox.maps.plugin.viewport.data.ViewportStatusChangeReason
 import com.mapbox.maps.plugin.viewport.viewport
 import dev.icerock.moko.resources.ImageResource
 import hu.mostoha.mobile.huki.shared.SharedRes
@@ -84,8 +85,6 @@ import hu.mostoha.mobile.kmp.huki.model.mapper.MarkerIcons
 import hu.mostoha.mobile.kmp.huki.model.mapper.WaypointMarkerOrder
 import hu.mostoha.mobile.kmp.huki.model.mapper.followLocation
 import hu.mostoha.mobile.kmp.huki.model.mapper.isFollow
-import hu.mostoha.mobile.kmp.huki.model.mapper.isIdle
-import hu.mostoha.mobile.kmp.huki.model.mapper.isOverview
 import hu.mostoha.mobile.kmp.huki.model.mapper.moveCamera
 import hu.mostoha.mobile.kmp.huki.model.mapper.releaseFinishedFollowTransition
 import hu.mostoha.mobile.kmp.huki.model.mapper.resetBearing
@@ -301,11 +300,13 @@ fun MapContent(
                     mapView.addUserMoveListener { onEvent(MainUiEvents.MapMovedByUser) }
                     mapView.viewport.addStatusObserver { from, to, reason ->
                         Logger.d { "Mapbox: Viewport status: from=$from, to=$to, reason=$reason" }
-                        if (from.isFollow() && (to.isIdle() || to.isOverview())) {
+                        // Programmatic idles (camera effects, map disposal) are not the user leaving follow mode
+                        if (reason == ViewportStatusChangeReason.USER_INTERACTION && from.isFollow()) {
                             onEvent(MainUiEvents.FollowingDisabled)
                         }
                         mapView.viewport.releaseFinishedFollowTransition(to, reason)
                     }
+                    onEvent(MainUiEvents.MapCreated)
                 }
                 MapEffect(mapUiState.labelScale) { mapView ->
                     mapView.mapboxMap.symbolScaleBehavior = mapUiState.labelScale.toSymbolScaleBehavior()
