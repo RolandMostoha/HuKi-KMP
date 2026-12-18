@@ -2,22 +2,20 @@ import Shared
 import SwiftUI
 
 struct PrimaryButton: View {
-    let icon: Shared.ImageResource
+    var icon: Shared.ImageResource?
     let title: String
     var size: ButtonSize = .regular
     var iconPlacement: ButtonIconPlacement = .leading
     let action: () -> Void
 
     var body: some View {
-        BaseButton(
-            icon: icon,
-            title: title,
-            foregroundColor: SwiftUI.Color(SharedRes.colors().onPrimary.getUIColor()),
-            backgroundColor: SwiftUI.Color(SharedRes.colors().primary.getUIColor()),
-            size: size,
-            iconPlacement: iconPlacement,
-            action: action
-        )
+        Button(action: action) {
+            ButtonLabel(icon: icon, title: title, size: size, iconPlacement: iconPlacement)
+                .padding(.horizontal, 8)
+                .padding(.vertical, size.verticalPadding)
+        }
+        .glassProminentButtonStyle()
+        .tint(SwiftUI.Color(SharedRes.colors().primary.getUIColor()))
     }
 }
 
@@ -46,4 +44,10 @@ struct PrimaryButton: View {
         PrimaryButton(icon: .system("square.and.arrow.down.fill"), title: "Save", iconPlacement: .inline, action: {})
     }
     .padding()
+}
+
+#Preview("No icon, disabled") {
+    PrimaryButton(title: "Download", action: {})
+        .disabled(true)
+        .padding()
 }

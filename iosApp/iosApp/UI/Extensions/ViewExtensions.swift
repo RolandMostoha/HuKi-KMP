@@ -11,6 +11,16 @@ struct PressFeedbackButtonStyle: ButtonStyle {
 }
 
 extension View {
+    /// The prominent Liquid Glass button style, with the bordered prominent style before iOS 26.
+    @ViewBuilder
+    func glassProminentButtonStyle() -> some View {
+        if #available(iOS 26, *) {
+            buttonStyle(.glassProminent)
+        } else {
+            buttonStyle(.borderedProminent)
+        }
+    }
+
     @ViewBuilder
     func glassButtonStyle() -> some View {
         if #available(iOS 26, *) {

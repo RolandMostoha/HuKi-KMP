@@ -88,20 +88,15 @@ struct OktSheetView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    @ViewBuilder
     private var startButton: some View {
-        let button = Button {
+        Button {
             onSectionStartClicked(okt.selectedSectionId)
         } label: {
             Image(systemName: "play.fill")
         }
+        .glassProminentButtonStyle()
         .tint(oktBlue)
         .accessibilityLabel(strings.get(id: SharedRes.strings().okt_a11y_start))
         .accessibilityIdentifier(TestTags.shared.OKT_START_BUTTON)
-        if #available(iOS 26, *) {
-            button.buttonStyle(.glassProminent)
-        } else {
-            button.buttonStyle(.borderedProminent)
-        }
     }
 }

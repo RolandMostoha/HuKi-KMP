@@ -164,14 +164,11 @@ struct LocationIqView: View {
 
     private var visitWebsiteButton: some View {
         Button(action: openWebsite) {
-            Text(strings.get(id: SharedRes.strings().location_iq_visit_website))
-                .font(.headline)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(buttonColor, in: .capsule)
+            ButtonLabel(icon: nil, title: strings.get(id: SharedRes.strings().location_iq_visit_website))
+                .padding(.vertical, ButtonSize.regular.verticalPadding)
         }
-        .buttonStyle(.plain)
+        .glassProminentButtonStyle()
+        .tint(buttonColor)
         .accessibilityIdentifier(TestTags.shared.LOCATION_IQ_VISIT_WEBSITE)
         .padding(.horizontal, 16)
     }

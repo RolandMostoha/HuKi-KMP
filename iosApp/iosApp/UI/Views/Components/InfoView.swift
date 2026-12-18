@@ -42,9 +42,8 @@ struct InfoView: View {
                         .padding(.horizontal, 16)
                         .padding(.vertical, 6)
                 }
-                .buttonStyle(.borderedProminent)
+                .glassProminentButtonStyle()
                 .tint(Color(SharedRes.colors().primary.getUIColor()))
-                .foregroundStyle(Color(SharedRes.colors().onPrimary.getUIColor()))
                 .padding(.top, 24)
             }
         }
