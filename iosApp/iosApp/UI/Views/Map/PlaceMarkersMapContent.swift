@@ -38,6 +38,7 @@ struct PlaceMarkersMapContent: MapContent {
             )
             // A new place gets a fresh view, so its pop-in animation runs again
             .id(location.id)
+            .environment(\.colorScheme, colorScheme)
         }
         .variableAnchors([ViewAnnotationAnchorConfig(anchor: .bottom)])
         .allowOverlap(true)
