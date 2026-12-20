@@ -11,6 +11,9 @@ sealed interface GpxCollectionUiEvents {
     data class FileClicked(val file: GpxFileItem) : GpxCollectionUiEvents
     data class ShareClicked(val file: GpxFileItem) : GpxCollectionUiEvents
     data class ReplanClicked(val file: GpxFileItem) : GpxCollectionUiEvents
+    data class RenameClicked(val file: GpxFileItem) : GpxCollectionUiEvents
+    data class RenameConfirmed(val name: String) : GpxCollectionUiEvents
+    data object RenameDismissed : GpxCollectionUiEvents
     data class DeleteClicked(val file: GpxFileItem) : GpxCollectionUiEvents
     data object DeleteConfirmed : GpxCollectionUiEvents
     data object DeleteDismissed : GpxCollectionUiEvents

@@ -135,6 +135,13 @@ open class DefaultGpxRepository(
             gpxStorage.saveToSandbox(source, GpxOrigin.ROUTE_PLANNER).path
         }
 
+    override suspend fun renameGpxFile(fileUri: String, trackId: String, fileName: String): String =
+        withContext(Dispatchers.IO) {
+            val renamed = gpxStorage.rename(fileUri, fileName)
+            metadataStore.recordRenamed(trackId, renamed.name)
+            renamed.path
+        }
+
     override suspend fun deleteGpxFile(fileUri: String, trackId: String) {
         gpxStorage.delete(fileUri)
         metadataStore.removeByTrackId(trackId)

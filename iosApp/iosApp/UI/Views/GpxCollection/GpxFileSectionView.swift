@@ -18,7 +18,7 @@ struct GpxFileSectionView: View {
                         landscape: item.landscape,
                         onOpen: { onEvent(GpxCollectionUiEventsFileClicked(file: file)) },
                         onReplan: { onEvent(GpxCollectionUiEventsReplanClicked(file: file)) },
-                        onRename: {},
+                        onRename: { onEvent(GpxCollectionUiEventsRenameClicked(file: file)) },
                         onShare: { onEvent(GpxCollectionUiEventsShareClicked(file: file)) },
                         onDelete: { onEvent(GpxCollectionUiEventsDeleteClicked(file: file)) }
                     )

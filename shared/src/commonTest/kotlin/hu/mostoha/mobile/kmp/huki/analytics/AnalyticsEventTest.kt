@@ -165,6 +165,7 @@ class AnalyticsEventTest {
                 TestCase(AnalyticsEvent.GpxDistancesToggled, "gpx_distances_toggled", emptyMap()),
                 TestCase(AnalyticsEvent.GpxOverviewClicked, "gpx_overview_clicked", emptyMap()),
                 TestCase(AnalyticsEvent.GpxClosed, "gpx_closed", emptyMap()),
+                TestCase(AnalyticsEvent.GpxRenamed, "gpx_renamed", emptyMap()),
                 TestCase(AnalyticsEvent.GpxDeleted, "gpx_deleted", emptyMap()),
                 TestCase(
                     AnalyticsEvent.HikeRecommendationSelected(HikeRecommender.AKTIVKALANDOR),

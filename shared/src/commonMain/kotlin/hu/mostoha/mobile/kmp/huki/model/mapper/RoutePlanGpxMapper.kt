@@ -26,8 +26,6 @@ private const val FILE_NAME_SEPARATOR = "_"
 private const val GPX_EXTENSION = "gpx"
 private val FILE_NAME_TOKEN_RANGE = 100..999
 
-private val ILLEGAL_FILE_NAME_CHARS = charArrayOf('/', '\\', ':', '*', '?', '"', '<', '>', '|', ELLIPSIS)
-
 /**
  * The plan's geometry becomes a single track, so re-reading it takes the same path as any external GPX.
  * Named start and end waypoints sit exactly on the track's edges, as routing snaps the stops off their picked spot.
@@ -129,9 +127,6 @@ private fun RoutePlannerProfile.toGpxActivityType(): String =
         RoutePlannerProfile.ON_TRAILS, RoutePlannerProfile.SHORTEST_ROUTE -> "hiking"
         RoutePlannerProfile.BIKE -> "cycling"
     }
-
-private fun String.toSanitizedFileName(): String =
-    filterNot { it in ILLEGAL_FILE_NAME_CHARS || it.isISOControl() }.trim()
 
 /**
  * Reverse-geocoded stop names run long, so they are cut back to a label that still fits a file name,

@@ -2,9 +2,13 @@ package hu.mostoha.mobile.kmp.huki.features.gpxcollection
 
 import app.cash.turbine.test
 import dev.mokkery.answering.returns
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returnsBy
+import dev.mokkery.answering.throws
+import dev.mokkery.matcher.any
 import dev.mokkery.everySuspend
 import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import hu.mostoha.mobile.kmp.huki.model.analytics.AnalyticsEvent
 import hu.mostoha.mobile.kmp.huki.model.analytics.GpxShareSource
@@ -17,7 +21,9 @@ import hu.mostoha.mobile.kmp.huki.model.domain.GpxFileItem
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxOrigin
 import hu.mostoha.mobile.kmp.huki.repository.GpxRepository
 import hu.mostoha.mobile.kmp.huki.service.FakeAnalyticsService
+import hu.mostoha.mobile.kmp.huki.service.FakeCrashlyticsService
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -41,6 +47,7 @@ class GpxCollectionViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val gpxRepository = mock<GpxRepository>()
     private val analyticsService = FakeAnalyticsService()
+    private val crashlyticsService = FakeCrashlyticsService()
 
     private val now = Clock.System.now()
     private val clock = object : Clock {
@@ -58,7 +65,7 @@ class GpxCollectionViewModelTest {
     }
 
     private fun createViewModel(): GpxCollectionViewModel {
-        val viewModel = GpxCollectionViewModel(gpxRepository, analyticsService, clock)
+        val viewModel = GpxCollectionViewModel(gpxRepository, analyticsService, crashlyticsService, clock)
         testDispatcher.scheduler.runCurrent()
         return viewModel
     }
@@ -252,6 +259,126 @@ class GpxCollectionViewModelTest {
             uiState.pendingDelete shouldBe null
             uiState.fileCount shouldBe 0
             uiState.sections shouldBe emptyList()
+        }
+    }
+
+    @Test
+    fun `Given a file - When RenameClicked event - Then pendingRename is set`() {
+        val file = gpxFileItem("today.gpx", now)
+        everySuspend { gpxRepository.getGpxFiles() } returns listOf(file)
+
+        runTest {
+            val viewModel = createViewModel()
+
+            viewModel.onEvent(GpxCollectionUiEvents.RenameClicked(file))
+
+            viewModel.uiState.value.pendingRename shouldBe file
+        }
+    }
+
+    @Test
+    fun `Given pending rename - When RenameDismissed event - Then pendingRename is cleared`() {
+        val file = gpxFileItem("today.gpx", now)
+        everySuspend { gpxRepository.getGpxFiles() } returns listOf(file)
+
+        runTest {
+            val viewModel = createViewModel()
+            viewModel.onEvent(GpxCollectionUiEvents.RenameClicked(file))
+
+            viewModel.onEvent(GpxCollectionUiEvents.RenameDismissed)
+
+            viewModel.uiState.value.pendingRename shouldBe null
+        }
+    }
+
+    @Test
+    fun `Given pending rename - When RenameConfirmed event - Then file is renamed with gpx extension and list refreshes`() {
+        val file = gpxFileItem("today.gpx", now)
+        val renamed = file.copy(fileName = "Pilis tour.gpx", fileUri = "uri/Pilis tour.gpx")
+        var files = listOf(file)
+        everySuspend { gpxRepository.getGpxFiles() } returnsBy { files }
+        everySuspend {
+            gpxRepository.renameGpxFile("uri/today.gpx", "track-today.gpx", "Pilis tour.gpx")
+        } returns "uri/Pilis tour.gpx"
+
+        runTest {
+            val viewModel = createViewModel()
+            viewModel.onEvent(GpxCollectionUiEvents.RenameClicked(file))
+            files = listOf(renamed)
+
+            viewModel.onEvent(GpxCollectionUiEvents.RenameConfirmed(" Pilis tour "))
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            verifySuspend { gpxRepository.renameGpxFile("uri/today.gpx", "track-today.gpx", "Pilis tour.gpx") }
+            analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.GpxRenamed)
+            val uiState = viewModel.uiState.value
+            uiState.pendingRename shouldBe null
+            uiState.sections.single().items.single().file shouldBe renamed
+        }
+    }
+
+    @Test
+    fun `Given a slow rescan - When RenameConfirmed event - Then the renamed file is shown before the rescan ends`() {
+        val file = gpxFileItem("today.gpx", now)
+        var rescanGate: CompletableDeferred<Unit>? = null
+        everySuspend { gpxRepository.getGpxFiles() } calls {
+            rescanGate?.await()
+            listOf(file.copy(fileName = "Pilis tour.gpx", fileUri = "uri/Pilis tour.gpx"))
+        }
+        everySuspend { gpxRepository.renameGpxFile(any(), any(), any()) } returns "uri/Pilis tour.gpx"
+
+        runTest {
+            val viewModel = createViewModel()
+            viewModel.onEvent(GpxCollectionUiEvents.RenameClicked(file))
+            rescanGate = CompletableDeferred()
+
+            viewModel.onEvent(GpxCollectionUiEvents.RenameConfirmed("Pilis tour"))
+            testDispatcher.scheduler.runCurrent()
+
+            val shownFile = viewModel.uiState.value.sections.single().items.single().file
+            shownFile.fileName shouldBe "Pilis tour.gpx"
+            shownFile.fileUri shouldBe "uri/Pilis tour.gpx"
+            rescanGate?.complete(Unit)
+        }
+    }
+
+    @Test
+    fun `Given pending rename - When RenameConfirmed with an unchanged or blank name - Then nothing is renamed`() {
+        val file = gpxFileItem("today.gpx", now)
+        everySuspend { gpxRepository.getGpxFiles() } returns listOf(file)
+
+        runTest {
+            val viewModel = createViewModel()
+            listOf("today", "today.gpx", "  ", "///").forEach { name ->
+                viewModel.onEvent(GpxCollectionUiEvents.RenameClicked(file))
+
+                viewModel.onEvent(GpxCollectionUiEvents.RenameConfirmed(name))
+                testDispatcher.scheduler.advanceUntilIdle()
+
+                viewModel.uiState.value.pendingRename shouldBe null
+            }
+
+            verifySuspend(VerifyMode.not) { gpxRepository.renameGpxFile(any(), any(), any()) }
+            analyticsService.loggedEvents shouldBe emptyList()
+        }
+    }
+
+    @Test
+    fun `Given rename fails - When RenameConfirmed event - Then the exception is recorded and the list kept`() {
+        val file = gpxFileItem("today.gpx", now)
+        val exception = IllegalStateException("not a sandbox file")
+        everySuspend { gpxRepository.getGpxFiles() } returns listOf(file)
+        everySuspend { gpxRepository.renameGpxFile(any(), any(), any()) } throws exception
+
+        runTest {
+            val viewModel = createViewModel()
+            viewModel.onEvent(GpxCollectionUiEvents.RenameClicked(file))
+
+            viewModel.onEvent(GpxCollectionUiEvents.RenameConfirmed("other"))
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            crashlyticsService.recordedExceptions shouldBe listOf(exception)
+            viewModel.uiState.value.sections.single().items.single().file shouldBe file
         }
     }
 

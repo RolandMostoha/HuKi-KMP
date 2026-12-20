@@ -233,6 +233,45 @@ class DefaultGpxStorageTest {
         }
     }
 
+    @Test
+    fun givenSandboxFile_whenRename_thenMovedWithinItsOrigin() {
+        runTest {
+            val imported = importFile(writeSourceFile("plan.gpx", "content-a"), GpxOrigin.ROUTE_PLANNER)
+
+            val renamed = storage.rename(imported.path, "Pilis tour.gpx")
+
+            renamed.name shouldBe "Pilis tour.gpx"
+            File(routePlannerDir, "plan.gpx").exists() shouldBe false
+            File(routePlannerDir, "Pilis tour.gpx").readText() shouldBe "content-a"
+        }
+    }
+
+    @Test
+    fun givenTakenName_whenRename_thenNameSuffixed() {
+        runTest {
+            importFile(writeSourceFile("taken.gpx", "content-a"))
+            val imported = importFile(writeSourceFile("track.gpx", "content-b"))
+
+            val renamed = storage.rename(imported.path, "taken.gpx")
+
+            renamed.name shouldBe "taken (2).gpx"
+            File(sandboxDir, "taken.gpx").readText() shouldBe "content-a"
+            File(sandboxDir, "taken (2).gpx").readText() shouldBe "content-b"
+        }
+    }
+
+    @Test
+    fun givenSameName_whenRename_thenFileKept() {
+        runTest {
+            val imported = importFile(writeSourceFile("track.gpx", "content-a"))
+
+            val renamed = storage.rename(imported.path, "track.gpx")
+
+            renamed.path shouldBe imported.path
+            File(sandboxDir, "track.gpx").readText() shouldBe "content-a"
+        }
+    }
+
     private suspend fun importFile(uri: Uri, origin: GpxOrigin = GpxOrigin.EXTERNAL): PlatformFile = storage.saveToSandbox(storage.readGpx(uri.toString()), origin)
 
     private suspend fun replaceFile(uri: Uri): GpxReplacement = storage.replaceInSandbox(storage.readGpx(uri.toString()), GpxOrigin.BUNDLED)

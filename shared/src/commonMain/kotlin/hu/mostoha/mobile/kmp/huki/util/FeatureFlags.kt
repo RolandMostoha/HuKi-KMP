@@ -4,11 +4,6 @@ import hu.mostoha.mobile.kmp.huki.model.domain.RoutingMode
 
 object FeatureFlags {
     /**
-     *  Flags for not completed features.
-     */
-    const val IS_GPX_RENAME_ENABLED = false
-
-    /**
      * Debug only flags.
      */
     const val DEBUG_ALWAYS_SHOW_WHATSNEW = false

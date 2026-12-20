@@ -28,6 +28,13 @@ interface GpxRepository {
     suspend fun getRecentGpxFiles(limit: Int): List<GpxFileItem>
 
     /**
+     * Renames a sandbox GPX to [fileName], keeping its collection history.
+     *
+     * @return the uri of the renamed file.
+     */
+    suspend fun renameGpxFile(fileUri: String, trackId: String, fileName: String): String
+
+    /**
      * Deletes a sandbox GPX and its cached attributes. Keyed on the uri and [trackId] rather than the file
      * name, which can repeat across origins.
      */

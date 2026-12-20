@@ -333,6 +333,10 @@
     <string name="gpx_replan_error_message">Nem sikerült beolvasni az útvonal megállóit ebből a GPX fájlból.</string>
     <string name="gpx_collection_action_share">Megosztás</string>
     <string name="gpx_collection_action_delete">Törlés</string>
+    <string name="gpx_collection_rename_title">GPX fájl átnevezése</string>
+    <string name="gpx_collection_rename_name">Fájlnév</string>
+    <string name="gpx_collection_rename_cancel">Mégse</string>
+    <string name="gpx_collection_rename_save">Mentés</string>
     <string name="gpx_collection_delete_dialog_title">Törlöd a GPX fájlt?</string>
     <string name="gpx_collection_delete_dialog_message">A(z) „%s” véglegesen törlődik a gyűjteményedből.</string>
     <string name="gpx_collection_delete_dialog_cancel">Mégse</string>

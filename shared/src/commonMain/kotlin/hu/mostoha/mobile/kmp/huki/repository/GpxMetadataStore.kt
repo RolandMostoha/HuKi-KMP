@@ -21,6 +21,11 @@ interface GpxMetadataStore {
     suspend fun recordLandscapes(entries: List<GpxLandscapeEntry>)
 
     /**
+     * Points the attributes of [trackId] at its new [fileName], keeping when it was last opened.
+     */
+    suspend fun recordRenamed(trackId: String, fileName: String)
+
+    /**
      * @return the full [GpxMetadataModel] so callers can pick the attributes they need.
      */
     suspend fun getMetadata(): GpxMetadataModel

@@ -76,6 +76,7 @@ fun GpxFileCard(
                 expanded = isMenuExpanded,
                 onDismissRequest = { isMenuExpanded = false },
                 isReplanVisible = file.isReplannable,
+                isRenameVisible = file.isRenamable,
                 onOpenClick = onClick,
                 onReplanClick = onReplanClick,
                 onRenameClick = onRenameClick,

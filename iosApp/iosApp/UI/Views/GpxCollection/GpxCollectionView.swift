@@ -11,6 +11,7 @@ struct GpxCollectionView: View {
     @StateObject private var holder = ViewModelHolder(KoinViewModelProvider.shared.getGpxCollectionViewModel)
     private var viewModel: GpxCollectionViewModel { holder.viewModel }
     @State private var showDeleteConfirm = false
+    @State private var renameItem: RenameItem?
     @State private var shareItem: ShareItem?
     @Environment(\.dismiss) private var dismiss
 
@@ -80,6 +81,17 @@ struct GpxCollectionView: View {
             }
             .onChange(of: uiState.pendingDelete != nil) { _, newValue in
                 showDeleteConfirm = newValue
+            }
+            .onChange(of: uiState.pendingRename) { _, file in
+                renameItem = file.map(RenameItem.init)
+            }
+            .sheet(item: $renameItem, onDismiss: dismissRename) { item in
+                GpxRenameView(
+                    strings: strings,
+                    fileName: item.file.fileName,
+                    onDone: { viewModel.onEvent(event: GpxCollectionUiEventsRenameConfirmed(name: $0)) },
+                    onCancel: dismissRename
+                )
             }
             .sheet(item: $shareItem) { item in
                 ShareSheetView(url: item.url)
@@ -206,6 +218,10 @@ struct GpxCollectionView: View {
         .accessibilityIdentifier(TestTags.shared.GPX_COLLECTION_HELP_BUTTON)
     }
 
+    private func dismissRename() {
+        viewModel.onEvent(event: GpxCollectionUiEventsRenameDismissed.shared)
+    }
+
     private func handleEffect(_ effect: GpxCollectionUiEffects) {
         switch onEnum(of: effect) {
         case .navigateBack:
@@ -220,6 +236,11 @@ struct GpxCollectionView: View {
             shareItem = ShareItem(url: URL(fileURLWithPath: effect.fileUri))
         }
     }
+}
+
+private struct RenameItem: Identifiable {
+    let file: GpxFileItem
+    var id: String { file.fileUri }
 }
 
 private extension GpxCollectionSortMode {

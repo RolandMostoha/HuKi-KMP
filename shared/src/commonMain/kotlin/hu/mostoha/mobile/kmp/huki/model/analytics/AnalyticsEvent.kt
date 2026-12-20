@@ -164,6 +164,10 @@ sealed interface AnalyticsEvent {
         override val name = "gpx_layer_removed"
     }
 
+    data object GpxRenamed : AnalyticsEvent {
+        override val name = "gpx_renamed"
+    }
+
     data object GpxDeleted : AnalyticsEvent {
         override val name = "gpx_deleted"
     }

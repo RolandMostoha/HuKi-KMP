@@ -57,6 +57,20 @@ class DefaultGpxMetadataStore(private val crashlyticsService: CrashlyticsService
         }
     }
 
+    override suspend fun recordRenamed(trackId: String, fileName: String) {
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                val model = loadLocked()
+                val gpxFiles = model.gpxFiles.map { entry ->
+                    if (entry.trackId == trackId) entry.copy(fileName = fileName) else entry
+                }
+                if (gpxFiles != model.gpxFiles) {
+                    persistLocked(model.copy(gpxFiles = gpxFiles))
+                }
+            }
+        }
+    }
+
     override suspend fun getMetadata(): GpxMetadataModel =
         withContext(Dispatchers.IO) {
             mutex.withLock {

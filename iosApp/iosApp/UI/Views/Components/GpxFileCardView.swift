@@ -16,6 +16,7 @@ struct GpxFileCardView: View {
             GpxFileMenuActions(
                 strings: strings,
                 isReplanVisible: file.isReplannable,
+                isRenameVisible: file.isRenamable,
                 onOpen: onOpen,
                 onReplan: onReplan,
                 onRename: onRename,

@@ -93,6 +93,24 @@ class DefaultGpxMetadataStoreTest {
     }
 
     @Test
+    fun givenRecordedEntry_whenRecordRenamed_thenFileNameUpdatedAndLastOpenedKept() {
+        runTest {
+            val openedAt = Instant.fromEpochSeconds(1_700_000_000)
+            val store = DefaultGpxMetadataStore(FakeCrashlyticsService)
+            store.recordOpened(entry("track-1", openedAt))
+            store.recordOpened(entry("track-2", openedAt))
+
+            store.recordRenamed("track-1", "Pilis tour.gpx")
+
+            val metadata = DefaultGpxMetadataStore(FakeCrashlyticsService).getMetadata()
+            val renamed = metadata.gpxFiles.first { it.trackId == "track-1" }
+            renamed.fileName shouldBe "Pilis tour.gpx"
+            renamed.lastOpened shouldBe openedAt.toIsoOffsetString()
+            metadata.gpxFiles.first { it.trackId == "track-2" }.fileName shouldBe entry("track-2", openedAt).fileName
+        }
+    }
+
+    @Test
     fun givenRecordedLandscapes_whenReadByNewStore_thenLandscapesPersistedWithOutsideOnes() {
         runTest {
             val landscapes = listOf(

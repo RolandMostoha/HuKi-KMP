@@ -4,6 +4,7 @@ import hu.mostoha.mobile.kmp.huki.model.data.GpxFileSource
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxOrigin
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.atomicMove
 import io.github.vinceglb.filekit.createDirectories
 import io.github.vinceglb.filekit.delete
 import io.github.vinceglb.filekit.div
@@ -84,6 +85,18 @@ class DefaultGpxStorage : GpxStorage {
                 }
                 (dir / fileName).takeIf { it.exists() }
             }
+        }
+
+    override suspend fun rename(uri: String, fileName: String): PlatformFile =
+        withContext(Dispatchers.IO) {
+            val file = checkNotNull(resolveSandboxFile(uri)) { "Gpx: $uri is not a sandbox file" }
+            if (file.name == fileName) {
+                return@withContext file
+            }
+            // Matching on content also lets a case-only rename land on the same file of a case-insensitive file system
+            val destination = resolveDestination(gpxDir(GpxOrigin.fromPath(file.path)), fileName, file.readBytes())
+            file.atomicMove(destination)
+            destination
         }
 
     override suspend fun delete(uri: String) {

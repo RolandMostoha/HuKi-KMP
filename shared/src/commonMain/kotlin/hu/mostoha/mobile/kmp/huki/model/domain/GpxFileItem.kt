@@ -19,4 +19,10 @@ data class GpxFileItem(
     val landscapeId: String? = null,
     val isReplannable: Boolean = false,
     val isRoundTrip: Boolean = false,
-)
+) {
+    /**
+     * A bundled trail is rewritten under its bundled name on every open, so a renamed copy would turn into a duplicate.
+     */
+    val isRenamable: Boolean
+        get() = origin != GpxOrigin.BUNDLED
+}

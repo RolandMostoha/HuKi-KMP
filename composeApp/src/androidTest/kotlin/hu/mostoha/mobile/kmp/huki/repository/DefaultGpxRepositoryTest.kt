@@ -312,6 +312,27 @@ class DefaultGpxRepositoryTest {
     }
 
     @Test
+    fun givenOpenedGpx_whenRenameGpxFile_thenRenamedInCollectionAndRecent() {
+        runTest {
+            // Other tests leave copies of the same content behind, which share its trackId
+            File(appContext.filesDir, "gpx").deleteRecursively()
+            val uri = saveTestGpx("gpx_test_with_routes.gpx", fileName = "rename_source.gpx")
+            val gpx = repository.readGpxFile(uri.toString())
+            val item = repository.getGpxFiles().first { it.fileName == gpx.fileName }
+
+            val renamedUri = repository.renameGpxFile(item.fileUri, item.trackId, "Renamed tour.gpx")
+
+            File(renamedUri).name shouldBe "Renamed tour.gpx"
+            val renamed = repository.getGpxFiles().first { it.trackId == item.trackId }
+            renamed.fileName shouldBe "Renamed tour.gpx"
+            renamed.lastOpened shouldBe item.lastOpened
+            val recent = repository.getRecentGpxFiles(limit = 3).first { it.trackId == item.trackId }
+            recent.fileName shouldBe "Renamed tour.gpx"
+            repository.deleteGpxFile(renamed.fileUri, renamed.trackId)
+        }
+    }
+
+    @Test
     fun givenSavedGpx_whenDeleteGpxFile_thenFileIsRemovedFromRecent() {
         runTest {
             val uri = saveTestGpx("gpx_test_with_routes.gpx")

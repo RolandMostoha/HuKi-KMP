@@ -40,6 +40,14 @@ interface GpxStorage {
     suspend fun resolveSandboxFile(uri: String): PlatformFile?
 
     /**
+     * Renames the sandbox file [uri] points at within its origin, suffixing [fileName] with " (n)" when another
+     * file already has it.
+     *
+     * @return the renamed sandbox [PlatformFile].
+     */
+    suspend fun rename(uri: String, fileName: String): PlatformFile
+
+    /**
      * Deletes the sandbox file [uri] points at. A file name alone is ambiguous, since the same name can exist
      * under more than one [GpxOrigin].
      */

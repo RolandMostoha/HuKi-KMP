@@ -4,6 +4,7 @@ import SwiftUI
 struct GpxFileMenuActions: View {
     let strings: Strings
     let isReplanVisible: Bool
+    let isRenameVisible: Bool
     let onOpen: () -> Void
     let onReplan: () -> Void
     let onRename: () -> Void
@@ -24,10 +25,11 @@ struct GpxFileMenuActions: View {
             }
             .accessibilityIdentifier(TestTags.shared.GPX_COLLECTION_ITEM_REPLAN_BUTTON)
         }
-        if FeatureFlags.shared.IS_GPX_RENAME_ENABLED {
+        if isRenameVisible {
             Button(action: onRename) {
                 Label(strings.get(id: SharedRes.strings().gpx_collection_action_rename), systemImage: "pencil")
             }
+            .accessibilityIdentifier(TestTags.shared.GPX_COLLECTION_ITEM_RENAME_BUTTON)
         }
         Button(action: onShare) {
             Label(

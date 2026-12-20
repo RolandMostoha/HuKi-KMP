@@ -1,6 +1,6 @@
 appId: ${APP_ID}
 ---
-# GPX Collection: import a GPX file, Layers GPX panel + remove badge, open GpxCollection, GpxGuide
+# GPX Collection: import a GPX file, Layers GPX panel + remove badge, open GpxCollection, GpxGuide, rename, delete
 - launchApp:
     clearState: false
     arguments:
@@ -99,6 +99,35 @@ appId: ${APP_ID}
 - assertVisible:
     id: GPX_COLLECTION_SCREEN_ROOT
 
+# Rename the file from the item menu, the sheet takes the name without the .gpx extension
+- tapOn:
+    id: GPX_COLLECTION_ITEM
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: GPX_COLLECTION_ITEM_RENAME_BUTTON
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Rename"
+- extendedWaitUntil:
+    visible:
+      id: GPX_COLLECTION_RENAME_SHEET
+    timeout: 5000
+- tapOn:
+    id: GPX_COLLECTION_RENAME_NAME
+- eraseText
+- inputText: "Maestro renamed"
+- tapOn:
+    id: GPX_COLLECTION_RENAME_DONE
+- extendedWaitUntil:
+    visible: "Maestro renamed.gpx"
+    timeout: 5000
+- assertNotVisible: "gpx_test_with_comments.gpx"
+
 # Open the item menu and trigger delete
 - tapOn:
     id: GPX_COLLECTION_ITEM
@@ -130,6 +159,6 @@ appId: ${APP_ID}
 
 # The file is gone and the empty state is shown
 - extendedWaitUntil:
-    notVisible: "gpx_test_with_comments.gpx"
+    notVisible: "Maestro renamed.gpx"
     timeout: 5000
 - assertVisible: "Your GPX collection is empty"

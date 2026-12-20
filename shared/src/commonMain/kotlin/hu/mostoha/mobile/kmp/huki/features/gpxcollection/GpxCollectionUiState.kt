@@ -10,6 +10,7 @@ data class GpxCollectionUiState(
     val sortMode: GpxCollectionSortMode = GpxCollectionSortMode.DATE,
     val sections: List<GpxFileSection> = emptyList(),
     val pendingDelete: GpxFileItem? = null,
+    val pendingRename: GpxFileItem? = null,
 ) {
     companion object {
         val Default = GpxCollectionUiState()

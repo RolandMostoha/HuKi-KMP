@@ -10,9 +10,12 @@ import hu.mostoha.mobile.kmp.huki.model.analytics.Screen
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxCollectionSortMode
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxFileItem
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxFileSection
+import hu.mostoha.mobile.kmp.huki.model.mapper.toGpxFileName
 import hu.mostoha.mobile.kmp.huki.repository.GpxRepository
 import hu.mostoha.mobile.kmp.huki.service.AnalyticsService
+import hu.mostoha.mobile.kmp.huki.service.CrashlyticsService
 import hu.mostoha.mobile.kmp.huki.service.logScreenView
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +32,7 @@ import kotlin.time.Clock
 class GpxCollectionViewModel(
     private val gpxRepository: GpxRepository,
     private val analyticsService: AnalyticsService,
+    private val crashlyticsService: CrashlyticsService,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -55,6 +59,9 @@ class GpxCollectionViewModel(
             is GpxCollectionUiEvents.FileClicked -> sendEffect(GpxCollectionUiEffects.OpenGpx(event.file.fileUri))
             is GpxCollectionUiEvents.ShareClicked -> shareGpx(event.file)
             is GpxCollectionUiEvents.ReplanClicked -> replanGpx(event.file)
+            is GpxCollectionUiEvents.RenameClicked -> _uiState.update { it.copy(pendingRename = event.file) }
+            GpxCollectionUiEvents.RenameDismissed -> _uiState.update { it.copy(pendingRename = null) }
+            is GpxCollectionUiEvents.RenameConfirmed -> renamePendingFile(event.name)
             is GpxCollectionUiEvents.DeleteClicked -> _uiState.update { it.copy(pendingDelete = event.file) }
             GpxCollectionUiEvents.DeleteDismissed -> _uiState.update { it.copy(pendingDelete = null) }
             GpxCollectionUiEvents.DeleteConfirmed -> deletePendingFile()
@@ -88,6 +95,36 @@ class GpxCollectionViewModel(
 
     private fun loadGpxFiles() {
         viewModelScope.launch { refreshFiles() }
+    }
+
+    private fun renamePendingFile(name: String) {
+        val file = _uiState.value.pendingRename ?: return
+        _uiState.update { it.copy(pendingRename = null) }
+        val fileName = name.toGpxFileName()
+        if (fileName == null || fileName == file.fileName) return
+
+        analyticsService.logEvent(AnalyticsEvent.GpxRenamed)
+        viewModelScope.launch {
+            try {
+                val renamedUri = gpxRepository.renameGpxFile(file.fileUri, file.trackId, fileName)
+                showRenamedFile(file, renamedUri)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.e(exception) { "GpxCollection: failed to rename ${file.fileName}" }
+                crashlyticsService.recordException(exception)
+            }
+            refreshFiles()
+        }
+    }
+
+    /**
+     * Swaps in the new name and uri ahead of the slower full rescan, so the row's actions never target the moved file.
+     */
+    private fun showRenamedFile(file: GpxFileItem, renamedUri: String) {
+        val renamed = file.copy(fileUri = renamedUri, fileName = renamedUri.substringAfterLast('/'))
+        files = files.map { if (it.fileUri == file.fileUri) renamed else it }
+        _uiState.update { uiState -> uiState.copy(sections = files.toSections(uiState.sortMode)) }
     }
 
     private fun deletePendingFile() {

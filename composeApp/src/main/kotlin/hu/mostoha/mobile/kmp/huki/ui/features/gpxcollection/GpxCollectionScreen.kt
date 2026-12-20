@@ -252,6 +252,9 @@ private fun GpxCollectionContent(
                                     onReplanClick = { file ->
                                         onEvent(GpxCollectionUiEvents.ReplanClicked(file))
                                     },
+                                    onRenameClick = { file ->
+                                        onEvent(GpxCollectionUiEvents.RenameClicked(file))
+                                    },
                                     onShareClick = { file ->
                                         onEvent(GpxCollectionUiEvents.ShareClicked(file))
                                     },
@@ -266,6 +269,18 @@ private fun GpxCollectionContent(
                 }
             }
         }
+    }
+    GpxCollectionDialogs(uiState = uiState, onEvent = onEvent)
+}
+
+@Composable
+private fun GpxCollectionDialogs(uiState: GpxCollectionUiState, onEvent: (GpxCollectionUiEvents) -> Unit) {
+    uiState.pendingRename?.let { file ->
+        GpxRenameBottomSheet(
+            fileName = file.fileName,
+            onDone = { onEvent(GpxCollectionUiEvents.RenameConfirmed(it)) },
+            onDismiss = { onEvent(GpxCollectionUiEvents.RenameDismissed) },
+        )
     }
     uiState.pendingDelete?.let { file ->
         DeleteConfirmDialog(
@@ -415,6 +430,7 @@ private fun GpxFileSectionCard(
     section: GpxFileSection,
     onFileClick: (GpxFileItem) -> Unit,
     onReplanClick: (GpxFileItem) -> Unit,
+    onRenameClick: (GpxFileItem) -> Unit,
     onShareClick: (GpxFileItem) -> Unit,
     onDeleteClick: (GpxFileItem) -> Unit,
     modifier: Modifier = Modifier,
@@ -433,7 +449,7 @@ private fun GpxFileSectionCard(
                     landscape = item.landscape,
                     onClick = { onFileClick(file) },
                     onReplanClick = { onReplanClick(file) },
-                    onRenameClick = {}, // Rename not wired yet
+                    onRenameClick = { onRenameClick(file) },
                     onShareClick = { onShareClick(file) },
                     onDeleteClick = { onDeleteClick(file) },
                     modifier = Modifier.testTag(TestTags.GPX_COLLECTION_ITEM),

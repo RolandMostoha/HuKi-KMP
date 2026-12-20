@@ -8,7 +8,6 @@ import androidx.compose.ui.unit.DpOffset
 import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
-import hu.mostoha.mobile.kmp.huki.util.FeatureFlags
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.mokoColor
 import hu.mostoha.mobile.kmp.huki.util.mokoString
@@ -19,6 +18,7 @@ fun GpxFileMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     isReplanVisible: Boolean,
+    isRenameVisible: Boolean,
     onOpenClick: () -> Unit,
     onReplanClick: () -> Unit,
     onRenameClick: () -> Unit,
@@ -53,7 +53,7 @@ fun GpxFileMenu(
                 modifier = Modifier.testTagAsResourceId(TestTags.GPX_COLLECTION_ITEM_REPLAN_BUTTON),
             )
         }
-        if (FeatureFlags.IS_GPX_RENAME_ENABLED) {
+        if (isRenameVisible) {
             HuKiDropdownMenuItem(
                 iconRes = SharedRes.images.ic_edit.drawableResId,
                 title = mokoString(SharedRes.strings.gpx_collection_action_rename),
@@ -61,6 +61,7 @@ fun GpxFileMenu(
                     onDismissRequest()
                     onRenameClick()
                 },
+                modifier = Modifier.testTagAsResourceId(TestTags.GPX_COLLECTION_ITEM_RENAME_BUTTON),
             )
         }
         HuKiDropdownMenuItem(
@@ -93,6 +94,7 @@ private fun GpxFileMenuPreview() {
                 expanded = true,
                 onDismissRequest = {},
                 isReplanVisible = true,
+                isRenameVisible = true,
                 onOpenClick = {},
                 onReplanClick = {},
                 onRenameClick = {},
