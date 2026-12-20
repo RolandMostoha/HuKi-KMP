@@ -8,12 +8,14 @@
     <string name="landscape_matra">Mátra</string>
     <string name="landscape_heves_borsodi_dombsag">Heves-Borsodi-dombság</string>
     <string name="landscape_borzsony">Börzsöny, Dunakanyar</string>
+    <string name="landscape_borzsony_short">Börzsöny</string>
     <string name="landscape_pilis_hegyseg">Pilis-hegység</string>
     <string name="landscape_visegradi_hegyseg">Visegrádi-hegység</string>
     <string name="landscape_bakony">Bakony</string>
     <string name="landscape_gerecse_hegyseg">Gerecse-hegység</string>
     <string name="landscape_keszthelyi_hegyseg">Keszthelyi-hegység</string>
     <string name="landscape_cserhat">Cserhát, Palócföld</string>
+    <string name="landscape_cserhat_short">Cserhát</string>
     <string name="landscape_karancs_medves">Karancs–Medves</string>
     <string name="landscape_zempleni_hegyseg">Zempléni-hegység</string>
     <string name="landscape_vertes">Vértes</string>
@@ -23,9 +25,12 @@
     <string name="landscape_koszegi_hegyseg">Kőszegi-hegység</string>
     <string name="landscape_soproni_hegyseg">Soproni-Hegység</string>
     <string name="landscape_ferto_to_videke">Fertő tó és vidéke</string>
+    <string name="landscape_ferto_to_videke_short">Fertő tó</string>
     <string name="landscape_hortobagy">Hortobágy, Tisza Tó</string>
+    <string name="landscape_hortobagy_short">Hortobágy</string>
     <string name="landscape_orseg">Őrség</string>
     <string name="landscape_alfold">Alföld</string>
+    <string name="landscape_alfold_short">Alföld</string>
     <string name="landscape_zalai_dombsag">Zalai Dombság</string>
     <string name="landscape_szigetkoz">Szigetköz</string>
     <string name="landscape_kis_balaton">Kis-Balaton</string>

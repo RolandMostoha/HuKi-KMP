@@ -97,6 +97,7 @@ val Landscapes = listOf(
     Landscape(
         id = "borzsony",
         nameRes = SharedRes.strings.landscape_borzsony,
+        shortNameRes = SharedRes.strings.landscape_borzsony_short,
         colorRes = SharedRes.colors.landscapeBorzsony,
         landscapeType = LandscapeType.MOUNTAIN_HIGH,
         center = Location(47.9128315, 18.9494417),
@@ -193,6 +194,7 @@ val Landscapes = listOf(
     Landscape(
         id = "cserhat",
         nameRes = SharedRes.strings.landscape_cserhat,
+        shortNameRes = SharedRes.strings.landscape_cserhat_short,
         colorRes = SharedRes.colors.landscapeCserhat,
         landscapeType = LandscapeType.MOUNTAIN_MEDIUM,
         center = Location(47.8688179, 19.4148133),
@@ -357,6 +359,7 @@ val Landscapes = listOf(
     Landscape(
         id = "ferto_to_videke",
         nameRes = SharedRes.strings.landscape_ferto_to_videke,
+        shortNameRes = SharedRes.strings.landscape_ferto_to_videke_short,
         colorRes = SharedRes.colors.landscapeFertoToVideke,
         landscapeType = LandscapeType.PLAIN_LAND,
         center = Location(47.6765, 16.7420),
@@ -373,6 +376,7 @@ val Landscapes = listOf(
     Landscape(
         id = "hortobagy",
         nameRes = SharedRes.strings.landscape_hortobagy,
+        shortNameRes = SharedRes.strings.landscape_hortobagy_short,
         colorRes = SharedRes.colors.landscapeHortobagy,
         landscapeType = LandscapeType.PLAIN_LAND,
         center = Location(47.49350, 21.05344),
@@ -405,6 +409,7 @@ val Landscapes = listOf(
     Landscape(
         id = "alfold",
         nameRes = SharedRes.strings.landscape_alfold,
+        shortNameRes = SharedRes.strings.landscape_alfold_short,
         colorRes = SharedRes.colors.landscapeAlfold,
         landscapeType = LandscapeType.PLAIN_LAND,
         center = Location(latitude = 46.55921, longitude = 20.19168),

@@ -4,17 +4,23 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,16 +28,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import dev.icerock.moko.resources.StringResource
 import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxFileItem
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxLandscape
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxOrigin
+import hu.mostoha.mobile.kmp.huki.model.mapper.toLabel
+import hu.mostoha.mobile.kmp.huki.model.mapper.toShortLabel
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.util.TestTags
@@ -55,9 +65,35 @@ fun GpxFileCard(
     onShareClick: () -> Unit,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier,
+    initiallyMenuExpanded: Boolean = false,
 ) {
+    var isMenuExpanded by remember { mutableStateOf(initiallyMenuExpanded) }
+    Box(modifier = modifier.fillMaxWidth()) {
+        GpxFileCardContent(file = file, landscape = landscape, onClick = { isMenuExpanded = true })
+        // A zero-size anchor in the card's center: the menu drops from it, shifted back by half its fixed width
+        Box(modifier = Modifier.align(Alignment.Center)) {
+            GpxFileMenu(
+                expanded = isMenuExpanded,
+                onDismissRequest = { isMenuExpanded = false },
+                isReplanVisible = file.isReplannable,
+                onOpenClick = onClick,
+                onReplanClick = onReplanClick,
+                onRenameClick = onRenameClick,
+                onShareClick = onShareClick,
+                onDeleteClick = onDeleteClick,
+                modifier = Modifier.width(GpxFileMenuWidth),
+                offset = DpOffset(x = -GpxFileMenuWidth / 2, y = 0.dp),
+            )
+        }
+    }
+}
+
+private val GpxFileMenuWidth = 224.dp
+
+@Composable
+private fun GpxFileCardContent(file: GpxFileItem, landscape: GpxLandscape?, onClick: () -> Unit) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(
@@ -67,10 +103,7 @@ fun GpxFileCard(
         verticalArrangement = Arrangement.spacedBy(Dimens.Small),
     ) {
         Row(
-            modifier = Modifier.padding(
-                start = Dimens.ExtraLarge,
-                end = Dimens.Small,
-            ),
+            modifier = Modifier.padding(horizontal = Dimens.ExtraLarge),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
@@ -96,13 +129,6 @@ fun GpxFileCard(
                     )
                 }
             }
-            GpxFileOptionsMenu(
-                isReplanVisible = file.isReplannable,
-                onReplanClick = onReplanClick,
-                onRenameClick = onRenameClick,
-                onShareClick = onShareClick,
-                onDeleteClick = onDeleteClick,
-            )
         }
         GpxFileStatsRow(file = file)
         GpxFileTagRow(
@@ -126,11 +152,13 @@ private fun GpxFileTagRow(
         horizontalArrangement = Arrangement.spacedBy(Dimens.Small),
         verticalArrangement = Arrangement.spacedBy(Dimens.Small),
     ) {
+        val originLabel = mokoString(origin.toLabel())
         GpxFileTag(
             icon = ImageVector.vectorResource(origin.iconResId),
-            text = mokoString(origin.label),
-            containerColor = MaterialTheme.colorScheme.secondary,
-            contentColor = MaterialTheme.colorScheme.onSecondary,
+            text = mokoString(origin.toShortLabel()),
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.semantics { contentDescription = originLabel },
         )
         if (isRoundTrip) {
             GpxFileTag(
@@ -144,7 +172,7 @@ private fun GpxFileTagRow(
         if (landscape != null) {
             GpxFileTag(
                 icon = mokoImage(landscape.iconRes),
-                text = mokoString(landscape.nameRes),
+                text = mokoString(landscape.shortNameRes),
                 containerColor = mokoColor(landscape.colorRes),
                 contentColor = Color.White,
                 modifier = Modifier.testTag(TestTags.GPX_COLLECTION_ITEM_LANDSCAPE_TAG),
@@ -191,15 +219,8 @@ private fun GpxFileTag(
 private val GpxOrigin.iconResId: Int
     get() = when (this) {
         GpxOrigin.EXTERNAL -> R.drawable.ic_download
-        GpxOrigin.ROUTE_PLANNER -> R.drawable.ic_touch_long
-        GpxOrigin.BUNDLED -> R.drawable.ic_route
-    }
-
-private val GpxOrigin.label: StringResource
-    get() = when (this) {
-        GpxOrigin.EXTERNAL -> SharedRes.strings.gpx_collection_origin_external
-        GpxOrigin.ROUTE_PLANNER -> SharedRes.strings.gpx_collection_origin_route_planner
-        GpxOrigin.BUNDLED -> SharedRes.strings.gpx_collection_origin_bundled
+        GpxOrigin.ROUTE_PLANNER -> R.drawable.ic_route
+        GpxOrigin.BUNDLED -> R.drawable.ic_landscape
     }
 
 @Composable
@@ -262,6 +283,23 @@ private fun GpxFileCardPreview() {
                 onDeleteClick = {},
             )
         }
+    }
+}
+
+@Preview(heightDp = 420)
+@Composable
+private fun GpxFileCardMenuPreview() {
+    HuKiTheme {
+        GpxFileCard(
+            file = previewFile(GpxOrigin.ROUTE_PLANNER),
+            landscape = null,
+            onClick = {},
+            onReplanClick = {},
+            onRenameClick = {},
+            onShareClick = {},
+            onDeleteClick = {},
+            initiallyMenuExpanded = true,
+        )
     }
 }
 

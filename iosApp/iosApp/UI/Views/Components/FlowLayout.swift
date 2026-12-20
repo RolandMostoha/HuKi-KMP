@@ -46,7 +46,9 @@ struct FlowLayout: Layout {
             let size = idealSize.width > maxWidth
                 ? subviews[index].sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
                 : idealSize
-            if !current.items.isEmpty && current.width + spacing + size.width > maxWidth {
+            // Bounds can come back a fraction narrower than the size this layout reported, so a row that
+            // fitted when measured must still fit when placed
+            if !current.items.isEmpty && current.width + spacing + size.width > maxWidth + 1 {
                 rows.append(current)
                 current = Row()
             }

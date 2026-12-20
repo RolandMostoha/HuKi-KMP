@@ -323,6 +323,10 @@
     <string name="gpx_collection_origin_external">Importált</string>
     <string name="gpx_collection_origin_route_planner">Útvonaltervező</string>
     <string name="gpx_collection_origin_bundled">HuKi útvonal</string>
+    <string name="gpx_collection_origin_external_short">Import</string>
+    <string name="gpx_collection_origin_route_planner_short">Tervező</string>
+    <string name="gpx_collection_origin_bundled_short">HuKi</string>
+    <string name="gpx_collection_action_open">Megnyitás</string>
     <string name="gpx_collection_action_rename">Átnevezés</string>
     <string name="gpx_collection_action_replan">Újratervezés</string>
     <string name="gpx_replan_error_title">Sikertelen újratervezés</string>

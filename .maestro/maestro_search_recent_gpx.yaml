@@ -66,7 +66,7 @@ appId: ${APP_ID}
     timeout: 5000
 # The delete action and confirm dialog render in separate windows, so target them by text.
 - tapOn:
-    id: GPX_COLLECTION_ITEM_OPTIONS_BUTTON
+    id: GPX_COLLECTION_ITEM
 - tapOn:
     text: "^Delete$"
 - assertVisible: "Delete GPX file?"

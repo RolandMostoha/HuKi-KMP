@@ -12,4 +12,5 @@ data class GpxLandscape(
     val nameRes: StringResource,
     val colorRes: ColorResource,
     val iconRes: ImageResource,
+    val shortNameRes: StringResource = nameRes,
 )

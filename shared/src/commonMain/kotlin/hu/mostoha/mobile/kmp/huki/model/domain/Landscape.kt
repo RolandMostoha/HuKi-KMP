@@ -12,4 +12,5 @@ data class Landscape(
     val destinations: List<Destination>,
     val areaTags: Map<HikeRecommendation, String>,
     val termeszetjaroTag: TermeszetjaroTag? = null,
+    val shortNameRes: StringResource = nameRes,
 )

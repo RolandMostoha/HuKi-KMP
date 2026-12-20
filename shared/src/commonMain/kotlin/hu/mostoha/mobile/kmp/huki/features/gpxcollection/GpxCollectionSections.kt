@@ -72,7 +72,13 @@ private val GpxFileItem.landscape: GpxLandscape?
     get() = Landscapes
         .firstOrNull { it.id == landscapeId }
         ?.let {
-            GpxLandscape(id = it.id, nameRes = it.nameRes, colorRes = it.colorRes, iconRes = it.landscapeType.iconRes)
+            GpxLandscape(
+                id = it.id,
+                nameRes = it.nameRes,
+                colorRes = it.colorRes,
+                iconRes = it.landscapeType.iconRes,
+                shortNameRes = it.shortNameRes,
+            )
         }
 
 private class GpxDays(

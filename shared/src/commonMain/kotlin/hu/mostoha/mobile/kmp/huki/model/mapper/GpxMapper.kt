@@ -1,5 +1,7 @@
 package hu.mostoha.mobile.kmp.huki.model.mapper
 
+import dev.icerock.moko.resources.StringResource
+import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.model.data.GpxMetadataEntry
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxDetails
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxFileItem
@@ -83,3 +85,17 @@ fun GpxMetadataEntry.toGpxFileItem(fileUri: String): GpxFileItem? {
         origin = GpxOrigin.fromPath(fileUri),
     )
 }
+
+fun GpxOrigin.toLabel(): StringResource =
+    when (this) {
+        GpxOrigin.EXTERNAL -> SharedRes.strings.gpx_collection_origin_external
+        GpxOrigin.ROUTE_PLANNER -> SharedRes.strings.gpx_collection_origin_route_planner
+        GpxOrigin.BUNDLED -> SharedRes.strings.gpx_collection_origin_bundled
+    }
+
+fun GpxOrigin.toShortLabel(): StringResource =
+    when (this) {
+        GpxOrigin.EXTERNAL -> SharedRes.strings.gpx_collection_origin_external_short
+        GpxOrigin.ROUTE_PLANNER -> SharedRes.strings.gpx_collection_origin_route_planner_short
+        GpxOrigin.BUNDLED -> SharedRes.strings.gpx_collection_origin_bundled_short
+    }

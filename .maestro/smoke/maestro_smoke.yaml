@@ -361,10 +361,11 @@ appId: ${APP_ID}
     visible:
       id: GPX_COLLECTION_SCREEN_ROOT
     timeout: 15000
-- assertVisible:
-    id: GPX_COLLECTION_ITEM_OPTIONS_BUTTON
 - tapOn:
     id: GPX_COLLECTION_ITEM
+# The menu renders in its own window on Android and has no ids on iOS, so target it by text
+- tapOn:
+    text: "^Open$"
 - extendedWaitUntil:
     visible:
       id: GPX_DETAILS_TITLE

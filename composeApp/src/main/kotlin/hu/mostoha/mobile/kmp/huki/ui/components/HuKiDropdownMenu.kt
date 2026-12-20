@@ -1,6 +1,7 @@
 package hu.mostoha.mobile.kmp.huki.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -17,12 +18,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
@@ -34,19 +40,34 @@ fun HuKiDropdownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    offset: DpOffset = DpOffset.Zero,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val shape = RoundedCornerShape(Dimens.Large)
+    // Material's elevation shadow falls below the menu only, so the menu draws its own on every side, inside
+    // a transparent margin of the popup surface that the offset takes back
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        modifier = modifier,
-        shape = RoundedCornerShape(Dimens.Large),
-        containerColor = MaterialTheme.colorScheme.surface,
+        modifier = Modifier
+            .padding(MenuShadowMargin)
+            .dropShadow(shape, MenuAmbientShadow)
+            .dropShadow(shape, MenuKeyShadow)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surface)
+            .then(modifier),
+        offset = DpOffset(x = offset.x - MenuShadowMargin, y = offset.y - MenuShadowMargin),
+        shape = RectangleShape,
+        containerColor = Color.Transparent,
         tonalElevation = 0.dp,
-        shadowElevation = Dimens.FloatingActionElevation,
+        shadowElevation = 0.dp,
         content = content,
     )
 }
+
+private val MenuShadowMargin = 12.dp
+private val MenuAmbientShadow = Shadow(radius = 6.dp, alpha = 0.1f)
+private val MenuKeyShadow = Shadow(radius = 4.dp, offset = DpOffset(x = 0.dp, y = 2.dp), alpha = 0.12f)
 
 @Composable
 fun HuKiDropdownMenuItem(

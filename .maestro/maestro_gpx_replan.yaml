@@ -45,7 +45,7 @@ appId: ${APP_ID}
 - tapOn:
     id: GPX_COLLECTION_SORT_DATE
 - tapOn:
-    id: GPX_COLLECTION_ITEM_OPTIONS_BUTTON
+    id: GPX_COLLECTION_ITEM
     index: 0
 - runFlow:
     when:

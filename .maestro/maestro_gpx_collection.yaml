@@ -99,9 +99,9 @@ appId: ${APP_ID}
 - assertVisible:
     id: GPX_COLLECTION_SCREEN_ROOT
 
-# Open the item options menu and trigger delete
+# Open the item menu and trigger delete
 - tapOn:
-    id: GPX_COLLECTION_ITEM_OPTIONS_BUTTON
+    id: GPX_COLLECTION_ITEM
 - runFlow:
     when:
       platform: Android

@@ -1,5 +1,7 @@
 package hu.mostoha.mobile.kmp.huki.model.mapper
 
+import dev.icerock.moko.resources.StringResource
+import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.data.TEST_GPX_DETAILS
 import hu.mostoha.mobile.kmp.huki.model.data.GpxMetadataEntry
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxOrigin
@@ -178,12 +180,45 @@ class GpxMapperTest {
         val result: Boolean,
     )
 
+    @Test
+    fun `Given GPX origin - When mapped to labels - Then it returns the full and short origin labels`() {
+        originLabelTestCases().forEach { testCase ->
+            val actual = testCase.input.toLabel() to testCase.input.toShortLabel()
+
+            actual shouldBe testCase.result
+        }
+    }
+
+    private data class OriginLabelTestCase(
+        val input: GpxOrigin,
+        val result: Pair<StringResource, StringResource>,
+    )
+
     private data class RoundTripTestCase(
         val input: List<WaypointType>,
         val result: Boolean,
     )
 
     companion object {
+        private fun originLabelTestCases() =
+            listOf(
+                OriginLabelTestCase(
+                    input = GpxOrigin.EXTERNAL,
+                    result = SharedRes.strings.gpx_collection_origin_external to
+                        SharedRes.strings.gpx_collection_origin_external_short,
+                ),
+                OriginLabelTestCase(
+                    input = GpxOrigin.ROUTE_PLANNER,
+                    result = SharedRes.strings.gpx_collection_origin_route_planner to
+                        SharedRes.strings.gpx_collection_origin_route_planner_short,
+                ),
+                OriginLabelTestCase(
+                    input = GpxOrigin.BUNDLED,
+                    result = SharedRes.strings.gpx_collection_origin_bundled to
+                        SharedRes.strings.gpx_collection_origin_bundled_short,
+                ),
+            )
+
         private fun roundTripTestCases() =
             listOf(
                 RoundTripTestCase(input = listOf(WaypointType.ROUND_TRIP), result = true),

@@ -12,7 +12,17 @@ struct GpxFileCardView: View {
     let onDelete: () -> Void
 
     var body: some View {
-        Button(action: onOpen) {
+        Menu {
+            GpxFileMenuActions(
+                strings: strings,
+                isReplanVisible: file.isReplannable,
+                onOpen: onOpen,
+                onReplan: onReplan,
+                onRename: onRename,
+                onShare: onShare,
+                onDelete: onDelete
+            )
+        } label: {
             VStack(spacing: 8) {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -28,17 +38,8 @@ struct GpxFileCardView: View {
                         }
                     }
                     Spacer(minLength: 0)
-                    GpxFileOptionsMenuView(
-                        strings: strings,
-                        isReplanVisible: file.isReplannable,
-                        onReplan: onReplan,
-                        onRename: onRename,
-                        onShare: onShare,
-                        onDelete: onDelete
-                    )
                 }
-                .padding(.leading, 16)
-                .padding(.trailing, 12)
+                .padding(.horizontal, 16)
                 statsRow
                     .padding(.horizontal, 16)
                 tagRow
@@ -49,6 +50,7 @@ struct GpxFileCardView: View {
             .padding(.vertical, 14)
             .contentShape(Rectangle())
         }
+        .menuStyle(.button)
         .buttonStyle(PressFeedbackButtonStyle())
         .accessibilityIdentifier(TestTags.shared.GPX_COLLECTION_ITEM)
     }
@@ -56,15 +58,16 @@ struct GpxFileCardView: View {
     private var tagRow: some View {
         FlowLayout(spacing: 6) {
             tag(
-                icon: Image(systemName: originSystemImage).font(.system(size: 13, weight: .semibold)),
-                text: strings.get(id: originLabel),
-                foreground: Color(SharedRes.colors().onSecondary.getUIColor()),
-                background: Color(SharedRes.colors().secondary.getUIColor())
+                icon: Image(systemName: originSystemImage).font(.system(size: 12, weight: .semibold)),
+                text: strings.get(id: file.origin.toShortLabel()),
+                foreground: Color(SharedRes.colors().onPrimary.getUIColor()),
+                background: Color(SharedRes.colors().primary.getUIColor())
             )
+            .accessibilityLabel(strings.get(id: file.origin.toLabel()))
             if file.isRoundTrip {
                 tag(
                     icon: Image(systemName: "arrow.trianglehead.counterclockwise")
-                        .font(.system(size: 13, weight: .semibold)),
+                        .font(.system(size: 12, weight: .semibold)),
                     text: strings.get(id: SharedRes.strings().route_planner_round_trip),
                     foreground: Color(SharedRes.colors().onSecondary.getUIColor()),
                     background: Color(SharedRes.colors().secondary.getUIColor())
@@ -77,8 +80,8 @@ struct GpxFileCardView: View {
                         .renderingMode(.template)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 15, height: 15),
-                    text: strings.get(id: landscape.nameRes),
+                        .frame(width: 14, height: 14),
+                    text: strings.get(id: landscape.shortNameRes),
                     foreground: .white,
                     background: Color(landscape.colorRes.getUIColor())
                 )
@@ -93,31 +96,23 @@ struct GpxFileCardView: View {
         foreground: SwiftUI.Color,
         background: SwiftUI.Color
     ) -> some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 4) {
             icon
             Text(text)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .lineLimit(1)
         }
         .foregroundStyle(foreground)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
+        .padding(.horizontal, 11)
+        .padding(.vertical, 5)
         .background(Capsule().fill(background))
     }
 
     private var originSystemImage: String {
         switch file.origin {
-        case .routePlanner: return "hand.tap.fill"
-        case .bundled: return "point.topright.arrow.triangle.backward.to.point.bottomleft.scurvepath.fill"
+        case .routePlanner: return "point.topright.arrow.triangle.backward.to.point.bottomleft.scurvepath.fill"
+        case .bundled: return "mountain.2.fill"
         default: return "square.and.arrow.down.fill"
-        }
-    }
-
-    private var originLabel: StringResource {
-        switch file.origin {
-        case .routePlanner: return SharedRes.strings().gpx_collection_origin_route_planner
-        case .bundled: return SharedRes.strings().gpx_collection_origin_bundled
-        default: return SharedRes.strings().gpx_collection_origin_external
         }
     }
 

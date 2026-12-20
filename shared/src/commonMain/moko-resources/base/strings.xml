@@ -323,6 +323,10 @@
     <string name="gpx_collection_origin_external">Imported</string>
     <string name="gpx_collection_origin_route_planner">Route planner</string>
     <string name="gpx_collection_origin_bundled">HuKi route</string>
+    <string name="gpx_collection_origin_external_short">Import</string>
+    <string name="gpx_collection_origin_route_planner_short">Planner</string>
+    <string name="gpx_collection_origin_bundled_short">HuKi</string>
+    <string name="gpx_collection_action_open">Open</string>
     <string name="gpx_collection_action_rename">Rename</string>
     <string name="gpx_collection_action_replan">Replan</string>
     <string name="gpx_replan_error_title">Replanning failed</string>
