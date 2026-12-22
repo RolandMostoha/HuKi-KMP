@@ -23,6 +23,11 @@ we want. Solve for it with:
 
     python3 tools/python/generate_dark_map_lut.py --solve '#6BBA6F'
 
+The hiking layer's jel sign stacks are painted through an inverse table of the LUT in dark Outdoors,
+`OutdoorsColorTheme.DARK_MAP_INVERSE_LUT_BASE64`. Regenerate it whenever the LUT changes with:
+
+    python3 tools/python/generate_dark_map_lut.py --inverse-lut
+
 `OutdoorsDarkStyle.kt` recolors a few style layers the same way; print its paint constants with:
 
     python3 tools/python/generate_dark_map_lut.py --outdoors-paints
@@ -110,6 +115,13 @@ COLORED_INK_GREEN_HUES = (60, 140)
 COLORED_INK_GREEN_FEATHER = 15
 COLORED_INK_TARGET = 0.76
 COLORED_INK_SATURATION_SCALE = 0.6
+# Pure ink: fully saturated mid-lightness colours pass through ungraded. The base style barely uses
+# them, while overlay artwork (the hiking layer's jel signs) can't opt out of the theme and would
+# otherwise lose its colours; painted through the inverse LUT it now lands on them exactly.
+PURE_INK_MIN_SATURATION = 0.80
+PURE_INK_FULL_SATURATION = 0.92
+PURE_INK_LIGHTNESS = (0.18, 0.62)
+PURE_INK_LIGHTNESS_FEATHER = 0.06
 
 
 # POI and peak labels (hsl(340, 10%, 38%)) and the POI icon discs (about hsl(330, 9%, 50%)) are a
@@ -147,7 +159,22 @@ def grey_inkiness(hue, saturation, lightness):
     return in_band * tinted * dark_enough
 
 
+def pure_inkiness(saturation, lightness):
+    low, high = PURE_INK_LIGHTNESS
+    in_band = smoothstep(low - PURE_INK_LIGHTNESS_FEATHER, low, lightness) * (
+        1 - smoothstep(high, high + PURE_INK_LIGHTNESS_FEATHER, lightness)
+    )
+    return smoothstep(PURE_INK_MIN_SATURATION, PURE_INK_FULL_SATURATION, saturation) * in_band
+
+
 def darken(r, g, b):
+    graded = grade(r, g, b)
+    hue, saturation, lightness = rgb_to_hsl(r, g, b)
+    pure = pure_inkiness(saturation, lightness)
+    return tuple(out * (1 - pure) + source * pure for out, source in zip(graded, (r, g, b)))
+
+
+def grade(r, g, b):
     hue, saturation, lightness = rgb_to_hsl(r, g, b)
 
     # 1 for black input, falling to 0 at DARK_INK_PIVOT and above.
@@ -295,6 +322,47 @@ def solve(target):
     return best[1], best[2]
 
 
+INVERSE_SIZE = 17
+INVERSE_SWEEP_STEP = 5
+
+
+def build_inverse_lut():
+    """For every colour of a 17^3 grid, the source colour `darken` grades closest to it.
+
+    Images can't opt out of the colour theme, so the app paints its map icons through this table in
+    dark Outdoors. One forward sweep of the cube, bucketed by graded colour, then each grid point takes
+    the best source in its own and the neighbouring buckets; targets outside the LUT's gamut walk out
+    to the nearest bucket that has one. Returns r, g, b bytes, blue fastest: ((r * 17) + g) * 17 + b.
+    """
+    cell = 255 / (INVERSE_SIZE - 1)
+    buckets = {}
+    for r in range(0, 256, INVERSE_SWEEP_STEP):
+        for g in range(0, 256, INVERSE_SWEEP_STEP):
+            for b in range(0, 256, INVERSE_SWEEP_STEP):
+                graded = darken(r / 255, g / 255, b / 255)
+                key = tuple(round(channel * 255 / cell) for channel in graded)
+                buckets.setdefault(key, []).append(((r, g, b), graded))
+
+    table = bytearray()
+    for tr in range(INVERSE_SIZE):
+        for tg in range(INVERSE_SIZE):
+            for tb in range(INVERSE_SIZE):
+                target = (tr * cell / 255, tg * cell / 255, tb * cell / 255)
+                best = None
+                radius = 1
+                while best is None:
+                    for dr in range(-radius, radius + 1):
+                        for dg in range(-radius, radius + 1):
+                            for db in range(-radius, radius + 1):
+                                for source, graded in buckets.get((tr + dr, tg + dg, tb + db), ()):
+                                    distance = sum((graded[i] - target[i]) ** 2 for i in range(3))
+                                    if best is None or distance < best[0]:
+                                        best = (distance, source)
+                    radius += 1
+                table.extend(best[1])
+    return bytes(table)
+
+
 # The colours OutdoorsDarkStyle.kt's paints render as; `--outdoors-paints` solves them into its constants.
 OUTDOORS_DARK_TARGETS = {
     "ROAD_FILL": "#3d4047",
@@ -316,6 +384,8 @@ if __name__ == "__main__":
         for name, target in OUTDOORS_DARK_TARGETS.items():
             source, _ = solve(parse_hex(target))
             print(f'    private const val {name} = "{format_hex(tuple(c / 255 for c in source))}"')
+    elif len(sys.argv) == 2 and sys.argv[1] == "--inverse-lut":
+        print(base64.b64encode(build_inverse_lut()).decode("ascii"))
     elif len(sys.argv) == 3 and sys.argv[1] == "--solve":
         wanted = parse_hex(sys.argv[2])
         source, graded = solve(wanted)

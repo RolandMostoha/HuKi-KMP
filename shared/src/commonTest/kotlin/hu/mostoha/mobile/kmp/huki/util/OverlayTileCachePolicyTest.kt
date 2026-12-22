@@ -19,7 +19,6 @@ class OverlayTileCachePolicyTest {
     }
 
     companion object {
-        private const val TILE_URL = "https://b.tile.openstreetmap.hu/tt/15/18011/11536.png"
         private const val FREEMAP_TILE_URL = "https://outdoor.tiles.freemap.sk/o/hiking/14/9108/5614"
         private const val MAX_AGE_14_DAYS = "max-age=1209600"
         private val SERVER_HEADERS = mapOf("etag" to "\"52b-65e6d6ccbb680\"")
@@ -27,37 +26,37 @@ class OverlayTileCachePolicyTest {
         fun testCases() =
             listOf(
                 TestCase(
-                    url = TILE_URL,
+                    url = FREEMAP_TILE_URL,
                     code = 200,
                     headers = SERVER_HEADERS,
                     result = SERVER_HEADERS + ("cache-control" to MAX_AGE_14_DAYS),
                 ),
                 TestCase(
-                    url = TILE_URL,
+                    url = FREEMAP_TILE_URL,
                     code = 304,
                     headers = SERVER_HEADERS,
                     result = SERVER_HEADERS + ("cache-control" to MAX_AGE_14_DAYS),
                 ),
                 TestCase(
-                    url = TILE_URL,
+                    url = FREEMAP_TILE_URL,
                     code = 404,
                     headers = SERVER_HEADERS,
                     result = null,
                 ),
                 TestCase(
-                    url = TILE_URL,
+                    url = FREEMAP_TILE_URL,
                     code = 200,
                     headers = mapOf("Cache-Control" to "max-age=60"),
                     result = null,
                 ),
                 TestCase(
-                    url = TILE_URL,
+                    url = FREEMAP_TILE_URL,
                     code = 200,
                     headers = mapOf("Expires" to "Wed, 18 Nov 2026 05:00:00 GMT"),
                     result = null,
                 ),
                 TestCase(
-                    url = "https://a.tile.openstreetmap.hu/ttszin/15/18011/11536.png",
+                    url = "https://tile.waymarkedtrails.org/cycling/15/18011/11536.png",
                     code = 200,
                     headers = SERVER_HEADERS,
                     result = null,

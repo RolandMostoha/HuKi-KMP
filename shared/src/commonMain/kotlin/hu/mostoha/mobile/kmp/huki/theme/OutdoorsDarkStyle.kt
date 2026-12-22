@@ -26,15 +26,15 @@ object OutdoorsDarkStyle {
     private const val HILLSHADE_LAYER_ID = "hillshade"
     private const val SYMBOL_LAYER_TYPE = "symbol"
 
-    private const val ROAD_FILL = "#86899c"
+private const val ROAD_FILL = "#86899c"
     private const val ROAD_FILL_MINOR = "#939d9e"
     private const val ROAD_CASING = "#fffdfd"
     private const val MOTORWAY = "#e89160"
-    private const val TRUNK = "#e9c761"
+    private const val TRUNK = "#ebc35f"
     private const val PATH_CASING = "#666d7d"
     private const val RAIL = "#5a606e"
     private const val RAIL_LOW_ZOOM = "#8c9c77"
-    private const val WATER_LABEL = "#004784"
+    private const val WATER_LABEL = "#41a8ec"
     private const val HILLSHADE_SHADOW = "#fffdfd"
     private const val HILLSHADE_HIGHLIGHT = "#424d60"
 

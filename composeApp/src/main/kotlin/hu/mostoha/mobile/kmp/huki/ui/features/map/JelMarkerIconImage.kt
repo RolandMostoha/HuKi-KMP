@@ -33,9 +33,10 @@ private class JelMarkerPainter(
 
     override fun DrawScope.onDraw() {
         with(background) { draw(size) }
-        val symbolSize = size.minDimension * SharedDimens.GPX_JEL_SYMBOL_MARKER_RATIO.toFloat()
-        translate(left = (size.width - symbolSize) / 2, top = (size.height - symbolSize) / 2) {
-            with(symbol) { draw(Size(symbolSize, symbolSize)) }
+        val symbolHeight = size.minDimension * SharedDimens.GPX_JEL_SYMBOL_MARKER_RATIO.toFloat()
+        val symbolWidth = symbolHeight * symbol.intrinsicSize.width / symbol.intrinsicSize.height
+        translate(left = (size.width - symbolWidth) / 2, top = (size.height - symbolHeight) / 2) {
+            with(symbol) { draw(Size(symbolWidth, symbolHeight)) }
         }
     }
 }

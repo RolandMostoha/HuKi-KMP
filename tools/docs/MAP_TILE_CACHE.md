@@ -13,7 +13,7 @@
 
 - The server tells how long a tile stays fresh with a `Cache-Control: max-age` header.
 - After that, the app asks "has it changed?" (ETag). The server answers "not modified" or sends the new tile.
-- `tile.openstreetmap.hu/tt` sends no `Cache-Control`, so Mapbox re-checked every tile on every view.
+- `outdoor.tiles.freemap.sk` sends `Cache-Control: no-cache`, so Mapbox would re-check every tile on every view.
 
 ## What we needed to do
 
@@ -22,7 +22,7 @@
 - Mapnik base map (`tile.openstreetmap.org`): nothing, it sends `Cache-Control: max-age` (~1 day) with a week of `stale-while-revalidate`.
 - OpenTopo base map (`tile.opentopomap.org`): nothing, it sends `Cache-Control: max-age=604800` (7 days).
 - Bike routes layer (`tile.waymarkedtrails.org/cycling`): nothing, it sends `Expires` (3 hours).
-- Hiking layer (`tile.openstreetmap.hu/tt`): add `Cache-Control` to simulate expiration dates
-- Freemap trails layer (`outdoor.tiles.freemap.sk/o/hiking`): it sends `Cache-Control: no-cache`, which is replaced by the same 14 days
+- Hiking layer (HuKi-Tiles Mapbox tileset): nothing, Mapbox sends `Cache-Control: max-age=43200` (12 hours) with an `ETag`.
+- Freemap trails layer (`outdoor.tiles.freemap.sk/o/hiking`): it sends `Cache-Control: no-cache`, which is replaced by 14 days
 - Fix: `TileHttpInterceptor` (Android + iOS) adds `Cache-Control: max-age` of 14 days
   - A server lifetime wins: `Expires`, a non-zero `max-age` / `s-maxage` or `no-store`. Any other `Cache-Control` (`no-cache`, `must-revalidate`, `max-age=0`) is replaced.

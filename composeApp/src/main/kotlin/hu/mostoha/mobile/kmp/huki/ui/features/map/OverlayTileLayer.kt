@@ -11,23 +11,24 @@ import com.mapbox.maps.extension.compose.style.layers.generated.RasterLayer
 import com.mapbox.maps.extension.compose.style.sources.generated.rememberRasterSourceState
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.OverlayLayer
+import hu.mostoha.mobile.kmp.huki.model.domain.RasterOverlay
 import hu.mostoha.mobile.kmp.huki.theme.MapLighting
 
 @Composable
 @MapboxMapComposable
-fun OverlayTileLayer(overlay: OverlayLayer, tileScale: MapTileScale) {
+fun OverlayTileLayer(overlay: OverlayLayer, raster: RasterOverlay, tileScale: MapTileScale) {
     val sourceId = overlay.sourceId(tileScale)
     key(sourceId) {
         RasterLayer(
             layerId = sourceId,
             sourceState = rememberRasterSourceState(sourceId = sourceId) {
-                tileSize = LongValue(overlay.scaledTileSize(tileScale))
-                tiles = StringListValue(overlay.scaledTiles(tileScale))
-                minZoom = LongValue(overlay.minZoom)
-                maxZoom = LongValue(overlay.maxZoom)
-                prefetchZoomDelta = LongValue(overlay.prefetchZoomDelta)
-                maxOverscaleFactorForParentTiles = LongValue(overlay.maxOverscaleFactorForParentTiles)
-                overlay.attribution?.let { attribution = StringValue(it) }
+                tileSize = LongValue(raster.scaledTileSize(tileScale))
+                tiles = StringListValue(raster.scaledTiles(tileScale))
+                minZoom = LongValue(raster.minZoom)
+                maxZoom = LongValue(raster.maxZoom)
+                prefetchZoomDelta = LongValue(raster.prefetchZoomDelta)
+                maxOverscaleFactorForParentTiles = LongValue(raster.maxOverscaleFactorForParentTiles)
+                raster.attribution?.let { attribution = StringValue(it) }
             },
         ) {
             rasterEmissiveStrength = DoubleValue(MapLighting.OVERLAY_EMISSIVE_STRENGTH)
@@ -37,9 +38,21 @@ fun OverlayTileLayer(overlay: OverlayLayer, tileScale: MapTileScale) {
 
 @Composable
 @MapboxMapComposable
-fun OverlayTileLayers(overlays: List<OverlayLayer>, tileScale: MapTileScale) {
+fun OverlayTileLayers(
+    overlays: List<OverlayLayer>,
+    tileScale: MapTileScale,
+    isDarkMap: Boolean = false,
+    isDarkOutdoors: Boolean = false,
+) {
     // A layer added later is placed at the anchor, not after its siblings, so all are re-added to keep the order
     key(overlays) {
-        overlays.forEach { overlay -> OverlayTileLayer(overlay, tileScale) }
+        overlays.forEach { overlay ->
+            val raster = overlay.raster
+            if (raster != null) {
+                OverlayTileLayer(overlay, raster, tileScale)
+            } else {
+                HikingVectorLayer(isDarkMap, isDarkOutdoors)
+            }
+        }
     }
 }

@@ -64,7 +64,7 @@ class OutdoorsDarkStyleTest {
                 TestCase(
                     layerId = "water-line-label",
                     input = "[\"match\",[\"get\",\"class\"],\"sea\",\"hsl(205, 71%, 90%)\",\"hsl(205, 43%, 90%)\"]",
-                    result = "[\"match\",[\"get\",\"class\"],\"sea\",\"rgba(0, 71, 132, 1.0)\",\"rgba(0, 71, 132, 1.0)\"]",
+                    result = "[\"match\",[\"get\",\"class\"],\"sea\",\"rgba(65, 168, 236, 1.0)\",\"rgba(65, 168, 236, 1.0)\"]",
                 ),
                 TestCase(
                     layerId = "hillshade",

@@ -6,6 +6,7 @@ struct OverlaysMapContent: MapContent {
     let baseLayer: Shared.BaseLayer
     let overlays: [OverlayLayer]
     let tileScale: MapTileScale
+    let isDarkMode: Bool
 
     private let outdoorsSlotId = "overlays-slot"
 
@@ -16,7 +17,11 @@ struct OverlaysMapContent: MapContent {
     var body: some MapContent {
         let scaledOverlays = scaledOverlays
         ForEvery(scaledOverlays) { scaled in
-            source(scaled)
+            if let raster = scaled.overlay.raster {
+                source(scaled, raster: raster)
+            } else {
+                HikingVectorMapContent.source()
+            }
         }
         if baseLayer == .outdoors && !overlays.isEmpty {
             // Classic styles have no slots, and only a slot layer can be placed at a custom position.
@@ -29,29 +34,37 @@ struct OverlaysMapContent: MapContent {
         ForEvery(scaledOverlays) { scaled in
             switch baseLayer {
             case .outdoors:
-                rasterLayer(scaled, id: "\(scaled.id)-outdoors-\(order)")
-                    .slot(Slot(stringLiteral: outdoorsSlotId))
+                overlayLayer(scaled, id: "\(scaled.id)-outdoors-\(order)", slot: Slot(stringLiteral: outdoorsSlotId))
             case .tuhu, .mapnik, .openTopo:
-                rasterLayer(scaled, id: "\(scaled.id)-\(baseLayer.rasterBaseMap?.id ?? "raster")-\(order)")
+                overlayLayer(scaled, id: "\(scaled.id)-\(baseLayer.rasterBaseMap?.id ?? "raster")-\(order)", slot: nil)
             default:
-                rasterLayer(scaled, id: "\(scaled.id)-middle-\(order)")
-                    .slot(.middle)
+                overlayLayer(scaled, id: "\(scaled.id)-middle-\(order)", slot: .middle)
             }
         }
     }
 
-    private func source(_ scaled: ScaledOverlay) -> RasterSource {
-        let overlay = scaled.overlay
+    private func source(_ scaled: ScaledOverlay, raster: RasterOverlay) -> RasterSource {
         var source = RasterSource(id: scaled.id)
-            .tiles(overlay.scaledTiles(tileScale: scaled.tileScale))
-            .tileSize(Double(overlay.scaledTileSize(tileScale: scaled.tileScale)))
-            .minzoom(Double(overlay.minZoom))
-            .maxzoom(Double(overlay.maxZoom))
-            .prefetchZoomDelta(Double(overlay.prefetchZoomDelta))
-            .maxOverscaleFactorForParentTiles(Double(overlay.maxOverscaleFactorForParentTiles))
+            .tiles(raster.scaledTiles(tileScale: scaled.tileScale))
+            .tileSize(Double(raster.scaledTileSize(tileScale: scaled.tileScale)))
+            .minzoom(Double(raster.minZoom))
+            .maxzoom(Double(raster.maxZoom))
+            .prefetchZoomDelta(Double(raster.prefetchZoomDelta))
+            .maxOverscaleFactorForParentTiles(Double(raster.maxOverscaleFactorForParentTiles))
         // RasterSource has no attribution modifier
-        source.attribution = overlay.attribution
+        source.attribution = raster.attribution
         return source
+    }
+
+    @MapContentBuilder
+    private func overlayLayer(_ scaled: ScaledOverlay, id: String, slot: Slot?) -> some MapContent {
+        if scaled.overlay.raster == nil {
+            HikingVectorMapContent(idSuffix: "-" + id, slot: slot, isDarkOutdoors: isDarkMode && baseLayer == .outdoors,
+                                   isDarkMap: isDarkMode && baseLayer.rasterBaseMap == nil)
+        } else {
+            rasterLayer(scaled, id: id)
+                .slot(slot)
+        }
     }
 
     private func rasterLayer(_ scaled: ScaledOverlay, id: String) -> RasterLayer {

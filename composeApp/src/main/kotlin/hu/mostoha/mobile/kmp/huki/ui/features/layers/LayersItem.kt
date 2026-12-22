@@ -229,7 +229,7 @@ private fun LayersItemCheckmarkPreview() {
     HuKiTheme {
         LayersItem(
             title = "Hiking Trails",
-            provider = "openstreetmap.hu",
+            provider = "HuKi-Tiles",
             imageRes = SharedRes.images.ic_layers_hiking.drawableResId,
             selected = true,
             showCheckmark = true,

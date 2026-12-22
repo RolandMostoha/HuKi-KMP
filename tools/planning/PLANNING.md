@@ -215,7 +215,6 @@ Decision: manual prompt + readable `huki.hu/route` link first (Phase 1A PoC → 
 | Status | Phase | Task                                                                                                        |
 |--------|-------|-------------------------------------------------------------------------------------------------------------|
 | `[ ]`  | 1B    | Better example text                                                                                         |
-| `[ ]`  | 1B    | Better example text                                                                                         |
 | `[ ]`  | 1B    | iOS: read the clipboard once the scene is `.active`, cold start link wins over session restore / What's New |
 | `[ ]`  | 1B    | Validation (near Hungary, swapped lat/lon), web page at `huki.hu/route-planner/import`                      |
 | `[ ]`  | 1B    | Analytics, Crashlytics, Maestro E2E, state restoration of an imported plan                                  |
@@ -229,19 +228,21 @@ Decision: manual prompt + readable `huki.hu/route` link first (Phase 1A PoC → 
 
 - Actual tile server is "https://a.tile.openstreetmap.hu/tt/{z}/{x}/{y}.png"
 - The main idea is to host our own tile server for hiking layer and switch from actual
+- Mapbox Tile Server format, MTS
 - Hiking layer can be downloaded from: https://data2.openstreetmap.hu/index.php
 - TuraReteg.sqlitedb, ttszin.zip, tt.zip etc. ![hiking_layer_downloads.png](images/hiking_layer_downloads.png)
-- Create a tile server based on the tile PNGs
+- Create a vector tile server based on the tile PNGs
 - Set periodic sync for the tiles e.g. 2 weeks
-- Check validity of the idea - can this improve the app? better response times? better caching? more reliable? cost? cloud setup? google vs AWS?
 
-| Goal                   | Gain       | Why                                                                                                                                                                         |
-|------------------------|------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Caching                | None       | Already solved by `TileHttpInterceptor`. Own server could set `Cache-Control` itself and drop the interceptor.                                                              |
-| Response time          | Medium     | Current server: HTTP/1.1, TLS 1.2, no HTTP/3, ~130 ms per tile. On weak trail signal the extra round trips add seconds to first loads. No gain offline or for cached tiles. |
-| Reliability            | Big        | Today the layer depends on a single volunteer server (Ubuntu 16.04). If it goes down, the main feature breaks.                                                              |
-| Load on the volunteers | Big        | All HuKi traffic moves off their server.                                                                                                                                    |
-| Offline mode           | Big, later | Own copy of the full layer (`tt.zip` is 371 MB) makes "download the hiking layer for Hungary" possible.                                                                     |
+[VECTOR_HIKING_LAYER.md](docs/VECTOR_HIKING_LAYER.md)
+
+| Status | Scope  | Task                                                                           |
+|--------|--------|--------------------------------------------------------------------------------|
+| `[x]`  | Layers | Wire HuKi-Tiles to both platforms                                              |
+| `[x]`  | Layers | Remove tt leftovers                                                            |
+| `[ ]`  | Layers | User settings for hiking layer in Layer Settings sheet ![img_6.png](img_6.png) |
+| `[ ]`  | Layers | Tappable trails                                                                |
+| `[ ]`  | Layers | Publish prod version of HuKi-Tiles                                             |
 
 ### FEATURE: Favorite POIs
 

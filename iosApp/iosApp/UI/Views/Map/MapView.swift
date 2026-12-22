@@ -76,7 +76,8 @@ struct MapView: View {
                     }
                     OverlaysMapContent(baseLayer: uiState.mapUiState.baseLayer,
                                        overlays: uiState.mapUiState.visibleOverlays,
-                                       tileScale: uiState.mapUiState.tileScale)
+                                       tileScale: uiState.mapUiState.tileScale,
+                                       isDarkMode: isDarkMode)
                     if let okt = uiState.mapUiState.okt {
                         OktMapContent(
                             strings: strings,
@@ -173,6 +174,7 @@ struct MapView: View {
                         handleMapEffects(effect, proxy: proxy)
                     }
                 }
+                .task(id: proxy.map != nil) { await addJelStackImagesOnDemand(map: proxy.map) }
                 .task(id: proxy.map != nil) {
                     // Retries once the map is created, otherwise the compass would never track the bearing.
                     guard let map = proxy.map else { return }

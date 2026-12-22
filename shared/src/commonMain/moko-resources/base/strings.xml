@@ -285,11 +285,11 @@
     <string name="settings_map_label_scale_description">Size of labels, trails and maps</string>
     <string name="map_label_scale_percent">%d%%</string>
     <string name="map_text_size_title">Text size for vector layers</string>
-    <string name="map_text_size_info">Mapbox Outdoors, Standard, Satellite</string>
+    <string name="map_text_size_info">Mapbox Outdoors, Standard, Satellite, Hiking Trails</string>
     <string name="map_tile_scale_title">Trails and maps for raster layers</string>
     <string name="map_tile_scale_normal">Normal (1×)</string>
     <string name="map_tile_scale_large">Large (2×)</string>
-    <string name="map_tile_scale_info">HU &amp; EU Hiking Trails, Bike Routes, TuHu, Mapnik, OpenTopo</string>
+    <string name="map_tile_scale_info">EU Hiking Trails, Bike Routes, TuHu, Mapnik, OpenTopo</string>
     <string name="settings_section_gpx">GPX routes</string>
     <string name="settings_gpx_distances_title">Waypoint distances</string>
     <string name="settings_gpx_distances_description">Show distance and travel time to waypoints when opening a GPX</string>

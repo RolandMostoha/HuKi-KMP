@@ -132,7 +132,8 @@ struct GpxDetailsSheetView: View {
                     if let jelSymbol = gpxDetails.jelSymbol {
                         Image(uiImage: jelSymbol.icon.toUIImage()!)
                             .resizable()
-                            .frame(width: Dimens.gpxDetailsJelSymbolSize, height: Dimens.gpxDetailsJelSymbolSize)
+                            .scaledToFit()
+                            .frame(height: Dimens.gpxDetailsJelSymbolSize)
                             .accessibilityHidden(true)
                     }
                     Text(gpxDetails.title ?? gpxDetails.fileName)

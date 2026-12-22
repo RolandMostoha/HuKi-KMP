@@ -6,11 +6,11 @@ import kotlin.test.Test
 class OverlayLayerTest {
 
     @Test
-    fun `Given overlays and tile scales - When scaled - Then large doubles the tile size and uses the sharper tiles if any`() {
+    fun `Given overlays and tile scales - When scaled - Then large doubles raster tile sizes and uses the sharper tiles if any`() {
         testCases().forEach { testCase ->
             val actual = ScaledOverlay(
-                tileSize = testCase.overlay.scaledTileSize(testCase.tileScale),
-                tiles = testCase.overlay.scaledTiles(testCase.tileScale),
+                tileSize = testCase.overlay.raster?.scaledTileSize(testCase.tileScale),
+                tiles = testCase.overlay.raster?.scaledTiles(testCase.tileScale),
                 sourceId = testCase.overlay.sourceId(testCase.tileScale),
             )
 
@@ -19,8 +19,8 @@ class OverlayLayerTest {
     }
 
     private data class ScaledOverlay(
-        val tileSize: Long,
-        val tiles: List<String>,
+        val tileSize: Long?,
+        val tiles: List<String>?,
         val sourceId: String,
     )
 
@@ -49,20 +49,12 @@ class OverlayLayerTest {
                 TestCase(
                     overlay = OverlayLayer.TURISTAUTAK,
                     tileScale = MapTileScale.NORMAL,
-                    result = ScaledOverlay(
-                        tileSize = 256,
-                        tiles = OverlayLayer.TURISTAUTAK.tiles,
-                        sourceId = "turistautak",
-                    ),
+                    result = ScaledOverlay(tileSize = null, tiles = null, sourceId = "turistautak"),
                 ),
                 TestCase(
                     overlay = OverlayLayer.TURISTAUTAK,
                     tileScale = MapTileScale.LARGE,
-                    result = ScaledOverlay(
-                        tileSize = 512,
-                        tiles = OverlayLayer.TURISTAUTAK.tiles,
-                        sourceId = "turistautak-512",
-                    ),
+                    result = ScaledOverlay(tileSize = null, tiles = null, sourceId = "turistautak"),
                 ),
             )
     }

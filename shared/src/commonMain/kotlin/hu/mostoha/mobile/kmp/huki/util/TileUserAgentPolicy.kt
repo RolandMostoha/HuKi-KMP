@@ -14,7 +14,7 @@ object TileUserAgentPolicy {
     val userAgent by lazy { "HuKi/${WhatsNewContent.currentVersion} ($platformName; +https://huki.hu)" }
 
     private val urlPrefixes: List<String> by lazy {
-        (OverlayLayer.entries.flatMap { it.allTiles } + BaseLayer.entries.flatMap { it.rasterBaseMap?.tiles.orEmpty() })
+        (OverlayLayer.entries.flatMap { it.raster?.allTiles.orEmpty() } + BaseLayer.entries.flatMap { it.rasterBaseMap?.tiles.orEmpty() })
             .map { it.substringBefore("{") }
     }
 

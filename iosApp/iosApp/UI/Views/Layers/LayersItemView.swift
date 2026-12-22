@@ -117,7 +117,7 @@ struct LayersItemView: View {
     HStack {
         LayersItemView(
             title: "Hiking Trails",
-            provider: "openstreetmap.hu",
+            provider: "HuKi-Tiles",
             image: SharedRes.images().ic_layers_hiking.toUIImage()!,
             selected: true,
             showsCheckmark: true,

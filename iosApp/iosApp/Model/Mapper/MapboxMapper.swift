@@ -135,17 +135,18 @@ extension JelSymbol {
         let backgroundImage = background.appearanceImage(for: colorScheme)
         let symbolImage = icon.toUIImage()!
         let size = backgroundImage.size
-        let symbolSide = min(size.width, size.height) * SharedDimens.shared.GPX_JEL_SYMBOL_MARKER_RATIO
+        let symbolHeight = min(size.width, size.height) * SharedDimens.shared.GPX_JEL_SYMBOL_MARKER_RATIO
+        let symbolWidth = symbolHeight * symbolImage.size.width / symbolImage.size.height
         let format = UIGraphicsImageRendererFormat()
         format.scale = backgroundImage.scale
         let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in
             backgroundImage.draw(in: CGRect(origin: .zero, size: size))
             symbolImage.draw(
                 in: CGRect(
-                    x: (size.width - symbolSide) / 2,
-                    y: (size.height - symbolSide) / 2,
-                    width: symbolSide,
-                    height: symbolSide
+                    x: (size.width - symbolWidth) / 2,
+                    y: (size.height - symbolHeight) / 2,
+                    width: symbolWidth,
+                    height: symbolHeight
                 )
             )
         }

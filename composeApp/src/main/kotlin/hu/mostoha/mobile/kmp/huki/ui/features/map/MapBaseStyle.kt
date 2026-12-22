@@ -35,7 +35,7 @@ fun MapBaseStyle(
 ) {
     val lightPreset = if (isDarkMode) LightPresetValue.NIGHT else LightPresetValue.DAY
     val overlaySlotContent: MapSlotContent? = if (overlays.isNotEmpty()) {
-        { OverlayTileLayers(overlays, tileScale) }
+        { OverlayTileLayers(overlays, tileScale, isDarkMap = isDarkMode) }
     } else {
         null
     }
@@ -47,11 +47,16 @@ fun MapBaseStyle(
 
             GenericStyle(
                 style = Style.OUTDOORS,
-                layerPositionedContent = remember(overlays, tileScale) {
+                layerPositionedContent = remember(overlays, tileScale, isDarkMode) {
                     layerPositionedContent {
                         if (overlays.isNotEmpty()) {
                             belowLayer(MapConstants.OUTDOORS_HIKING_LAYER_BELOW_ID) {
-                                OverlayTileLayers(overlays, tileScale)
+                                OverlayTileLayers(
+                                    overlays,
+                                    tileScale,
+                                    isDarkMap = isDarkMode,
+                                    isDarkOutdoors = isDarkMode,
+                                )
                             }
                         }
                     }

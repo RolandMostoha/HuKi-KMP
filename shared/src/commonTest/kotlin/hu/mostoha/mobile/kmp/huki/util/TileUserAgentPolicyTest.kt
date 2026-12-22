@@ -21,7 +21,7 @@ class TileUserAgentPolicyTest {
         fun testCases() =
             listOf(
                 TestCase(
-                    url = "https://b.tile.openstreetmap.hu/tt/15/18011/11536.png",
+                    url = "https://tile.waymarkedtrails.org/cycling/14/9108/5614.png",
                     headers = REQUEST_HEADERS,
                     result = REQUEST_HEADERS + ("user-agent" to USER_AGENT),
                 ),
@@ -61,7 +61,7 @@ class TileUserAgentPolicyTest {
                     result = null,
                 ),
                 TestCase(
-                    url = "https://a.tile.openstreetmap.hu/ttszin/15/18011/11536.png",
+                    url = "https://tile.waymarkedtrails.org/hiking/15/18011/11536.png",
                     headers = REQUEST_HEADERS,
                     result = null,
                 ),

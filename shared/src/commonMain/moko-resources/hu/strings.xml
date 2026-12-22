@@ -285,11 +285,11 @@
     <string name="settings_map_label_scale_description">Feliratok és térkép mérete</string>
     <string name="map_label_scale_percent">%d%%</string>
     <string name="map_text_size_title">Feliratok mérete a vektoros rétegeken</string>
-    <string name="map_text_size_info">Mapbox Természet, Általános, Műhold</string>
+    <string name="map_text_size_info">Mapbox Természet, Általános, Műhold, Túraútvonalak</string>
     <string name="map_tile_scale_title">Térkép nagyítása a raszteres rétegekben</string>
     <string name="map_tile_scale_normal">Normál (1×)</string>
     <string name="map_tile_scale_large">Nagy (2×)</string>
-    <string name="map_tile_scale_info">HU &amp; EU Túraútvonalak, Kerékpárutak, TuHu, Mapnik, OpenTopo</string>
+    <string name="map_tile_scale_info">EU Túraútvonalak, Kerékpárutak, TuHu, Mapnik, OpenTopo</string>
     <string name="settings_section_gpx">GPX útvonalak</string>
     <string name="settings_gpx_distances_title">Állomások távolságai</string>
     <string name="settings_gpx_distances_description">Mutasd az állomások távolságát és menetidejét GPX megnyitásakor</string>
