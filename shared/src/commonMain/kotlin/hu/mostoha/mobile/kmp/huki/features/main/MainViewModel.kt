@@ -485,6 +485,7 @@ class MainViewModel(
     }
 
     private fun showSheet(sheet: Sheet) {
+        markWhatsNewSeenOnClose(nextSheet = sheet)
         cancelPlaceDetailsLoad()
         gpxLayerMenuJob?.cancel()
         _uiState.update { uiState ->
@@ -501,6 +502,7 @@ class MainViewModel(
 
     private fun hideSheet(swipedSheet: Sheet? = null) {
         if (swipedSheet != null && _uiState.value.sheet != swipedSheet) return
+        markWhatsNewSeenOnClose(nextSheet = null)
         if (swipedSheet == Sheet.PlaceDetails) clearRouteStops()
         cancelPlaceDetailsLoad()
         gpxLayerMenuJob?.cancel()
@@ -1065,9 +1067,17 @@ class MainViewModel(
         viewModelScope.launch {
             if (whatsNewRepository.shouldShowWhatsNew()) {
                 showSheet(Sheet.WhatsNew(whatsNewRepository.currentWhatsNew))
-                whatsNewRepository.markCurrentWhatsNewSeen()
             }
         }
+    }
+
+    /**
+     * Seen only once closed: Android relaunches the screen right after an app update, which would drop a sheet
+     * marked seen on show unread.
+     */
+    private fun markWhatsNewSeenOnClose(nextSheet: Sheet?) {
+        if (_uiState.value.sheet !is Sheet.WhatsNew || nextSheet is Sheet.WhatsNew) return
+        viewModelScope.launch { whatsNewRepository.markCurrentWhatsNewSeen() }
     }
 
     private fun observeIncomingLinks() {

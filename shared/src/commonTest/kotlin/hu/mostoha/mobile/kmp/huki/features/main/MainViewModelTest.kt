@@ -3518,6 +3518,66 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `Given whats new to show - When init - Then whats new is shown but not marked seen`() {
+        runTest {
+            everySuspend { whatsNewRepository.shouldShowWhatsNew() } returns true
+            every { whatsNewRepository.currentWhatsNew } returns WhatsNewContent.toCurrentWhatsNew()
+
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.uiState.value.sheet shouldBe Sheet.WhatsNew(WhatsNewContent.toCurrentWhatsNew())
+            verifySuspend(VerifyMode.not) { whatsNewRepository.markCurrentWhatsNewSeen() }
+        }
+    }
+
+    @Test
+    fun `Given whats new shown - When SheetDismissed - Then whats new is marked seen`() {
+        runTest {
+            everySuspend { whatsNewRepository.shouldShowWhatsNew() } returns true
+            every { whatsNewRepository.currentWhatsNew } returns WhatsNewContent.toCurrentWhatsNew()
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MainUiEvents.SheetDismissed)
+            advanceUntilIdle()
+
+            viewModel.uiState.value.sheet shouldBe null
+            verifySuspend(VerifyMode.exactly(1)) { whatsNewRepository.markCurrentWhatsNewSeen() }
+        }
+    }
+
+    @Test
+    fun `Given whats new shown - When SheetSwipeDismissed - Then whats new is marked seen`() {
+        runTest {
+            everySuspend { whatsNewRepository.shouldShowWhatsNew() } returns true
+            every { whatsNewRepository.currentWhatsNew } returns WhatsNewContent.toCurrentWhatsNew()
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MainUiEvents.SheetSwipeDismissed(Sheet.WhatsNew(WhatsNewContent.toCurrentWhatsNew())))
+            advanceUntilIdle()
+
+            verifySuspend(VerifyMode.exactly(1)) { whatsNewRepository.markCurrentWhatsNewSeen() }
+        }
+    }
+
+    @Test
+    fun `Given whats new shown - When another sheet opens - Then whats new is marked seen`() {
+        runTest {
+            everySuspend { whatsNewRepository.shouldShowWhatsNew() } returns true
+            every { whatsNewRepository.currentWhatsNew } returns WhatsNewContent.toCurrentWhatsNew()
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MainUiEvents.SearchClicked)
+            advanceUntilIdle()
+
+            verifySuspend(VerifyMode.exactly(1)) { whatsNewRepository.markCurrentWhatsNewSeen() }
+        }
+    }
+
+    @Test
     fun `Given search sheet opened - When onEvent - Then search screen view is logged`() {
         runTest {
             val viewModel = createViewModel(grantedPermission = true)
