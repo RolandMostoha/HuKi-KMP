@@ -8,6 +8,7 @@ struct MapLabelScaleSheetView: View {
     let onFactorChanged: (Float) -> Void
     let onFactorCommitted: (Float) -> Void
     let onTileScaleSelected: (MapTileScale) -> Void
+    let onHikingLayerClick: () -> Void
     let onDismissRequest: () -> Void
     /// A floating sheet has no home indicator area below its content to lend it room.
     var isFloating = false
@@ -28,51 +29,7 @@ struct MapLabelScaleSheetView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    Text(strings.get(id: SharedRes.strings().map_label_scale_title))
-                        .font(.title2)
-                        .fontWeight(.bold)
-                    Spacer()
-                    CloseButton(
-                        action: onDismissRequest,
-                        accessibilityIdentifier: TestTags.shared.MAP_LABEL_SCALE_CLOSE_BUTTON
-                    )
-                }
-                sectionHeader(
-                    title: strings.get(id: SharedRes.strings().map_text_size_title),
-                    info: strings.get(id: SharedRes.strings().map_text_size_info)
-                )
-                HStack(spacing: 12) {
-                    Image(systemName: "textformat.size.smaller")
-                        .accessibilityHidden(true)
-                    Slider(
-                        value: Binding(
-                            get: { displayedFactor },
-                            set: { updateFactor($0) }
-                        ),
-                        in: Double(MapLabelScale.companion.MIN_FACTOR)...Double(MapLabelScale.companion.MAX_FACTOR),
-                        step: 1 / Double(MapLabelScale.companion.FACTOR_STEPS),
-                        onEditingChanged: onEditingChanged
-                    )
-                    .accessibilityLabel(strings.get(id: SharedRes.strings().map_text_size_title))
-                    .accessibilityValue(percentText)
-                    .accessibilityIdentifier(TestTags.shared.MAP_LABEL_SCALE_SLIDER)
-                    Image(systemName: "textformat.size.larger")
-                        .font(.title2)
-                        .accessibilityHidden(true)
-                    Text(percentText)
-                        .font(.body.monospacedDigit())
-                        .frame(minWidth: SharedDimens.shared.MAP_LABEL_SCALE_PERCENT_MIN_WIDTH, alignment: .trailing)
-                        .accessibilityHidden(true)
-                }
-                sectionHeader(
-                    title: strings.get(id: SharedRes.strings().map_tile_scale_title),
-                    info: strings.get(id: SharedRes.strings().map_tile_scale_info)
-                )
-                .padding(.top, 8)
-                tileScalePicker
-            }
+            mainPage
             .padding(.horizontal, 20)
             .padding(.top, 20)
             .padding(.bottom, isFloating ? 20 : 8)
@@ -82,6 +39,85 @@ struct MapLabelScaleSheetView: View {
         .accessibilityIdentifier(TestTags.shared.MAP_LABEL_SCALE_SHEET)
         .presentationDetents([.height(contentHeight)])
         .presentationBackgroundInteraction(.enabled(upThrough: .height(contentHeight)))
+    }
+
+    private var mainPage: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text(strings.get(id: SharedRes.strings().map_label_scale_title))
+                    .font(.title2)
+                    .fontWeight(.bold)
+                Spacer()
+                CloseButton(
+                    action: onDismissRequest,
+                    accessibilityIdentifier: TestTags.shared.MAP_LABEL_SCALE_CLOSE_BUTTON
+                )
+            }
+            sectionHeader(
+                title: strings.get(id: SharedRes.strings().map_text_size_title),
+                info: strings.get(id: SharedRes.strings().map_text_size_info)
+            )
+            HStack(spacing: 12) {
+                Image(systemName: "textformat.size.smaller")
+                    .accessibilityHidden(true)
+                Slider(
+                    value: Binding(
+                        get: { displayedFactor },
+                        set: { updateFactor($0) }
+                    ),
+                    in: Double(MapLabelScale.companion.MIN_FACTOR)...Double(MapLabelScale.companion.MAX_FACTOR),
+                    step: 1 / Double(MapLabelScale.companion.FACTOR_STEPS),
+                    onEditingChanged: onEditingChanged
+                )
+                .accessibilityLabel(strings.get(id: SharedRes.strings().map_text_size_title))
+                .accessibilityValue(percentText)
+                .accessibilityIdentifier(TestTags.shared.MAP_LABEL_SCALE_SLIDER)
+                Image(systemName: "textformat.size.larger")
+                    .font(.title2)
+                    .accessibilityHidden(true)
+                Text(percentText)
+                    .font(.body.monospacedDigit())
+                    .frame(minWidth: SharedDimens.shared.MAP_LABEL_SCALE_PERCENT_MIN_WIDTH, alignment: .trailing)
+                    .accessibilityHidden(true)
+            }
+            sectionHeader(
+                title: strings.get(id: SharedRes.strings().map_tile_scale_title),
+                info: strings.get(id: SharedRes.strings().map_tile_scale_info)
+            )
+            .padding(.top, 8)
+            tileScalePicker
+            hikingLayerRow
+                .padding(.top, 8)
+        }
+    }
+
+    private var hikingLayerRow: some View {
+        Button(action: onHikingLayerClick) {
+            HStack(spacing: 12) {
+                Image(uiImage: SharedRes.images().ic_layers_hiking.toUIImage()!)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: Dimens.hikingLayerSettingsImageSize, height: Dimens.hikingLayerSettingsImageSize)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(strings.get(id: SharedRes.strings().map_hiking_layer_title))
+                        .font(.headline)
+                    Text(strings.get(id: SharedRes.strings().map_hiking_layer_summary))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.forward")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .glassBackground(.regular, in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true)
+        .accessibilityIdentifier(TestTags.shared.MAP_HIKING_LAYER_SETTINGS_ROW)
     }
 
     private var tileScalePicker: some View {
@@ -154,6 +190,7 @@ struct MapLabelScaleSheetView: View {
         onFactorChanged: { _ in },
         onFactorCommitted: { _ in },
         onTileScaleSelected: { _ in },
+        onHikingLayerClick: {},
         onDismissRequest: {}
     )
 }
@@ -166,6 +203,7 @@ struct MapLabelScaleSheetView: View {
         onFactorChanged: { _ in },
         onFactorCommitted: { _ in },
         onTileScaleSelected: { _ in },
+        onHikingLayerClick: {},
         onDismissRequest: {}
     )
     .preferredColorScheme(.dark)

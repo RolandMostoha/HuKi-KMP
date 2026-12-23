@@ -28,8 +28,8 @@ extension MainView {
             oktSheet(uiState: uiState)
         case .landscapes:
             landscapesSheet(uiState: uiState)
-        case .mapLabelScale:
-            mapLabelScaleSheet(uiState: uiState)
+        case .mapLabelScale, .hikingLayerSettings:
+            layerSettingsSheet(for: sheet, uiState: uiState)
         }
     }
 
@@ -249,6 +249,9 @@ extension MainView {
             onTileScaleSelected: { tileScale in
                 viewModel.onEvent(event: MapScaleUiEventsMapTileScaleSelected(tileScale: tileScale))
             },
+            onHikingLayerClick: {
+                viewModel.onEvent(event: MapScaleUiEventsHikingLayerSettingsClicked())
+            },
             onDismissRequest: {
                 viewModel.onEvent(event: MainUiEventsSheetDismissed())
             },
@@ -357,5 +360,36 @@ extension MainView {
         } else {
             EmptyView()
         }
+    }
+
+    @ViewBuilder
+    private func layerSettingsSheet(for sheet: Sheet, uiState: MainUiState) -> some View {
+        if case .hikingLayerSettings = onEnum(of: sheet) {
+            hikingLayerSettingsSheet(uiState: uiState)
+        } else {
+            mapLabelScaleSheet(uiState: uiState)
+        }
+    }
+
+    func hikingLayerSettingsSheet(uiState: MainUiState) -> some View {
+        HikingLayerSettingsSheetView(
+            strings: strings,
+            settings: uiState.mapUiState.hikingLayerSettings,
+            onEvent: { event in viewModel.onEvent(event: event) },
+            onBack: { viewModel.onEvent(event: MapScaleUiEventsMapLabelScaleClicked()) },
+            onDismissRequest: { viewModel.onEvent(event: MainUiEventsSheetDismissed()) },
+            isFloating: layoutMode.isWide
+        )
+        .presentationDragIndicator(.hidden)
+    }
+
+    func openMapLabelScaleSheet() {
+        viewModel.onEvent(event: MapScaleUiEventsMapLabelScaleClicked.shared)
+        navigationPath = NavigationPath()
+    }
+
+    func openHikingLayerSettingsSheet() {
+        viewModel.onEvent(event: MapScaleUiEventsHikingLayerSettingsClicked.shared)
+        navigationPath = NavigationPath()
     }
 }

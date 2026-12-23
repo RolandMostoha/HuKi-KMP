@@ -89,6 +89,7 @@ import hu.mostoha.mobile.kmp.huki.ui.components.ShowOnLockScreenEffect
 import hu.mostoha.mobile.kmp.huki.ui.components.usesSidePanel
 import hu.mostoha.mobile.kmp.huki.ui.features.discover.DiscoverBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.gpx.GpxDetailsBottomSheet
+import hu.mostoha.mobile.kmp.huki.ui.features.hikinglayer.HikingLayerSettingsBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.landscapes.LandscapesBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.landscapes.LandscapesSheetHeights
 import hu.mostoha.mobile.kmp.huki.ui.features.landscapes.rememberLandscapesSheetHeights
@@ -147,6 +148,8 @@ fun MainScreen(
     onOpenDiscoverConsumed: () -> Unit = {},
     openMapLabelScale: Boolean = false,
     onOpenMapLabelScaleConsumed: () -> Unit = {},
+    openHikingLayerSettings: Boolean = false,
+    onOpenHikingLayerSettingsConsumed: () -> Unit = {},
     openPanelList: SidePanelList? = null,
     onOpenPanelListConsumed: () -> Unit = {},
     viewModel: MainViewModel = koinViewModel(),
@@ -215,6 +218,13 @@ fun MainScreen(
         if (openMapLabelScale) {
             viewModel.onEvent(MapScaleUiEvents.MapLabelScaleClicked)
             onOpenMapLabelScaleConsumed()
+        }
+    }
+
+    LaunchedEffect(openHikingLayerSettings) {
+        if (openHikingLayerSettings) {
+            viewModel.onEvent(MapScaleUiEvents.HikingLayerSettingsClicked)
+            onOpenHikingLayerSettingsConsumed()
         }
     }
 
@@ -1065,6 +1075,16 @@ private fun MainModalBottomSheet(uiState: MainUiState, sheetState: SheetState, o
                 onFactorChanged = { onEvent(MapScaleUiEvents.MapLabelScaleChanged(it)) },
                 onFactorCommitted = { onEvent(MapScaleUiEvents.MapLabelScaleCommitted(it)) },
                 onTileScaleSelected = { onEvent(MapScaleUiEvents.MapTileScaleSelected(it)) },
+                onHikingLayerClick = { onEvent(MapScaleUiEvents.HikingLayerSettingsClicked) },
+                onDismissRequest = dismissSheet,
+            )
+        }
+        Sheet.HikingLayerSettings -> {
+            HikingLayerSettingsBottomSheet(
+                sheetState = sheetState,
+                settings = uiState.mapUiState.hikingLayerSettings,
+                onEvent = onEvent,
+                onBack = { onEvent(MapScaleUiEvents.MapLabelScaleClicked) },
                 onDismissRequest = dismissSheet,
             )
         }

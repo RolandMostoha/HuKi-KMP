@@ -259,7 +259,10 @@ private extension MainView {
                     menuDestination
                 }
                 .navigationDestination(for: SettingsRoute.self) { _ in
-                    SettingsView(onMapLabelScaleClicked: openMapLabelScaleSheet)
+                    SettingsView(
+                        onMapLabelScaleClicked: openMapLabelScaleSheet,
+                        onHikingLayerSettingsClicked: openHikingLayerSettingsSheet
+                    )
                 }
                 .navigationDestination(for: DestinationsRoute.self) { _ in
                     DestinationsView(
@@ -309,11 +312,6 @@ private extension MainView {
             .navigationDestination(for: QuickGuideRoute.self) { _ in
                 QuickGuideView(onGpxGuideClicked: { navigationPath.append(GpxGuideRoute.gpxGuide) })
             }
-    }
-
-    func openMapLabelScaleSheet() {
-        viewModel.onEvent(event: MapScaleUiEventsMapLabelScaleClicked.shared)
-        navigationPath = NavigationPath()
     }
 
     var menuDestination: some View {

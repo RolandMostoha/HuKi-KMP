@@ -24,9 +24,16 @@ extension MainView {
         NavigationStack(path: $menuSheet.path) {
             menuSheetRoot
                 .navigationDestination(for: SettingsRoute.self) { _ in
-                    SettingsView(onMapLabelScaleClicked: {
-                        closeMenuSheet { viewModel.onEvent(event: MapScaleUiEventsMapLabelScaleClicked.shared) }
-                    })
+                    SettingsView(
+                        onMapLabelScaleClicked: {
+                            closeMenuSheet { viewModel.onEvent(event: MapScaleUiEventsMapLabelScaleClicked.shared) }
+                        },
+                        onHikingLayerSettingsClicked: {
+                            closeMenuSheet {
+                                viewModel.onEvent(event: MapScaleUiEventsHikingLayerSettingsClicked.shared)
+                            }
+                        }
+                    )
                 }
                 .navigationDestination(for: QuickGuideRoute.self) { _ in
                     QuickGuideView(onGpxGuideClicked: { menuSheet.path.append(GpxGuideRoute.gpxGuide) })

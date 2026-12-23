@@ -77,7 +77,8 @@ struct MapView: View {
                     OverlaysMapContent(baseLayer: uiState.mapUiState.baseLayer,
                                        overlays: uiState.mapUiState.visibleOverlays,
                                        tileScale: uiState.mapUiState.tileScale,
-                                       isDarkMode: isDarkMode)
+                                       isDarkMode: isDarkMode,
+                                       hikingLayerSettings: uiState.mapUiState.hikingLayerSettings)
                     if let okt = uiState.mapUiState.okt {
                         OktMapContent(
                             strings: strings,

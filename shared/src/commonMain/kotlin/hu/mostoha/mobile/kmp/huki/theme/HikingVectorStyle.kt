@@ -45,6 +45,30 @@ object HikingVectorStyle {
     val TRAIL_WIDTH_STOPS = listOf(5.0 to 1.0, 10.0 to 2.0, 14.0 to 4.0, 17.0 to 6.5)
     val CASING_WIDTH_STOPS = listOf(7.0 to 0.0, 10.0 to 3.5, 14.0 to 6.5, 17.0 to 9.5)
 
+    /**
+     * A zoom-driven width must be the top-level interpolation, so a width setting scales its stops instead.
+     */
+    fun scaledStops(stops: List<Pair<Double, Double>>, factor: Float): List<Pair<Double, Double>> =
+        stops.map { (zoom, width) -> zoom to width * factor }
+
+    /**
+     * Line colours by the tiles' `colour` property, a way's top route; any other value keeps [TRAIL_COLOR].
+     */
+    val JEL_LINE_COLORS = mapOf(
+        "blue" to 0xFF0000CC,
+        "red" to 0xFFCC0000,
+        "yellow" to 0xFFE6C700,
+        "green" to 0xFF008000,
+        "purple" to 0xFF800080,
+        "black" to 0xFF000000,
+    )
+    const val COLOR_PROPERTY = "colour"
+
+    /**
+     * Stack images are drawn at this multiple of the screen density, so the largest sign size stays sharp.
+     */
+    const val JEL_STACK_IMAGE_OVERSAMPLE = 2
+
     const val JEL_STACK_IMAGE_PREFIX = "jel-stack:"
 
     /**

@@ -9,6 +9,7 @@ import com.mapbox.maps.extension.compose.style.StringListValue
 import com.mapbox.maps.extension.compose.style.StringValue
 import com.mapbox.maps.extension.compose.style.layers.generated.RasterLayer
 import com.mapbox.maps.extension.compose.style.sources.generated.rememberRasterSourceState
+import hu.mostoha.mobile.kmp.huki.model.domain.HikingLayerSettings
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.OverlayLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.RasterOverlay
@@ -41,6 +42,7 @@ fun OverlayTileLayer(overlay: OverlayLayer, raster: RasterOverlay, tileScale: Ma
 fun OverlayTileLayers(
     overlays: List<OverlayLayer>,
     tileScale: MapTileScale,
+    hikingLayerSettings: HikingLayerSettings,
     isDarkMap: Boolean = false,
     isDarkOutdoors: Boolean = false,
 ) {
@@ -51,7 +53,7 @@ fun OverlayTileLayers(
             if (raster != null) {
                 OverlayTileLayer(overlay, raster, tileScale)
             } else {
-                HikingVectorLayer(isDarkMap, isDarkOutdoors)
+                HikingVectorLayer(hikingLayerSettings, isDarkMap, isDarkOutdoors)
             }
         }
     }

@@ -1,8 +1,10 @@
 package hu.mostoha.mobile.kmp.huki.ui.features.map
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import com.mapbox.maps.Style
 import com.mapbox.maps.extension.compose.style.GenericStyle
 import com.mapbox.maps.extension.compose.style.MapboxStyleComposable
@@ -17,6 +19,7 @@ import com.mapbox.maps.extension.compose.style.standard.MapboxStandardStyle
 import com.mapbox.maps.extension.compose.style.standard.rememberStandardSatelliteStyleState
 import com.mapbox.maps.extension.compose.style.standard.rememberStandardStyleState
 import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
+import hu.mostoha.mobile.kmp.huki.model.domain.HikingLayerSettings
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.OverlayLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.RasterBaseMap
@@ -32,10 +35,13 @@ fun MapBaseStyle(
     isDarkMode: Boolean,
     overlays: List<OverlayLayer>,
     tileScale: MapTileScale,
+    hikingLayerSettings: HikingLayerSettings,
 ) {
+    // Read inside the remembered overlay content, so a setting change updates the layers instead of re-adding them
+    val hikingSettings by rememberUpdatedState(hikingLayerSettings)
     val lightPreset = if (isDarkMode) LightPresetValue.NIGHT else LightPresetValue.DAY
     val overlaySlotContent: MapSlotContent? = if (overlays.isNotEmpty()) {
-        { OverlayTileLayers(overlays, tileScale, isDarkMap = isDarkMode) }
+        { OverlayTileLayers(overlays, tileScale, hikingSettings, isDarkMap = isDarkMode) }
     } else {
         null
     }
@@ -54,6 +60,7 @@ fun MapBaseStyle(
                                 OverlayTileLayers(
                                     overlays,
                                     tileScale,
+                                    hikingSettings,
                                     isDarkMap = isDarkMode,
                                     isDarkOutdoors = isDarkMode,
                                 )
@@ -93,7 +100,7 @@ fun MapBaseStyle(
                             // Re-added with the overlays, or a new overlay lands under the raster tiles
                             key(rasterBaseMap, overlays) {
                                 RasterBaseMapLayer(rasterBaseMap, tileSize)
-                                OverlayTileLayers(overlays, tileScale)
+                                OverlayTileLayers(overlays, tileScale, hikingSettings)
                             }
                         }
                     }

@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import hu.mostoha.mobile.kmp.huki.datastore.SettingsPreferenceKeys
 import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
+import hu.mostoha.mobile.kmp.huki.model.domain.HikingLayerSettings
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.ThemeMode
@@ -65,6 +66,14 @@ class DefaultSettingsRepository(private val dataStore: DataStore<Preferences>) :
     override suspend fun setMapTileScale(mapTileScale: MapTileScale) {
         dataStore.edit { preferences ->
             preferences[SettingsPreferenceKeys.MAP_TILE_SCALE] = mapTileScale.name
+        }
+    }
+
+    override suspend fun setHikingLayerSettings(hikingLayerSettings: HikingLayerSettings) {
+        dataStore.edit { preferences ->
+            preferences[SettingsPreferenceKeys.HIKING_LINE_WIDTH_FACTOR] = hikingLayerSettings.lineWidthFactor
+            preferences[SettingsPreferenceKeys.HIKING_SIGN_SCALE_FACTOR] = hikingLayerSettings.signScaleFactor
+            preferences[SettingsPreferenceKeys.HIKING_COLOR_BY_JEL] = hikingLayerSettings.colorByJel
         }
     }
 

@@ -62,6 +62,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SettingsScreen(
     onBack: () -> Unit,
     onMapLabelScaleClicked: () -> Unit,
+    onHikingLayerSettingsClicked: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -72,6 +73,7 @@ fun SettingsScreen(
         onEvent = viewModel::onEvent,
         onBack = onBack,
         onMapLabelScaleClicked = onMapLabelScaleClicked,
+        onHikingLayerSettingsClicked = onHikingLayerSettingsClicked,
     )
 }
 
@@ -83,12 +85,14 @@ private fun SettingsContent(
     onEvent: (SettingsUiEvents) -> Unit,
     onBack: () -> Unit,
     onMapLabelScaleClicked: () -> Unit,
+    onHikingLayerSettingsClicked: () -> Unit,
 ) {
     LaunchedEffect(uiEffects) {
         uiEffects.collect { effect ->
             when (effect) {
                 SettingsUiEffects.NavigateBack -> onBack()
                 SettingsUiEffects.NavigateToMapLabelScale -> onMapLabelScaleClicked()
+                SettingsUiEffects.NavigateToHikingLayerSettings -> onHikingLayerSettingsClicked()
             }
         }
     }
@@ -151,6 +155,13 @@ private fun SettingsContent(
                     iconResId = R.drawable.ic_format_size,
                     testTag = TestTags.SETTINGS_MAP_LABEL_SCALE_ROW,
                     onClick = { onEvent(SettingsUiEvents.MapLabelScaleClicked) },
+                )
+                SettingsNavigationItem(
+                    title = mokoString(SharedRes.strings.map_hiking_layer_title),
+                    description = mokoString(SharedRes.strings.map_hiking_layer_summary),
+                    iconResId = SharedRes.images.ic_trail_sign.drawableResId,
+                    testTag = TestTags.SETTINGS_HIKING_LAYER_SETTINGS_ROW,
+                    onClick = { onEvent(SettingsUiEvents.HikingLayerSettingsClicked) },
                 )
             }
             SettingsSectionHeader(text = mokoString(SharedRes.strings.settings_section_map_controls))
@@ -354,6 +365,7 @@ private fun SettingsContentPreview() {
             onEvent = {},
             onBack = {},
             onMapLabelScaleClicked = {},
+            onHikingLayerSettingsClicked = {},
         )
     }
 }

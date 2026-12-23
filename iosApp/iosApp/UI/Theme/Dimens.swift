@@ -149,6 +149,7 @@ enum Dimens {
     static let layersPadDetentHeight: CGFloat = 500
 
     static let mapLabelScaleDetentHeight: CGFloat = 360
+    static let hikingLayerSettingsImageSize: CGFloat = 48
 
     static let routePlannerDetentHeight: CGFloat = 520
     static let routePlannerMinimizedDetentHeight: CGFloat = 190

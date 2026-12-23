@@ -46,6 +46,7 @@ class SettingsViewModel(
             is SettingsUiEvents.MapZoomControlsToggled -> toggleMapZoomControls(event.visible)
             is SettingsUiEvents.MapRotationToggled -> toggleMapRotation(event.enabled)
             SettingsUiEvents.MapLabelScaleClicked -> openMapLabelScale()
+            SettingsUiEvents.HikingLayerSettingsClicked -> openHikingLayerSettings()
             is SettingsUiEvents.ThemeModeSelected -> selectThemeMode(event.themeMode)
             is SettingsUiEvents.GpxDistancesToggled -> toggleGpxDistances(event.visible)
             is SettingsUiEvents.GpxSlopeColorsToggled -> toggleGpxSlopeColors(event.visible)
@@ -70,6 +71,11 @@ class SettingsViewModel(
     private fun openMapLabelScale() {
         analyticsService.logEvent(AnalyticsEvent.SettingsMapLabelScaleClicked)
         sendEffect(SettingsUiEffects.NavigateToMapLabelScale)
+    }
+
+    private fun openHikingLayerSettings() {
+        analyticsService.logEvent(AnalyticsEvent.SettingsHikingLayerSettingsClicked)
+        sendEffect(SettingsUiEffects.NavigateToHikingLayerSettings)
     }
 
     private fun selectThemeMode(themeMode: ThemeMode) {

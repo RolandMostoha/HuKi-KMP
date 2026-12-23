@@ -35,6 +35,8 @@ appId: ${APP_ID}
 - assertVisible: "Map display"
 - assertVisible:
     id: SETTINGS_MAP_LABEL_SCALE_ROW
+- assertVisible:
+    id: SETTINGS_HIKING_LAYER_SETTINGS_ROW
 - assertVisible: "Map controls"
 - assertVisible: "Zoom controls"
 - assertVisible: "Map rotation"

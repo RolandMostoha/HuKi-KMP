@@ -221,6 +221,7 @@ fun MapContent(
                     isDarkMode = isDarkMode,
                     overlays = mapUiState.visibleOverlays,
                     tileScale = mapUiState.tileScale,
+                    hikingLayerSettings = mapUiState.hikingLayerSettings,
                 )
             },
             mapViewportState = mapViewportState,

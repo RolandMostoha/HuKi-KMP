@@ -56,6 +56,11 @@ sealed class Sheet {
      * Map Label Scale Modal Sheet is shown above the live map.
      */
     data object MapLabelScale : Sheet()
+
+    /**
+     * Hiking Layer Settings Modal Sheet is shown above the live map, opened from the Map Label Scale Sheet.
+     */
+    data object HikingLayerSettings : Sheet()
 }
 
 fun Sheet.isStandard(): Boolean =
@@ -70,4 +75,5 @@ fun Sheet.isModal(): Boolean =
     this is Sheet.Layers ||
         this is Sheet.WhatsNew ||
         this is Sheet.Discover ||
-        this is Sheet.MapLabelScale
+        this is Sheet.MapLabelScale ||
+        this is Sheet.HikingLayerSettings

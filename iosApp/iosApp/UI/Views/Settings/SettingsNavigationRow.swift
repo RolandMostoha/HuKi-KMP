@@ -1,9 +1,11 @@
 import Shared
 import SwiftUI
 
-struct SettingsMapLabelScaleRow: View {
+struct SettingsNavigationRow: View {
     let title: String
     let description: String
+    let icon: SettingsRowIcon
+    let testTag: String
     let onClick: () -> Void
 
     private let primary = Color(SharedRes.colors().primary.getUIColor())
@@ -13,11 +15,8 @@ struct SettingsMapLabelScaleRow: View {
             action: onClick,
             label: {
                 HStack(spacing: 12) {
-                    Image(systemName: "textformat.size")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
+                    iconView
                         .frame(width: 30, height: 30)
-                        .background(primary, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title)
@@ -37,16 +36,42 @@ struct SettingsMapLabelScaleRow: View {
         )
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(TestTags.shared.SETTINGS_MAP_LABEL_SCALE_ROW)
+        .accessibilityIdentifier(testTag)
     }
+
+    @ViewBuilder
+    private var iconView: some View {
+        Group {
+            switch icon {
+            case .system(let name):
+                Image(systemName: name)
+                    .font(.body.weight(.semibold))
+            case .template(let image):
+                Image(uiImage: image.withRenderingMode(.alwaysTemplate))
+                    .resizable()
+                    .scaledToFit()
+                    .padding(5)
+            }
+        }
+        .foregroundStyle(.white)
+        .frame(width: 30, height: 30)
+        .background(primary, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+    }
+}
+
+enum SettingsRowIcon {
+    case system(String)
+    case template(UIImage)
 }
 
 #Preview {
     Form {
         Section("Map display") {
-            SettingsMapLabelScaleRow(
+            SettingsNavigationRow(
                 title: "Layer settings",
                 description: "Size of labels, trails and maps",
+                icon: .system("textformat.size"),
+                testTag: "",
                 onClick: {}
             )
         }

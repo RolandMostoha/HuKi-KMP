@@ -9,19 +9,20 @@ struct HikingVectorMapContent: MapContent {
     /// The dark Outdoors colour theme grades images, so the signs switch to stacks painted for it.
     let isDarkOutdoors: Bool
     let isDarkMap: Bool
+    let settings: HikingLayerSettings
 
     private typealias Style = HikingVectorStyle
 
     var body: some MapContent {
-        trailLine(id: Style.shared.CASING_LAYER_ID, color: casingColor, stops: Style.shared.CASING_WIDTH_STOPS)
-        trailLine(id: Style.shared.LINE_LAYER_ID, color: Style.shared.TRAIL_COLOR,
-                  stops: Style.shared.TRAIL_WIDTH_STOPS)
+        trailLine(id: Style.shared.CASING_LAYER_ID, color: Self.color(casingColor),
+                  stops: Style.shared.CASING_WIDTH_STOPS)
+        trailLine(id: Style.shared.LINE_LAYER_ID, color: lineColor, stops: Style.shared.TRAIL_WIDTH_STOPS)
         LineLayer(id: Style.shared.MTB_DASH_LAYER_ID + idSuffix, source: Style.shared.SOURCE_ID)
             .sourceLayer(Style.shared.TRAILS_SOURCE_LAYER)
             .filter(Exp(.eq) { Exp(.get) { "mtb" }; true })
             .lineColor(UIColor(argb: Style.shared.MTB_DASH_COLOR))
             .lineColorUseTheme(.none)
-            .lineWidth(Self.width(Style.shared.TRAIL_WIDTH_STOPS))
+            .lineWidth(width(Style.shared.TRAIL_WIDTH_STOPS))
             .lineDashArray([Style.shared.MTB_DASH_LENGTH, Style.shared.MTB_DASH_LENGTH])
             .lineEmissiveStrength(MapLighting.shared.OVERLAY_EMISSIVE_STRENGTH)
             .lineCap(.butt)
@@ -34,6 +35,7 @@ struct HikingVectorMapContent: MapContent {
                 .minZoom(zoom == Style.shared.ICON_FIRST_ZOOM ? 0 : Double(zoom))
                 .maxZoom(Double(zoom == Style.shared.ICON_LAST_ZOOM ? Style.shared.ICON_LAST_ZOOM_MAX : zoom + 1))
                 .iconImage(iconImage)
+                .iconSize(Double(settings.signScaleFactor))
                 .symbolSortKey(Exp(.get) { "rank" })
                 .iconRotationAlignment(.viewport)
                 .iconPitchAlignment(.viewport)
@@ -49,6 +51,18 @@ struct HikingVectorMapContent: MapContent {
         isDarkMap ? Style.shared.DARK_CASING_COLOR : Style.shared.CASING_COLOR
     }
 
+    private var lineColor: Exp {
+        guard settings.colorByJel else { return Self.color(Style.shared.TRAIL_COLOR) }
+        let cases = Style.shared.JEL_LINE_COLORS.flatMap { name, color -> [Exp.Argument] in
+            [.string(name), .expression(Self.color(color.int64Value))]
+        }
+        return Exp(
+            operator: .match,
+            arguments: [.expression(Exp(.get) { Style.shared.COLOR_PROPERTY })] + cases +
+                [.expression(Self.color(Style.shared.TRAIL_COLOR))]
+        )
+    }
+
     private var iconImage: Exp {
         isDarkOutdoors
             ? Exp(.concat) { Style.shared.PRE_GRADED_JEL_STACK_IMAGE_PREFIX; Exp(.get) { "jel" } }
@@ -56,24 +70,34 @@ struct HikingVectorMapContent: MapContent {
     }
 
     // Hiking and MTB ways, horse-only ways show only their signs
-    private func trailLine(id: String, color: Int64, stops: [KotlinPair<KotlinDouble, KotlinDouble>]) -> LineLayer {
+    private func trailLine(id: String, color: Exp, stops: [KotlinPair<KotlinDouble, KotlinDouble>]) -> LineLayer {
         LineLayer(id: id + idSuffix, source: Style.shared.SOURCE_ID)
             .sourceLayer(Style.shared.TRAILS_SOURCE_LAYER)
             .filter(Exp(.eq) { Exp(.get) { "line" }; true })
-            .lineColor(UIColor(argb: color))
+            .lineColor(color)
             .lineColorUseTheme(.none)
-            .lineWidth(Self.width(stops))
+            .lineWidth(width(stops))
             .lineEmissiveStrength(MapLighting.shared.OVERLAY_EMISSIVE_STRENGTH)
             .lineCap(.round)
             .lineJoin(.round)
             .slot(slot)
     }
 
-    private static func width(_ stops: [KotlinPair<KotlinDouble, KotlinDouble>]) -> Exp {
-        let values = stops.flatMap { stop -> [Exp.Argument] in
+    private func width(_ stops: [KotlinPair<KotlinDouble, KotlinDouble>]) -> Exp {
+        let scaled = Style.shared.scaledStops(stops: stops, factor: settings.lineWidthFactor)
+        let values = scaled.flatMap { stop -> [Exp.Argument] in
             [.number(stop.first?.doubleValue ?? 0), .number(stop.second?.doubleValue ?? 0)]
         }
         return Exp(operator: .interpolate, arguments: [.expression(Exp(.linear)), .expression(Exp(.zoom))] + values)
+    }
+
+    private static func color(_ argb: Int64) -> Exp {
+        Exp(.rgba) {
+            Double((argb >> 16) & 0xFF)
+            Double((argb >> 8) & 0xFF)
+            Double(argb & 0xFF)
+            Double((argb >> 24) & 0xFF) / 255
+        }
     }
 
     static func source() -> VectorSource {

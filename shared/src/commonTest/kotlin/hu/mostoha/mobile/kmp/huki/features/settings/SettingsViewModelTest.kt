@@ -248,6 +248,23 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `Given default state - When HikingLayerSettingsClicked event - Then NavigateToHikingLayerSettings effect is emitted`() {
+        runTest {
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            viewModel.uiEffects.test {
+                viewModel.onEvent(SettingsUiEvents.HikingLayerSettingsClicked)
+
+                val actual = awaitItem()
+
+                actual shouldBe SettingsUiEffects.NavigateToHikingLayerSettings
+            }
+            analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.SettingsHikingLayerSettingsClicked)
+        }
+    }
+
+    @Test
     fun `Given view model - When screen viewed - Then settings screen view is logged`() {
         runTest {
             val viewModel = createViewModel()

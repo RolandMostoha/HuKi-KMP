@@ -1,6 +1,10 @@
 package hu.mostoha.mobile.kmp.huki.ui.features.map
 
+import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.mapbox.bindgen.DataRef
+import com.mapbox.maps.Image
 import com.mapbox.maps.extension.compose.MapEffect
 import com.mapbox.maps.extension.compose.MapboxMapComposable
 import com.mapbox.maps.extension.compose.style.BooleanValue
@@ -20,42 +24,59 @@ import com.mapbox.maps.extension.compose.style.layers.generated.SymbolLayer
 import com.mapbox.maps.extension.compose.style.sources.generated.VectorSourceState
 import com.mapbox.maps.extension.compose.style.sources.generated.rememberVectorSourceState
 import com.mapbox.maps.extension.style.expressions.generated.Expression
+import hu.mostoha.mobile.kmp.huki.model.domain.HikingLayerSettings
 import hu.mostoha.mobile.kmp.huki.theme.HikingVectorStyle
 import hu.mostoha.mobile.kmp.huki.theme.MapLighting
 import hu.mostoha.mobile.kmp.huki.theme.OutdoorsColorTheme
 import kotlinx.coroutines.awaitCancellation
 
-private val trailWidth = widthExpression(HikingVectorStyle.TRAIL_WIDTH_STOPS)
-
 /**
  * Hiking and MTB ways, horse-only ways show only their signs.
  */
-private val casingWidth = widthExpression(HikingVectorStyle.CASING_WIDTH_STOPS)
-
 private val hasLine = Expression.eq(Expression.get("line"), Expression.literal(true))
 private val isMtb = Expression.eq(Expression.get("mtb"), Expression.literal(true))
 
-private fun widthExpression(stops: List<Pair<Double, Double>>): Expression =
+private fun widthExpression(stops: List<Pair<Double, Double>>, factor: Float): Expression =
     Expression.interpolate(
         Expression.linear(),
         Expression.zoom(),
-        *stops.flatMap { (zoom, width) -> listOf(Expression.literal(zoom), Expression.literal(width)) }.toTypedArray(),
+        *HikingVectorStyle.scaledStops(stops, factor)
+            .flatMap { (zoom, width) -> listOf(Expression.literal(zoom), Expression.literal(width)) }
+            .toTypedArray(),
+    )
+
+private val jelLineColor: Expression =
+    Expression.match(
+        Expression.get(HikingVectorStyle.COLOR_PROPERTY),
+        *HikingVectorStyle.JEL_LINE_COLORS
+            .flatMap { (name, color) -> listOf(Expression.literal(name), Expression.color(color.toInt())) }
+            .toTypedArray(),
+        Expression.color(HikingVectorStyle.TRAIL_COLOR.toInt()),
     )
 
 @Composable
 @MapboxMapComposable
-fun HikingVectorLayer(isDarkMap: Boolean, isDarkOutdoors: Boolean) {
+fun HikingVectorLayer(settings: HikingLayerSettings, isDarkMap: Boolean, isDarkOutdoors: Boolean) {
     val source = rememberVectorSourceState(sourceId = HikingVectorStyle.SOURCE_ID) {
         url = StringValue(HikingVectorStyle.TILESET_URL)
         minZoom = LongValue(HikingVectorStyle.MIN_ZOOM)
         maxZoom = LongValue(HikingVectorStyle.MAX_ZOOM)
     }
     JelStackImagesEffect()
+    val trailWidth = remember(settings.lineWidthFactor) {
+        widthExpression(HikingVectorStyle.TRAIL_WIDTH_STOPS, settings.lineWidthFactor)
+    }
+    val casingWidth = remember(settings.lineWidthFactor) {
+        widthExpression(HikingVectorStyle.CASING_WIDTH_STOPS, settings.lineWidthFactor)
+    }
     val casingColor = if (isDarkMap) HikingVectorStyle.DARK_CASING_COLOR else HikingVectorStyle.CASING_COLOR
-    TrailLineLayer(source, HikingVectorStyle.CASING_LAYER_ID, casingColor, casingWidth)
-    TrailLineLayer(source, HikingVectorStyle.LINE_LAYER_ID, HikingVectorStyle.TRAIL_COLOR, trailWidth)
-    MtbDashLayer(source)
-    HikingVectorStyle.ICON_ZOOMS.forEach { zoom -> JelStackLayer(source, zoom, isDarkOutdoors) }
+    val lineColor = if (settings.colorByJel) jelLineColor else Expression.color(HikingVectorStyle.TRAIL_COLOR.toInt())
+    TrailLineLayer(source, HikingVectorStyle.CASING_LAYER_ID, Expression.color(casingColor.toInt()), casingWidth)
+    TrailLineLayer(source, HikingVectorStyle.LINE_LAYER_ID, lineColor, trailWidth)
+    MtbDashLayer(source, trailWidth)
+    HikingVectorStyle.ICON_ZOOMS.forEach { zoom ->
+        JelStackLayer(source, zoom, settings.signScaleFactor, isDarkOutdoors)
+    }
 }
 
 @Composable
@@ -63,13 +84,13 @@ fun HikingVectorLayer(isDarkMap: Boolean, isDarkOutdoors: Boolean) {
 private fun TrailLineLayer(
     source: VectorSourceState,
     layerId: String,
-    color: Long,
+    color: Expression,
     width: Expression,
 ) {
     LineLayer(layerId = layerId, sourceState = source) {
         sourceLayer = StringValue(HikingVectorStyle.TRAILS_SOURCE_LAYER)
         filter = Filter(hasLine)
-        lineColor = ColorValue(Expression.color(color.toInt()))
+        lineColor = ColorValue(color)
         lineColorUseTheme = StringValue(OutdoorsColorTheme.COLOR_USE_THEME_NONE)
         lineWidth = DoubleValue(width)
         lineEmissiveStrength = DoubleValue(MapLighting.OVERLAY_EMISSIVE_STRENGTH)
@@ -80,7 +101,7 @@ private fun TrailLineLayer(
 
 @Composable
 @MapboxMapComposable
-private fun MtbDashLayer(source: VectorSourceState) {
+private fun MtbDashLayer(source: VectorSourceState, trailWidth: Expression) {
     LineLayer(layerId = HikingVectorStyle.MTB_DASH_LAYER_ID, sourceState = source) {
         sourceLayer = StringValue(HikingVectorStyle.TRAILS_SOURCE_LAYER)
         filter = Filter(isMtb)
@@ -96,7 +117,12 @@ private fun MtbDashLayer(source: VectorSourceState) {
 
 @Composable
 @MapboxMapComposable
-private fun JelStackLayer(source: VectorSourceState, zoom: Long, isDarkOutdoors: Boolean) {
+private fun JelStackLayer(
+    source: VectorSourceState,
+    zoom: Long,
+    signScale: Float,
+    isDarkOutdoors: Boolean,
+) {
     SymbolLayer(layerId = HikingVectorStyle.ICONS_LAYER_ID_PREFIX + zoom, sourceState = source) {
         sourceLayer = StringValue(HikingVectorStyle.ICONS_SOURCE_LAYER)
         filter = Filter(Expression.eq(Expression.get("z"), Expression.literal(zoom)))
@@ -114,6 +140,7 @@ private fun JelStackLayer(source: VectorSourceState, zoom: Long, isDarkOutdoors:
                 Expression.get("stack")
             },
         )
+        iconSize = DoubleValue(signScale.toDouble())
         symbolSortKey = DoubleValue(Expression.get("rank"))
         iconRotationAlignment = IconRotationAlignmentValue.VIEWPORT
         iconPitchAlignment = IconPitchAlignmentValue.VIEWPORT
@@ -134,7 +161,18 @@ private fun JelStackImagesEffect() {
         val mapboxMap = mapView.mapboxMap
         val imageMissing = mapboxMap.subscribeStyleImageMissing { event ->
             val request = HikingVectorStyle.jelStackRequest(event.imageId) ?: return@subscribeStyleImageMissing
-            mapboxMap.addImage(event.imageId, drawJelStack(mapView.context, request.jels, request.preGraded), false)
+            val pixelRatio =
+                mapView.context.resources.displayMetrics.density * HikingVectorStyle.JEL_STACK_IMAGE_OVERSAMPLE
+            val bitmap = drawJelStack(mapView.context, request.jels, request.preGraded, pixelRatio)
+            mapboxMap.addStyleImage(
+                event.imageId,
+                pixelRatio,
+                bitmap.toMapboxImage(),
+                false,
+                emptyList(),
+                emptyList(),
+                null,
+            )
         }
         try {
             awaitCancellation()
@@ -142,4 +180,10 @@ private fun JelStackImagesEffect() {
             imageMissing.cancel()
         }
     }
+}
+
+private fun Bitmap.toMapboxImage(): Image {
+    val data = DataRef.allocateNative(byteCount)
+    copyPixelsToBuffer(data.buffer)
+    return Image(width, height, data)
 }

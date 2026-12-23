@@ -3,6 +3,7 @@ package hu.mostoha.mobile.kmp.huki.model.mapper
 import androidx.datastore.preferences.core.Preferences
 import hu.mostoha.mobile.kmp.huki.datastore.SettingsPreferenceKeys
 import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
+import hu.mostoha.mobile.kmp.huki.model.domain.HikingLayerSettings
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.ThemeMode
@@ -24,6 +25,16 @@ fun Preferences.toUserPreferences(): UserPreferences {
         baseLayer = this[SettingsPreferenceKeys.BASE_LAYER].toBaseLayer(),
         mapLabelScale = mapLabelScale,
         mapTileScale = this[SettingsPreferenceKeys.MAP_TILE_SCALE].toMapTileScale(mapLabelScale),
+        hikingLayerSettings = HikingLayerSettings(
+            lineWidthFactor = this[SettingsPreferenceKeys.HIKING_LINE_WIDTH_FACTOR]
+                ?.let(HikingLayerSettings::coerceFactor)
+                ?: UserPreferences.DEFAULTS.hikingLayerSettings.lineWidthFactor,
+            signScaleFactor = this[SettingsPreferenceKeys.HIKING_SIGN_SCALE_FACTOR]
+                ?.let(HikingLayerSettings::coerceFactor)
+                ?: UserPreferences.DEFAULTS.hikingLayerSettings.signScaleFactor,
+            colorByJel = this[SettingsPreferenceKeys.HIKING_COLOR_BY_JEL]
+                ?: UserPreferences.DEFAULTS.hikingLayerSettings.colorByJel,
+        ),
         gpxDistancesVisible = this[SettingsPreferenceKeys.GPX_DISTANCES_VISIBLE]
             ?: UserPreferences.DEFAULTS.gpxDistancesVisible,
         gpxSlopeColorsVisible = this[SettingsPreferenceKeys.GPX_SLOPE_COLORS_VISIBLE]

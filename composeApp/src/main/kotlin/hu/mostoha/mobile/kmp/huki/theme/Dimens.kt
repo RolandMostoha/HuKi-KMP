@@ -62,6 +62,7 @@ object Dimens {
 
     val SheetCameraBottomOffset = 20.dp
     val ModalSheetBottomPadding = 30.dp
+    val HikingLayerSettingsImageSize = 48.dp
     val OktSheetCameraBottomOffset = 44.dp
 
     val PlaceDetailsTitleMinFontSize = 13.sp

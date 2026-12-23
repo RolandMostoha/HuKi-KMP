@@ -21,6 +21,8 @@ enum JelStackImage {
         let size = CGSize(width: width, height: step * CGFloat(jels.count - 1) + height)
         // The map stays light in dark mode too, so the icons must not resolve to the dark appearance
         let format = UIGraphicsImageRendererFormat(for: UITraitCollection(userInterfaceStyle: .light))
+        let oversample = CGFloat(Style.shared.JEL_STACK_IMAGE_OVERSAMPLE)
+        format.scale = UIGraphicsImageRendererFormat.preferred().scale * oversample
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
             for (index, jel) in jels.enumerated() {
                 let rect = CGRect(x: 0, y: CGFloat(index) * step, width: width, height: height)

@@ -62,8 +62,9 @@ The hiking overlay is our own vector tileset built from OpenStreetMap, in the lo
   `rids`. Kéktúra is in OSM twice (section + whole trail): show the shortest per jel + ref. Horse ways have no line.
   Partial routes show "continues abroad" / "külföldön folytatódik" instead of a length.
 - 22. AGENTS.md chores for the info window: tests, Maestro, dark mode, offline, translations, a11y labels.
-- 26. Hiking layer settings in the layer settings panel, style-only: line width, sign size, route colours by jel
-  (a shared way takes the top route's colour, already the tiles' `colour`).
+- 26. Hiking layer settings in a sub-sheet of the layer settings panel (`tools/planning/img_6.png`), style-only:
+  line width, sign size, route colours by jel (a shared way takes the top route's colour, already the tiles'
+  `colour`). Saved in DataStore user preferences, like the label scale and tile scale.
 - Android: check that signs never stay missing after overlay / dark mode switches (the image-missing listener
   restarts with them).
 - 23. Write down the tt rules and compare tools in HuKi-Tiles' README.

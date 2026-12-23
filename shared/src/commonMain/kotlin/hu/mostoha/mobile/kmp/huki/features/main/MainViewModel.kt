@@ -41,6 +41,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.IncomingLink
 import hu.mostoha.mobile.kmp.huki.model.domain.LandscapeOutlines
 import hu.mostoha.mobile.kmp.huki.model.domain.Location
 import hu.mostoha.mobile.kmp.huki.model.domain.MainSession
+import hu.mostoha.mobile.kmp.huki.model.domain.HikingLayerSettings
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MyLocationStatus
@@ -355,9 +356,15 @@ class MainViewModel(
     private fun onMapScaleEvent(event: MapScaleUiEvents) {
         when (event) {
             MapScaleUiEvents.MapLabelScaleClicked -> showSheet(Sheet.MapLabelScale)
+            MapScaleUiEvents.HikingLayerSettingsClicked -> showSheet(Sheet.HikingLayerSettings)
             is MapScaleUiEvents.MapLabelScaleChanged -> previewMapLabelScale(event.factor)
             is MapScaleUiEvents.MapLabelScaleCommitted -> commitMapLabelScale(event.factor)
             is MapScaleUiEvents.MapTileScaleSelected -> selectMapTileScale(event.tileScale)
+            is MapScaleUiEvents.HikingLineWidthChanged -> previewHikingLayer { it.copy(lineWidthFactor = event.factor) }
+            is MapScaleUiEvents.HikingLineWidthCommitted -> commitHikingLineWidth(event.factor)
+            is MapScaleUiEvents.HikingSignScaleChanged -> previewHikingLayer { it.copy(signScaleFactor = event.factor) }
+            is MapScaleUiEvents.HikingSignScaleCommitted -> commitHikingSignScale(event.factor)
+            is MapScaleUiEvents.HikingColorByJelChanged -> changeHikingColorByJel(event.enabled)
         }
     }
 
@@ -1192,6 +1199,7 @@ class MainViewModel(
                             rotationEnabled = settings.mapRotationEnabled,
                             labelScale = settings.mapLabelScale,
                             tileScale = settings.mapTileScale,
+                            hikingLayerSettings = settings.hikingLayerSettings,
                         ),
                     )
                 }
@@ -1296,6 +1304,40 @@ class MainViewModel(
             settingsRepository.setMapTileScale(tileScale)
         }
     }
+
+    private fun previewHikingLayer(change: (HikingLayerSettings) -> HikingLayerSettings) {
+        _uiState.updateMapUiState { it.copy(hikingLayerSettings = change(it.hikingLayerSettings).coerced()) }
+    }
+
+    private fun commitHikingLineWidth(factor: Float) {
+        val settings = uiState.value.mapUiState.hikingLayerSettings.copy(lineWidthFactor = factor).coerced()
+        analyticsService.logEvent(AnalyticsEvent.HikingLineWidthSelected(settings.lineWidthPercent))
+        saveHikingLayerSettings(settings)
+    }
+
+    private fun commitHikingSignScale(factor: Float) {
+        val settings = uiState.value.mapUiState.hikingLayerSettings.copy(signScaleFactor = factor).coerced()
+        analyticsService.logEvent(AnalyticsEvent.HikingSignSizeSelected(settings.signScalePercent))
+        saveHikingLayerSettings(settings)
+    }
+
+    private fun changeHikingColorByJel(enabled: Boolean) {
+        analyticsService.logEvent(AnalyticsEvent.HikingColorByJelChanged(enabled))
+        saveHikingLayerSettings(uiState.value.mapUiState.hikingLayerSettings.copy(colorByJel = enabled))
+    }
+
+    private fun saveHikingLayerSettings(settings: HikingLayerSettings) {
+        _uiState.updateMapUiState { it.copy(hikingLayerSettings = settings) }
+        viewModelScope.launch {
+            settingsRepository.setHikingLayerSettings(settings)
+        }
+    }
+
+    private fun HikingLayerSettings.coerced(): HikingLayerSettings =
+        copy(
+            lineWidthFactor = HikingLayerSettings.coerceFactor(lineWidthFactor),
+            signScaleFactor = HikingLayerSettings.coerceFactor(signScaleFactor),
+        )
 
     private fun toggleHikingLayer() {
         analyticsService.logEvent(AnalyticsEvent.LayerSelected(Layer.HIKING))

@@ -44,6 +44,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.GpxWaypoint
 import hu.mostoha.mobile.kmp.huki.model.domain.HikeRecommendation
 import hu.mostoha.mobile.kmp.huki.model.domain.IncomingLink
 import hu.mostoha.mobile.kmp.huki.model.domain.Location
+import hu.mostoha.mobile.kmp.huki.model.domain.HikingLayerSettings
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MyLocationStatus
@@ -1336,6 +1337,18 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `When HikingLayerSettingsClicked - Then hiking layer settings sheet is shown`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MapScaleUiEvents.HikingLayerSettingsClicked)
+
+            viewModel.uiState.value.sheet shouldBe Sheet.HikingLayerSettings
+        }
+    }
+
+    @Test
     fun `When MapLabelScaleChanged - Then uiState has the preview factor and nothing is saved`() {
         runTest {
             val viewModel = createViewModel(grantedPermission = true)
@@ -1391,6 +1404,52 @@ class MainViewModelTest {
             viewModel.uiState.value.mapUiState.tileScale shouldBe MapTileScale.LARGE
             verifySuspend { settingsRepository.setMapTileScale(MapTileScale.LARGE) }
             analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.MapTileScaleSelected(MapTileScale.LARGE))
+        }
+    }
+
+    @Test
+    fun `When HikingLineWidthChanged - Then uiState has the rounded preview width and nothing is saved`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MapScaleUiEvents.HikingLineWidthChanged(factor = 1.4f))
+            advanceUntilIdle()
+
+            viewModel.uiState.value.mapUiState.hikingLayerSettings.lineWidthFactor shouldBe 1.5f
+            verifySuspend(VerifyMode.not) { settingsRepository.setHikingLayerSettings(any()) }
+        }
+    }
+
+    @Test
+    fun `When HikingSignScaleCommitted - Then sign scale is saved and logged`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MapScaleUiEvents.HikingSignScaleCommitted(factor = 1.25f))
+            advanceUntilIdle()
+
+            val expected = HikingLayerSettings.DEFAULT.copy(signScaleFactor = 1.25f)
+            viewModel.uiState.value.mapUiState.hikingLayerSettings shouldBe expected
+            verifySuspend { settingsRepository.setHikingLayerSettings(expected) }
+            analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.HikingSignSizeSelected(125))
+        }
+    }
+
+    @Test
+    fun `When HikingColorByJelChanged - Then colouring is saved and logged`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MapScaleUiEvents.HikingColorByJelChanged(enabled = true))
+            advanceUntilIdle()
+
+            val expected = HikingLayerSettings.DEFAULT.copy(colorByJel = true)
+            viewModel.uiState.value.mapUiState.hikingLayerSettings shouldBe expected
+            verifySuspend { settingsRepository.setHikingLayerSettings(expected) }
+            analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.HikingColorByJelChanged(enabled = true))
         }
     }
 

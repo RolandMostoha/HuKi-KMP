@@ -1,6 +1,7 @@
 package hu.mostoha.mobile.kmp.huki.repository
 
 import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
+import hu.mostoha.mobile.kmp.huki.model.domain.HikingLayerSettings
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.ThemeMode
@@ -21,6 +22,8 @@ interface SettingsRepository {
     suspend fun setMapLabelScale(mapLabelScale: MapLabelScale)
 
     suspend fun setMapTileScale(mapTileScale: MapTileScale)
+
+    suspend fun setHikingLayerSettings(hikingLayerSettings: HikingLayerSettings)
 
     suspend fun setGpxDistancesVisible(visible: Boolean)
 

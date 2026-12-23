@@ -7,6 +7,7 @@ enum SettingsRoute: Hashable {
 
 struct SettingsView: View {
     let onMapLabelScaleClicked: () -> Void
+    let onHikingLayerSettingsClicked: () -> Void
 
     @StateObject private var holder = ViewModelHolder(KoinViewModelProvider.shared.getSettingsViewModel)
     private var viewModel: SettingsViewModel { holder.viewModel }
@@ -31,10 +32,19 @@ struct SettingsView: View {
                     }
                 }
                 Section(strings.get(id: SharedRes.strings().settings_section_map_labels)) {
-                    SettingsMapLabelScaleRow(
+                    SettingsNavigationRow(
                         title: strings.get(id: SharedRes.strings().map_label_scale_title),
                         description: strings.get(id: SharedRes.strings().settings_map_label_scale_description),
+                        icon: .system("textformat.size"),
+                        testTag: TestTags.shared.SETTINGS_MAP_LABEL_SCALE_ROW,
                         onClick: { viewModel.onEvent(event: SettingsUiEventsMapLabelScaleClicked.shared) }
+                    )
+                    SettingsNavigationRow(
+                        title: strings.get(id: SharedRes.strings().map_hiking_layer_title),
+                        description: strings.get(id: SharedRes.strings().map_hiking_layer_summary),
+                        icon: .template(SharedRes.images().ic_trail_sign.toUIImage()!),
+                        testTag: TestTags.shared.SETTINGS_HIKING_LAYER_SETTINGS_ROW,
+                        onClick: { viewModel.onEvent(event: SettingsUiEventsHikingLayerSettingsClicked.shared) }
                     )
                 }
                 Section(strings.get(id: SharedRes.strings().settings_section_map_controls)) {
@@ -108,6 +118,8 @@ struct SettingsView: View {
             dismiss()
         case .navigateToMapLabelScale:
             onMapLabelScaleClicked()
+        case .navigateToHikingLayerSettings:
+            onHikingLayerSettingsClicked()
         }
     }
 }

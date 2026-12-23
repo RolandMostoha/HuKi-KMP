@@ -474,6 +474,10 @@ sealed interface AnalyticsEvent {
         override val name = "settings_map_label_scale_clicked"
     }
 
+    data object SettingsHikingLayerSettingsClicked : AnalyticsEvent {
+        override val name = "settings_hiking_layer_settings_clicked"
+    }
+
     data class MapLabelScaleSelected(val percent: Int) : AnalyticsEvent {
         override val name = "map_label_scale_$percent"
     }
@@ -484,6 +488,18 @@ sealed interface AnalyticsEvent {
 
     data class MapTileScaleSelected(val tileScale: MapTileScale) : AnalyticsEvent {
         override val name = "map_tile_scale_${tileScale.name.lowercase()}"
+    }
+
+    data class HikingLineWidthSelected(val percent: Int) : AnalyticsEvent {
+        override val name = "hiking_line_width_$percent"
+    }
+
+    data class HikingSignSizeSelected(val percent: Int) : AnalyticsEvent {
+        override val name = "hiking_sign_size_$percent"
+    }
+
+    data class HikingColorByJelChanged(val enabled: Boolean) : AnalyticsEvent {
+        override val name = if (enabled) "hiking_color_by_jel_on" else "hiking_color_by_jel_off"
     }
 
     data class SessionRestored(val feature: RestoredFeature) : AnalyticsEvent {

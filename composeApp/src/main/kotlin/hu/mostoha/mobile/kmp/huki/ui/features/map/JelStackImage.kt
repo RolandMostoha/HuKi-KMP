@@ -14,14 +14,18 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * The jel icons of one way stacked top to bottom, in device pixels. [preGraded] paints them for the dark Outdoors
- * colour theme, which grades them back.
+ * The jel icons of one way stacked top to bottom, [pixelRatio] pixels per dp. [preGraded] paints them for the dark
+ * Outdoors colour theme, which grades them back.
  */
-fun drawJelStack(context: Context, jels: List<String>, preGraded: Boolean): Bitmap {
-    val density = context.resources.displayMetrics.density
-    val iconWidth = (HikingVectorStyle.JEL_ICON_WIDTH * density).roundToInt()
-    val iconHeight = (HikingVectorStyle.JEL_ICON_HEIGHT * density).roundToInt()
-    val border = max(1, (HikingVectorStyle.JEL_ICON_BORDER * density).roundToInt())
+fun drawJelStack(
+    context: Context,
+    jels: List<String>,
+    preGraded: Boolean,
+    pixelRatio: Float,
+): Bitmap {
+    val iconWidth = (HikingVectorStyle.JEL_ICON_WIDTH * pixelRatio).roundToInt()
+    val iconHeight = (HikingVectorStyle.JEL_ICON_HEIGHT * pixelRatio).roundToInt()
+    val border = max(1, (HikingVectorStyle.JEL_ICON_BORDER * pixelRatio).roundToInt())
     val step = iconHeight - border
     val bitmap = createBitmap(iconWidth, step * (jels.size - 1) + iconHeight)
     val canvas = Canvas(bitmap)

@@ -73,6 +73,7 @@ private object Routes {
     const val EXTRA_OPEN_ROUND_TRIP_WIZARD_KEY = "extra_open_round_trip_wizard"
     const val EXTRA_OPEN_DISCOVER_KEY = "extra_open_discover"
     const val EXTRA_OPEN_MAP_LABEL_SCALE_KEY = "extra_open_map_label_scale"
+    const val EXTRA_OPEN_HIKING_LAYER_SETTINGS_KEY = "extra_open_hiking_layer_settings"
     const val EXTRA_GPX_URI_KEY = "extra_gpx_uri"
     const val EXTRA_REPLAN_GPX_URI_KEY = "extra_replan_gpx_uri"
     const val EXTRA_PLACE_OSM_TYPE_KEY = "extra_place_osm_type"
@@ -133,6 +134,9 @@ fun RootNavHost(incomingLinkStore: IncomingLinkStore = koinInject()) {
             val openMapLabelScale by entry.savedStateHandle
                 .getStateFlow(Routes.EXTRA_OPEN_MAP_LABEL_SCALE_KEY, false)
                 .collectAsStateWithLifecycle()
+            val openHikingLayerSettings by entry.savedStateHandle
+                .getStateFlow(Routes.EXTRA_OPEN_HIKING_LAYER_SETTINGS_KEY, false)
+                .collectAsStateWithLifecycle()
             val openPanelList by entry.savedStateHandle
                 .getStateFlow<String?>(Routes.EXTRA_OPEN_PANEL_LIST_KEY, null)
                 .collectAsStateWithLifecycle()
@@ -171,6 +175,10 @@ fun RootNavHost(incomingLinkStore: IncomingLinkStore = koinInject()) {
                 openMapLabelScale = openMapLabelScale,
                 onOpenMapLabelScaleConsumed = {
                     entry.savedStateHandle[Routes.EXTRA_OPEN_MAP_LABEL_SCALE_KEY] = false
+                },
+                openHikingLayerSettings = openHikingLayerSettings,
+                onOpenHikingLayerSettingsConsumed = {
+                    entry.savedStateHandle[Routes.EXTRA_OPEN_HIKING_LAYER_SETTINGS_KEY] = false
                 },
                 openPanelList = openPanelList?.let { SidePanelList.valueOf(it) },
                 onOpenPanelListConsumed = { entry.savedStateHandle[Routes.EXTRA_OPEN_PANEL_LIST_KEY] = null },
@@ -233,6 +241,7 @@ private fun NavGraphBuilder.menuPages(pages: NavController, root: NavController,
         SettingsScreen(
             onBack = { pages.popBackStack() },
             onMapLabelScaleClicked = { root.openOnMap(Routes.EXTRA_OPEN_MAP_LABEL_SCALE_KEY, true) },
+            onHikingLayerSettingsClicked = { root.openOnMap(Routes.EXTRA_OPEN_HIKING_LAYER_SETTINGS_KEY, true) },
         )
     }
     composable(Routes.GPX_GUIDE) {

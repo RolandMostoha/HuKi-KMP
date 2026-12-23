@@ -1,11 +1,15 @@
 package hu.mostoha.mobile.kmp.huki.ui.features.maplabelscale
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -14,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -23,9 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -59,6 +66,7 @@ fun MapLabelScaleBottomSheet(
     onFactorChanged: (Float) -> Unit,
     onFactorCommitted: (Float) -> Unit,
     onTileScaleSelected: (MapTileScale) -> Unit,
+    onHikingLayerClick: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
     ModalBottomSheet(
@@ -74,6 +82,7 @@ fun MapLabelScaleBottomSheet(
             onFactorChanged = onFactorChanged,
             onFactorCommitted = onFactorCommitted,
             onTileScaleSelected = onTileScaleSelected,
+            onHikingLayerClick = onHikingLayerClick,
             onDismissRequest = onDismissRequest,
         )
     }
@@ -86,6 +95,7 @@ private fun MapLabelScaleContent(
     onFactorChanged: (Float) -> Unit,
     onFactorCommitted: (Float) -> Unit,
     onTileScaleSelected: (MapTileScale) -> Unit,
+    onHikingLayerClick: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
     val fontScale = LocalConfiguration.current.fontScale
@@ -97,6 +107,7 @@ private fun MapLabelScaleContent(
         modifier = Modifier
             .fillMaxWidth()
             .testTagAsResourceId(TestTags.MAP_LABEL_SCALE_SHEET)
+            .verticalScroll(rememberScrollState())
             .padding(
                 start = Dimens.ExtraLarge,
                 top = Dimens.Large,
@@ -105,26 +116,10 @@ private fun MapLabelScaleContent(
             ),
         verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = mokoString(SharedRes.strings.map_label_scale_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(
-                onClick = onDismissRequest,
-                colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                ),
-                modifier = Modifier.testTagAsResourceId(TestTags.MAP_LABEL_SCALE_CLOSE_BUTTON),
-            ) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_close),
-                    contentDescription = mokoString(SharedRes.strings.a11y_close),
-                )
-            }
-        }
+        SheetPageHeader(
+            title = mokoString(SharedRes.strings.map_label_scale_title),
+            onDismissRequest = onDismissRequest,
+        )
         MapScaleSectionHeader(title = textSizeTitle, info = mokoString(SharedRes.strings.map_text_size_info))
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -175,11 +170,91 @@ private fun MapLabelScaleContent(
             modifier = Modifier.padding(top = Dimens.Medium),
         )
         MapTileScaleSelector(tileScale = tileScale, onTileScaleSelected = onTileScaleSelected)
+        HikingLayerSettingsRow(onClick = onHikingLayerClick, modifier = Modifier.padding(top = Dimens.Medium))
     }
 }
 
 @Composable
-private fun MapScaleSectionHeader(title: String, info: String, modifier: Modifier = Modifier) {
+internal fun SheetPageHeader(title: String, onDismissRequest: () -> Unit, onBack: (() -> Unit)? = null) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (onBack != null) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.testTagAsResourceId(TestTags.MAP_HIKING_LAYER_BACK_BUTTON),
+            ) {
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_back),
+                    contentDescription = mokoString(SharedRes.strings.map_hiking_layer_a11y_back),
+                )
+            }
+        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .weight(1f)
+                .semantics { heading() },
+        )
+        IconButton(
+            onClick = onDismissRequest,
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            ),
+            modifier = Modifier.testTagAsResourceId(TestTags.MAP_LABEL_SCALE_CLOSE_BUTTON),
+        ) {
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_close),
+                contentDescription = mokoString(SharedRes.strings.a11y_close),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HikingLayerSettingsRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = modifier
+            .fillMaxWidth()
+            .testTagAsResourceId(TestTags.MAP_HIKING_LAYER_SETTINGS_ROW),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
+            modifier = Modifier.padding(Dimens.Medium),
+        ) {
+            Image(
+                painter = painterResource(SharedRes.images.ic_layers_hiking.drawableResId),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(Dimens.HikingLayerSettingsImageSize)
+                    .clip(MaterialTheme.shapes.medium),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = mokoString(SharedRes.strings.map_hiking_layer_title),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = mokoString(SharedRes.strings.map_hiking_layer_summary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun MapScaleSectionHeader(title: String, info: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.ExtraSmall)) {
         Text(
             text = title,
@@ -230,6 +305,7 @@ private fun MapLabelScaleBottomSheetPreview() {
             onFactorChanged = {},
             onFactorCommitted = {},
             onTileScaleSelected = {},
+            onHikingLayerClick = {},
             onDismissRequest = {},
         )
     }
@@ -245,6 +321,7 @@ private fun MapLabelScaleContentPreview() {
             onFactorChanged = {},
             onFactorCommitted = {},
             onTileScaleSelected = {},
+            onHikingLayerClick = {},
             onDismissRequest = {},
         )
     }
@@ -260,6 +337,7 @@ private fun MapLabelScaleContentDarkPreview() {
             onFactorChanged = {},
             onFactorCommitted = {},
             onTileScaleSelected = {},
+            onHikingLayerClick = {},
             onDismissRequest = {},
         )
     }
