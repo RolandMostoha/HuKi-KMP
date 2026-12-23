@@ -26,7 +26,7 @@ object OutdoorsDarkStyle {
     private const val HILLSHADE_LAYER_ID = "hillshade"
     private const val SYMBOL_LAYER_TYPE = "symbol"
 
-private const val ROAD_FILL = "#86899c"
+    private const val ROAD_FILL = "#86899c"
     private const val ROAD_FILL_MINOR = "#939d9e"
     private const val ROAD_CASING = "#fffdfd"
     private const val MOTORWAY = "#e89160"

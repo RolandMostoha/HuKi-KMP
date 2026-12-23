@@ -42,9 +42,9 @@ import hu.mostoha.mobile.kmp.huki.model.domain.GpxMapsNavigationType
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxOrigin
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxWaypoint
 import hu.mostoha.mobile.kmp.huki.model.domain.HikeRecommendation
+import hu.mostoha.mobile.kmp.huki.model.domain.HikingLayerSettings
 import hu.mostoha.mobile.kmp.huki.model.domain.IncomingLink
 import hu.mostoha.mobile.kmp.huki.model.domain.Location
-import hu.mostoha.mobile.kmp.huki.model.domain.HikingLayerSettings
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MapPoi
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
@@ -1037,7 +1037,7 @@ class MainViewModelTest {
             viewModel.uiState.test {
                 awaitItem().sheet shouldBe null
 
-                viewModel.onEvent(MainUiEvents.LayersClicked)
+                viewModel.onEvent(LayersUiEvents.LayersClicked)
 
                 awaitItem().sheet shouldBe Sheet.Layers
             }
@@ -1164,7 +1164,7 @@ class MainViewModelTest {
             viewModel.uiState.test {
                 awaitItem().sheet shouldBe null
 
-                viewModel.onEvent(MainUiEvents.LayersClicked)
+                viewModel.onEvent(LayersUiEvents.LayersClicked)
                 awaitItem().sheet shouldBe Sheet.Layers
 
                 viewModel.onEvent(MainUiEvents.SheetDismissed)
@@ -1182,7 +1182,7 @@ class MainViewModelTest {
             viewModel.uiState.test {
                 awaitItem().mapUiState.baseLayer shouldBe BaseLayer.OUTDOORS
 
-                viewModel.onEvent(MainUiEvents.BaseLayerSelected(BaseLayer.SATELLITE))
+                viewModel.onEvent(LayersUiEvents.BaseLayerSelected(BaseLayer.SATELLITE))
 
                 awaitItem().mapUiState.baseLayer shouldBe BaseLayer.SATELLITE
             }
@@ -1198,22 +1198,22 @@ class MainViewModelTest {
             viewModel.uiState.test {
                 awaitItem().mapUiState.hikingLayerVisible shouldBe true
 
-                viewModel.onEvent(MainUiEvents.BaseLayerSelected(BaseLayer.TUHU))
+                viewModel.onEvent(LayersUiEvents.BaseLayerSelected(BaseLayer.TUHU))
 
                 with(awaitItem().mapUiState) {
                     baseLayer shouldBe BaseLayer.TUHU
                     hikingLayerVisible shouldBe false
                 }
 
-                viewModel.onEvent(MainUiEvents.HikingLayerSelected)
+                viewModel.onEvent(LayersUiEvents.HikingLayerSelected)
 
                 awaitItem().mapUiState.hikingLayerVisible shouldBe true
 
-                viewModel.onEvent(MainUiEvents.HikingLayerSelected)
+                viewModel.onEvent(LayersUiEvents.HikingLayerSelected)
 
                 awaitItem().mapUiState.hikingLayerVisible shouldBe false
 
-                viewModel.onEvent(MainUiEvents.BaseLayerSelected(BaseLayer.OUTDOORS))
+                viewModel.onEvent(LayersUiEvents.BaseLayerSelected(BaseLayer.OUTDOORS))
 
                 with(awaitItem().mapUiState) {
                     baseLayer shouldBe BaseLayer.OUTDOORS
@@ -1247,11 +1247,11 @@ class MainViewModelTest {
             viewModel.uiState.test {
                 awaitItem().mapUiState.hikingLayerVisible shouldBe true
 
-                viewModel.onEvent(MainUiEvents.HikingLayerSelected)
+                viewModel.onEvent(LayersUiEvents.HikingLayerSelected)
 
                 awaitItem().mapUiState.hikingLayerVisible shouldBe false
 
-                viewModel.onEvent(MainUiEvents.HikingLayerSelected)
+                viewModel.onEvent(LayersUiEvents.HikingLayerSelected)
 
                 awaitItem().mapUiState.hikingLayerVisible shouldBe true
             }
@@ -1267,11 +1267,11 @@ class MainViewModelTest {
             viewModel.uiState.test {
                 awaitItem().mapUiState.freemapLayerVisible shouldBe false
 
-                viewModel.onEvent(MainUiEvents.FreemapLayerSelected)
+                viewModel.onEvent(LayersUiEvents.FreemapLayerSelected)
 
                 awaitItem().mapUiState.freemapLayerVisible shouldBe true
 
-                viewModel.onEvent(MainUiEvents.FreemapLayerSelected)
+                viewModel.onEvent(LayersUiEvents.FreemapLayerSelected)
 
                 awaitItem().mapUiState.freemapLayerVisible shouldBe false
             }
@@ -1287,11 +1287,11 @@ class MainViewModelTest {
             viewModel.uiState.test {
                 awaitItem().mapUiState.bikeLayerVisible shouldBe false
 
-                viewModel.onEvent(MainUiEvents.BikeLayerSelected)
+                viewModel.onEvent(LayersUiEvents.BikeLayerSelected)
 
                 awaitItem().mapUiState.bikeLayerVisible shouldBe true
 
-                viewModel.onEvent(MainUiEvents.BikeLayerSelected)
+                viewModel.onEvent(LayersUiEvents.BikeLayerSelected)
 
                 awaitItem().mapUiState.bikeLayerVisible shouldBe false
             }
@@ -1587,7 +1587,7 @@ class MainViewModelTest {
             val viewModel = createViewModel(grantedPermission = true)
             advanceUntilIdle()
 
-            viewModel.onEvent(MainUiEvents.BaseLayerSelected(BaseLayer.SATELLITE))
+            viewModel.onEvent(LayersUiEvents.BaseLayerSelected(BaseLayer.SATELLITE))
             advanceUntilIdle()
 
             verifySuspend { settingsRepository.setBaseLayer(BaseLayer.SATELLITE) }
@@ -1599,7 +1599,7 @@ class MainViewModelTest {
         runTest {
             everySuspend { gpxRepository.getRecentGpxFiles(any()) } returns emptyList()
             val viewModel = createViewModel(grantedPermission = true)
-            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(LayersUiEvents.LayersClicked)
             advanceUntilIdle()
 
             viewModel.mainUiEffects.test {
@@ -1618,7 +1618,7 @@ class MainViewModelTest {
             val recentFiles = listOf(gpxFileItem("a.gpx"), gpxFileItem("b.gpx"), gpxFileItem("c.gpx"))
             everySuspend { gpxRepository.getRecentGpxFiles(3) } returns recentFiles
             val viewModel = createViewModel(grantedPermission = true)
-            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(LayersUiEvents.LayersClicked)
             advanceUntilIdle()
 
             viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
@@ -1638,7 +1638,7 @@ class MainViewModelTest {
         runTest {
             everySuspend { gpxRepository.getRecentGpxFiles(any()) } returns listOf(gpxFileItem("a.gpx"))
             val viewModel = createViewModel(grantedPermission = true)
-            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(LayersUiEvents.LayersClicked)
             viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
             advanceUntilIdle()
 
@@ -1658,7 +1658,7 @@ class MainViewModelTest {
             everySuspend { gpxRepository.getRecentGpxFiles(any()) } returns listOf(file)
             everySuspend { gpxRepository.readGpxFile(file.fileUri) } returns TEST_GPX_DETAILS
             val viewModel = createViewModel(grantedPermission = true)
-            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(LayersUiEvents.LayersClicked)
             viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
             advanceUntilIdle()
 
@@ -1679,7 +1679,7 @@ class MainViewModelTest {
         runTest {
             everySuspend { gpxRepository.getRecentGpxFiles(any()) } returns listOf(gpxFileItem("a.gpx"))
             val viewModel = createViewModel(grantedPermission = true)
-            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(LayersUiEvents.LayersClicked)
             viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
             advanceUntilIdle()
 
@@ -1700,7 +1700,7 @@ class MainViewModelTest {
         runTest {
             everySuspend { gpxRepository.getRecentGpxFiles(any()) } returns listOf(gpxFileItem("a.gpx"))
             val viewModel = createViewModel(grantedPermission = true)
-            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(LayersUiEvents.LayersClicked)
             viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
             advanceUntilIdle()
 
@@ -1723,7 +1723,7 @@ class MainViewModelTest {
             val viewModel = createViewModel(grantedPermission = true)
             viewModel.onEvent(GpxUiEvents.GpxFileSelected("uri"))
             advanceUntilIdle()
-            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(LayersUiEvents.LayersClicked)
 
             viewModel.onEvent(GpxUiEvents.GpxLayerRemoveClicked)
             advanceUntilIdle()
@@ -1743,12 +1743,12 @@ class MainViewModelTest {
         runTest {
             everySuspend { gpxRepository.getRecentGpxFiles(any()) } returns listOf(gpxFileItem("a.gpx"))
             val viewModel = createViewModel(grantedPermission = true)
-            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(LayersUiEvents.LayersClicked)
             advanceUntilIdle()
 
             viewModel.onEvent(GpxUiEvents.GpxLayerSelected)
             viewModel.onEvent(MainUiEvents.SheetDismissed)
-            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(LayersUiEvents.LayersClicked)
             advanceUntilIdle()
 
             with(viewModel.uiState.value) {
@@ -1763,7 +1763,7 @@ class MainViewModelTest {
         runTest {
             everySuspend { gpxRepository.getRecentGpxFiles(any()) } returns emptyList()
             val viewModel = createViewModel(grantedPermission = true)
-            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(LayersUiEvents.LayersClicked)
             advanceUntilIdle()
 
             viewModel.mainUiEffects.test {
@@ -2904,7 +2904,7 @@ class MainViewModelTest {
             viewModel.uiState.test {
                 awaitItem().sheet shouldBe null
 
-                viewModel.onEvent(MainUiEvents.LayersClicked)
+                viewModel.onEvent(LayersUiEvents.LayersClicked)
                 awaitItem().sheet shouldBe Sheet.Layers
 
                 viewModel.onEvent(MainUiEvents.SearchDestinationSelected(TEST_DESTINATION))
@@ -3227,7 +3227,7 @@ class MainViewModelTest {
             val viewModel = createViewModel(grantedPermission = true)
             advanceUntilIdle()
 
-            viewModel.onEvent(MainUiEvents.BaseLayerSelected(BaseLayer.SATELLITE))
+            viewModel.onEvent(LayersUiEvents.BaseLayerSelected(BaseLayer.SATELLITE))
 
             analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.LayerSelected(Layer.SATELLITE))
         }
@@ -3239,7 +3239,7 @@ class MainViewModelTest {
             val viewModel = createViewModel(grantedPermission = true)
             advanceUntilIdle()
 
-            viewModel.onEvent(MainUiEvents.BaseLayerSelected(BaseLayer.TUHU))
+            viewModel.onEvent(LayersUiEvents.BaseLayerSelected(BaseLayer.TUHU))
 
             analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.LayerSelected(Layer.TUHU))
         }
@@ -3251,7 +3251,7 @@ class MainViewModelTest {
             val viewModel = createViewModel(grantedPermission = true)
             advanceUntilIdle()
 
-            viewModel.onEvent(MainUiEvents.BikeLayerSelected)
+            viewModel.onEvent(LayersUiEvents.BikeLayerSelected)
 
             analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.LayerSelected(Layer.BIKE))
         }
@@ -3263,7 +3263,7 @@ class MainViewModelTest {
             val viewModel = createViewModel(grantedPermission = true)
             advanceUntilIdle()
 
-            viewModel.onEvent(MainUiEvents.FreemapLayerSelected)
+            viewModel.onEvent(LayersUiEvents.FreemapLayerSelected)
 
             analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.LayerSelected(Layer.FREEMAP))
         }
@@ -3549,7 +3549,7 @@ class MainViewModelTest {
             val viewModel = createViewModel(grantedPermission = true)
             advanceUntilIdle()
 
-            viewModel.onEvent(MainUiEvents.LayersClicked)
+            viewModel.onEvent(LayersUiEvents.LayersClicked)
             advanceUntilIdle()
 
             analyticsService.screenViews shouldBe listOf(AnalyticsEvent.ScreenView(Screen.LAYERS))

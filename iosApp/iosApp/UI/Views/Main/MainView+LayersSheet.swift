@@ -14,16 +14,16 @@ extension MainView {
             gpxLayerMenuFiles: uiState.gpxLayerMenuFiles,
             isGpxLayerMenuVisible: uiState.isGpxLayerMenuVisible,
             onBaseLayerSelected: { baseLayer in
-                viewModel.onEvent(event: MainUiEventsBaseLayerSelected(baseLayer: baseLayer))
+                viewModel.onEvent(event: LayersUiEventsBaseLayerSelected(baseLayer: baseLayer))
             },
             onHikingLayerSelected: {
-                viewModel.onEvent(event: MainUiEventsHikingLayerSelected())
+                viewModel.onEvent(event: LayersUiEventsHikingLayerSelected())
             },
             onBikeLayerSelected: {
-                viewModel.onEvent(event: MainUiEventsBikeLayerSelected())
+                viewModel.onEvent(event: LayersUiEventsBikeLayerSelected())
             },
             onFreemapLayerSelected: {
-                viewModel.onEvent(event: MainUiEventsFreemapLayerSelected())
+                viewModel.onEvent(event: LayersUiEventsFreemapLayerSelected())
             },
             onGpxLayerSelected: {
                 viewModel.onEvent(event: GpxUiEventsGpxLayerSelected())

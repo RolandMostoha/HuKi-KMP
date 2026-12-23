@@ -4,8 +4,7 @@ private const val GPX_EXTENSION = ".gpx"
 private const val MAX_BASE_NAME_LENGTH = 100
 private val ILLEGAL_FILE_NAME_CHARS = charArrayOf('/', '\\', ':', '*', '?', '"', '<', '>', '|', '…')
 
-fun String.toSanitizedFileName(): String =
-    filterNot { it in ILLEGAL_FILE_NAME_CHARS || it.isISOControl() }.trim()
+fun String.toSanitizedFileName(): String = filterNot { it in ILLEGAL_FILE_NAME_CHARS || it.isISOControl() }.trim()
 
 fun String.toGpxBaseName(): String =
     if (endsWith(GPX_EXTENSION, ignoreCase = true)) dropLast(GPX_EXTENSION.length) else this

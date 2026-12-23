@@ -63,6 +63,7 @@ import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.features.main.GpxUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.HikingTrailsUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.LandscapesUiEvents
+import hu.mostoha.mobile.kmp.huki.features.main.LayersUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.MainUiEffects
 import hu.mostoha.mobile.kmp.huki.features.main.MainUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.MainUiState
@@ -409,7 +410,7 @@ private fun MainContent(
                     onEvent(MainUiEvents.SearchClicked)
                 },
                 onLayersClicked = {
-                    onEvent(MainUiEvents.LayersClicked)
+                    onEvent(LayersUiEvents.LayersClicked)
                 },
                 onDiscoverClicked = {
                     onEvent(MainUiEvents.DiscoverClicked)
@@ -1042,10 +1043,10 @@ private fun MainModalBottomSheet(uiState: MainUiState, sheetState: SheetState, o
                 isGpxLoaded = uiState.mapUiState.gpxDetails != null,
                 gpxLayerMenuFiles = uiState.gpxLayerMenuFiles,
                 isGpxLayerMenuVisible = uiState.isGpxLayerMenuVisible,
-                onBaseLayerSelected = { onEvent(MainUiEvents.BaseLayerSelected(it)) },
-                onHikingLayerSelected = { onEvent(MainUiEvents.HikingLayerSelected) },
-                onBikeLayerSelected = { onEvent(MainUiEvents.BikeLayerSelected) },
-                onFreemapLayerSelected = { onEvent(MainUiEvents.FreemapLayerSelected) },
+                onBaseLayerSelected = { onEvent(LayersUiEvents.BaseLayerSelected(it)) },
+                onHikingLayerSelected = { onEvent(LayersUiEvents.HikingLayerSelected) },
+                onBikeLayerSelected = { onEvent(LayersUiEvents.BikeLayerSelected) },
+                onFreemapLayerSelected = { onEvent(LayersUiEvents.FreemapLayerSelected) },
                 onGpxLayerSelected = { onEvent(GpxUiEvents.GpxLayerSelected) },
                 onGpxLayerRemoveClick = { onEvent(GpxUiEvents.GpxLayerRemoveClicked) },
                 onGpxMenuFileClick = { file ->

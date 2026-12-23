@@ -250,7 +250,7 @@ class MainViewModelLandscapesTest {
         runTest {
             val viewModel = createOpenedViewModel()
 
-            viewModel.onEvent(MainUiEvents.HikingLayerSelected)
+            viewModel.onEvent(LayersUiEvents.HikingLayerSelected)
 
             viewModel.uiState.value.mapUiState.hikingLayerVisible shouldBe true
             viewModel.uiState.value.mapUiState.landscapes.shouldNotBeNull()

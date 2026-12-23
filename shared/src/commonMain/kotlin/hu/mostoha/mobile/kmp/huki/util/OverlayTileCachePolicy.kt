@@ -12,10 +12,11 @@ object OverlayTileCachePolicy {
     private const val NO_STORE = "no-store"
     private val maxAgeDirectives = setOf("max-age", "s-maxage")
 
-    private val urlPrefixes: List<Pair<String, Duration>> = OverlayLayer.entries.mapNotNull { it.raster }.flatMap { raster ->
-        val cacheMaxAge = raster.cacheMaxAge ?: return@flatMap emptyList()
-        raster.allTiles.map { it.substringBefore("{") to cacheMaxAge }
-    }
+    private val urlPrefixes: List<Pair<String, Duration>> =
+        OverlayLayer.entries.mapNotNull { it.raster }.flatMap { raster ->
+            val cacheMaxAge = raster.cacheMaxAge ?: return@flatMap emptyList()
+            raster.allTiles.map { it.substringBefore("{") to cacheMaxAge }
+        }
 
     /**
      * Returns [headers] with a `Cache-Control: max-age` for overlay tile responses, or null if unchanged. A lifetime

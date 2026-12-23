@@ -1,7 +1,6 @@
 package hu.mostoha.mobile.kmp.huki.features.main
 
 import hu.mostoha.mobile.kmp.huki.model.analytics.SearchSection
-import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.CameraPosition
 import hu.mostoha.mobile.kmp.huki.model.domain.Destination
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxWaypoint
@@ -109,13 +108,4 @@ sealed interface MainUiEvents {
     data object CompassClicked : MainUiEvents
     data object ZoomInClicked : MainUiEvents
     data object ZoomOutClicked : MainUiEvents
-
-    /**
-     * Layers events
-     */
-    data object LayersClicked : MainUiEvents
-    data class BaseLayerSelected(val baseLayer: BaseLayer) : MainUiEvents
-    data object HikingLayerSelected : MainUiEvents
-    data object BikeLayerSelected : MainUiEvents
-    data object FreemapLayerSelected : MainUiEvents
 }

@@ -17,9 +17,15 @@ class PlaceSubtitleTest {
         }
     }
 
-    data class Input(val place: Place, val categoryTitle: String?)
+    data class Input(
+        val place: Place,
+        val categoryTitle: String?,
+    )
 
-    data class TestCase(val input: Input, val result: String?)
+    data class TestCase(
+        val input: Input,
+        val result: String?,
+    )
 
     companion object {
         private val PLACE = Place(

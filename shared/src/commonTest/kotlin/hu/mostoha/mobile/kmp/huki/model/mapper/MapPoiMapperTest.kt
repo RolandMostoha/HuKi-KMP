@@ -60,13 +60,15 @@ class MapPoiMapperTest {
         }
     }
 
-    data class TestCase(val input: MapPoi, val result: PlaceCategory?)
+    data class TestCase(
+        val input: MapPoi,
+        val result: PlaceCategory?,
+    )
 
     companion object {
         private val LOCATION = Location(47.7193, 18.8955)
 
-        private fun poi(maki: String?, poiClass: String? = null) =
-            MapPoi(name = "POI", location = LOCATION, maki = maki, poiClass = poiClass)
+        private fun poi(maki: String?, poiClass: String? = null) = MapPoi(name = "POI", location = LOCATION, maki = maki, poiClass = poiClass)
 
         fun testCases() =
             listOf(

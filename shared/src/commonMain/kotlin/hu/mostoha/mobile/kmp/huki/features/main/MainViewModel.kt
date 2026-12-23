@@ -320,14 +320,20 @@ class MainViewModel(
             MainUiEvents.ZoomInClicked -> zoom(zoomIn = true)
             MainUiEvents.ZoomOutClicked -> zoom(zoomIn = false)
             // Layers events
-            MainUiEvents.LayersClicked -> showSheet(Sheet.Layers)
-            is MainUiEvents.BaseLayerSelected -> selectBaseLayer(event.baseLayer)
-            MainUiEvents.HikingLayerSelected -> toggleHikingLayer()
-            MainUiEvents.BikeLayerSelected -> toggleBikeLayer()
-            MainUiEvents.FreemapLayerSelected -> toggleFreemapLayer()
+            is LayersUiEvents -> onLayersEvent(event)
             is MapScaleUiEvents -> onMapScaleEvent(event)
             is HikingTrailsUiEvents -> onHikingTrailsEvent(event)
             is GpxUiEvents -> onGpxEvent(event)
+        }
+    }
+
+    private fun onLayersEvent(event: LayersUiEvents) {
+        when (event) {
+            LayersUiEvents.LayersClicked -> showSheet(Sheet.Layers)
+            is LayersUiEvents.BaseLayerSelected -> selectBaseLayer(event.baseLayer)
+            LayersUiEvents.HikingLayerSelected -> toggleHikingLayer()
+            LayersUiEvents.BikeLayerSelected -> toggleBikeLayer()
+            LayersUiEvents.FreemapLayerSelected -> toggleFreemapLayer()
         }
     }
 

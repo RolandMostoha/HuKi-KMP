@@ -51,7 +51,11 @@ enum class OverlayLayer(
      * A source's tile size can't change, so every scale of a raster overlay gets its own source and layer.
      */
     fun sourceId(tileScale: MapTileScale): String =
-        if (raster == null || tileScale == MapTileScale.NORMAL) layerId else "$layerId-${raster.scaledTileSize(tileScale)}"
+        if (raster == null || tileScale == MapTileScale.NORMAL) {
+            layerId
+        } else {
+            "$layerId-${raster.scaledTileSize(tileScale)}"
+        }
 }
 
 data class RasterOverlay(

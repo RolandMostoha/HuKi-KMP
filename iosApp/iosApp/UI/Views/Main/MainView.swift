@@ -158,7 +158,7 @@ struct MainView: View {
                         isMapCovered: isSidePanelListOpen,
                         fabBottomLift: cornerCutout == .bottomTrailing ? safeAreaInsets.trailing : 0,
                         onLayersClicked: {
-                            viewModel.onEvent(event: MainUiEventsLayersClicked.shared)
+                            viewModel.onEvent(event: LayersUiEventsLayersClicked.shared)
                         },
                         onDiscoverClicked: {
                             viewModel.onEvent(event: MainUiEventsDiscoverClicked.shared)
