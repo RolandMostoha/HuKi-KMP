@@ -172,7 +172,6 @@
 
 | Status | Scope  | Task                                                                                |
 |--------|--------|-------------------------------------------------------------------------------------|
-| `[ ]`  | Guides | Add more hiking trail signs ![img_1.png](img_1.png)                                 |
 | `[ ]`  | Guides | Add "Problem on route" to Guides section.                                           |
 | `[ ]`  | Guides | Add a section for "Slope coloring" and "Travel Time calculation" to Guides section. |
 
@@ -236,15 +235,16 @@ Decision: manual prompt + readable `huki.hu/route` link first (Phase 1A PoC → 
 
 [VECTOR_HIKING_LAYER.md](docs/VECTOR_HIKING_LAYER.md)
 
-| Status | Scope  | Task                                                                                                                                                                                                                                                                                         |
-|--------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `[x]`  | Layers | Wire HuKi-Tiles to both platforms                                                                                                                                                                                                                                                            |
-| `[x]`  | Layers | Remove tt leftovers                                                                                                                                                                                                                                                                          |
-| `[x]`  | Layers | User settings for hiking layer in Layer Settings sheet, saved in DataStore ![img_6.png](img_6.png)                                                                                                                                                                                           |
-| `[ ]`  | Guides | Add new symbol explanations                                                                                                                                                                                                                                                                  |
-| `[ ]`  | Layers | Tappable trails. [VECTOR_HIKING_LAYER.md](docs/VECTOR_HIKING_LAYER.md). A new sheet which lists all routes which are on the tapped route. On click, a symbol explanation tooltip is showed (Tooltip UI example is in Discover-Info tooltip). Extract to a reusable component if makes sense. |
-| `[ ]`  | Layers | Add an option to hiking layer settings so "On tap show the route details"                                                                                                                                                                                                                    |
-| `[ ]`  | Layers | Publish prod version of HuKi-Tiles                                                                                                                                                                                                                                                           |
+| Status | Scope  | Task                                                                                                                                                                         |
+|--------|--------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `[x]`  | Layers | Wire HuKi-Tiles to both platforms                                                                                                                                            |
+| `[x]`  | Layers | Remove tt leftovers                                                                                                                                                          |
+| `[x]`  | Layers | User settings for hiking layer in Layer Settings sheet, saved in DataStore ![img_6.png](img_6.png)                                                                           |
+| `[x]`  | Guides | Add a new section to SymbolGuide screen: "További turistajelzések". Add new symbol explanations for the new ones.                                                            |
+| `[ ]`  | Layers | Tappable trails. [VECTOR_HIKING_LAYER.md](docs/VECTOR_HIKING_LAYER.md). A new sheet which lists all routes which are on the tapped route.                                    |
+| `[ ]`  | Layers | On Tappable trail sheet item click, a symbol explanation tooltip is showed (Tooltip UI example is in Discover-Info tooltip). Extract to a reusable component if makes sense. |
+| `[ ]`  | Layers | Add an option to hiking layer settings so "On tap show the route details"                                                                                                    |
+| `[ ]`  | Layers | Publish prod version of HuKi-Tiles                                                                                                                                           |
 
 ### FEATURE: Favorite POIs
 

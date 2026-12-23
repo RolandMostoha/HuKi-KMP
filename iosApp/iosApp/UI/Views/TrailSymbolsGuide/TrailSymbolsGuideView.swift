@@ -27,6 +27,10 @@ struct TrailSymbolsGuideView: View {
                     title: strings.get(id: SharedRes.strings().trail_symbols_branch_section_title),
                     symbols: TrailSymbol.allCases.filter { $0.section == .target }
                 )
+                symbolSection(
+                    title: strings.get(id: SharedRes.strings().trail_symbols_more_section_title),
+                    symbols: TrailSymbol.allCases.filter { $0.section == .more }
+                )
             }
             .padding(.top, 14)
             .padding(.bottom, 24)

@@ -28,6 +28,7 @@ class JelSymbolMapperTest {
             listOf(
                 TestCase(input = gpx(type = "zt"), result = JelSymbol.ZT),
                 TestCase(input = gpx(type = "k+"), result = JelSymbol.KP),
+                TestCase(input = gpx(type = "mberc"), result = JelSymbol.MBERC),
                 TestCase(input = gpx(type = "hiking"), result = null),
                 TestCase(input = gpx(type = null), result = null),
             )

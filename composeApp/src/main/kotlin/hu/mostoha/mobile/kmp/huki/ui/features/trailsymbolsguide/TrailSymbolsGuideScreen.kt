@@ -113,6 +113,10 @@ private fun TrailSymbolsGuideContent(onBack: () -> Unit, modifier: Modifier = Mo
                 title = mokoString(SharedRes.strings.trail_symbols_branch_section_title),
                 symbols = TrailSymbol.entries.filter { it.section == TrailSymbolSection.TARGET },
             )
+            SymbolSection(
+                title = mokoString(SharedRes.strings.trail_symbols_more_section_title),
+                symbols = TrailSymbol.entries.filter { it.section == TrailSymbolSection.MORE },
+            )
         }
     }
 }
