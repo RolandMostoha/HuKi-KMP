@@ -3880,7 +3880,7 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `Given two route stops - When PlaceDetailsCloseClicked - Then only the shown one is removed`() {
+    fun `Given two route stops - When PlaceDetailsCloseClicked - Then all of them are removed`() {
         runTest {
             val viewModel = createViewModel(grantedPermission = true)
             advanceUntilIdle()
@@ -3893,13 +3893,13 @@ class MainViewModelTest {
 
             with(viewModel.uiState.value) {
                 sheet shouldBe null
-                mapUiState.routeStops.map { it.location } shouldBe listOf(TEST_PLACE.location)
+                mapUiState.routeStops shouldBe emptyList()
             }
         }
     }
 
     @Test
-    fun `Given two route stops - When Place Details is swipe dismissed - Then only the shown one is removed`() {
+    fun `Given two route stops - When Place Details is swipe dismissed - Then all of them are removed`() {
         runTest {
             val viewModel = createViewModel(grantedPermission = true)
             advanceUntilIdle()
@@ -3910,7 +3910,7 @@ class MainViewModelTest {
 
             viewModel.onEvent(MainUiEvents.SheetSwipeDismissed(Sheet.PlaceDetails))
 
-            viewModel.uiState.value.mapUiState.routeStops.map { it.location } shouldBe listOf(TEST_PLACE.location)
+            viewModel.uiState.value.mapUiState.routeStops shouldBe emptyList()
         }
     }
 

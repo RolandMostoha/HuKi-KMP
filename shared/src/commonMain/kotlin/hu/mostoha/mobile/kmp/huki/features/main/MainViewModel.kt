@@ -493,7 +493,7 @@ class MainViewModel(
 
     private fun hideSheet(swipedSheet: Sheet? = null) {
         if (swipedSheet != null && _uiState.value.sheet != swipedSheet) return
-        if (swipedSheet == Sheet.PlaceDetails) removeCurrentRouteStop()
+        if (swipedSheet == Sheet.PlaceDetails) clearRouteStops()
         cancelPlaceDetailsLoad()
         gpxLayerMenuJob?.cancel()
         // A route picked in the trails sheet stays highlighted until the next map tap
@@ -677,7 +677,7 @@ class MainViewModel(
 
     private fun closePlaceDetails() {
         analyticsService.logEvent(AnalyticsEvent.PlaceDetailsClosed)
-        removeCurrentRouteStop()
+        clearRouteStops()
         hideSheet()
     }
 
@@ -696,11 +696,8 @@ class MainViewModel(
         showRoutePlanner(mapUiState.routeStopsWith(placeDetails))
     }
 
-    private fun removeCurrentRouteStop() {
-        val placeDetails = _uiState.value.mapUiState.placeDetails ?: return
-        _uiState.updateMapUiState { state ->
-            state.copy(routeStops = state.routeStops.filterNot { it.location == placeDetails.location })
-        }
+    private fun clearRouteStops() {
+        _uiState.updateMapUiState { it.copy(routeStops = emptyList()) }
     }
 
     private fun showRouteStop(stop: PlaceDetails) {
