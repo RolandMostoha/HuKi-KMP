@@ -20,7 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
@@ -45,9 +48,11 @@ fun InfoTooltipBox(
                 colors = TooltipDefaults.richTooltipColors(containerColor = MaterialTheme.colorScheme.surface),
                 tonalElevation = 0.dp,
                 shadowElevation = Dimens.ExtraSmall,
-                modifier = tooltipModifier,
+                // The popup is only kept inside the window, so this transparent padding keeps it off the screen edge
+                modifier = tooltipModifier.padding(horizontal = Dimens.Large),
                 title = {
                     Row(
+                        modifier = Modifier.offsetBelowBaseline(Dimens.SmallMedium),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Dimens.SmallMedium),
                     ) {
@@ -67,6 +72,19 @@ fun InfoTooltipBox(
         content = content,
     )
 }
+
+/**
+ * RichTooltip places its title by baseline, which absorbs plain padding, so the baseline is kept and only the content
+ * moves down: the taller icon row otherwise sits closer to the top edge than the text to the bottom one.
+ */
+private fun Modifier.offsetBelowBaseline(top: Dp): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val topPx = top.roundToPx()
+        layout(placeable.width, placeable.height + topPx, mapOf(FirstBaseline to placeable[FirstBaseline])) {
+            placeable.place(0, topPx)
+        }
+    }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO, name = "Light Mode")
