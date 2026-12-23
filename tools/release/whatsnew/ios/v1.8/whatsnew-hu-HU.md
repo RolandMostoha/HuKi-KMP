@@ -1,0 +1,5 @@
+- Vektoros túraréteg
+- Túraréteg testreszabható
+- Túraútvonal és Mapbox POI részletek
+- GPX fájl átnevezhető
+- Új turistajelzések

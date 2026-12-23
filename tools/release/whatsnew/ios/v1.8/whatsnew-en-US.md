@@ -1,0 +1,5 @@
+- Vector hiking trail layer
+- Customisable hiking layer
+- Hiking trail and Mapbox POI details
+- Rename GPX files
+- New trail markings
