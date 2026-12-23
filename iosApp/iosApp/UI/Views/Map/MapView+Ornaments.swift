@@ -2,6 +2,17 @@ import Shared
 import SwiftUI
 
 extension MapView {
+    @ViewBuilder
+    var debugZoomLevelOrnament: some View {
+        if FeatureFlags.shared.DEBUG_ZOOM_LEVEL_ENABLED {
+            MapDebugZoomLevelView(zoom: cameraZoom, baseLayer: uiState.mapUiState.baseLayer)
+                .padding(.top, 62)
+                .padding(.leading, 16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .allowsHitTesting(false)
+        }
+    }
+
     var altitudeOrnament: some View {
         ZStack {
             if let altitude = uiState.myLocationState.altitude {

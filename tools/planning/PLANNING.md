@@ -129,11 +129,12 @@
 
 ### FEATURE: Place Details
 
-| Status | Scope        | Task                                                                                                                                               |
-|--------|--------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| `[ ]`  | PlaceDetails | iOS: open shared locations via a Share Extension (Google Maps / Apple Maps links), iOS Photos always opens Apple Maps                              |
-| `[ ]`  | Landscapes   | `huki.hu/landscape?id=` (and legacy `osmId=`) App Link opens the landscape, as in HuKi-Android                                                     |
-| `[ ]`  | PlaceDetails | Allow dragging the marker to refine the pick (re-geocode on drop)                                                                                  |
+| Status | Scope        | Task                                                                                                                                            |
+|--------|--------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| `[ ]`  | PlaceDetails | iOS: open shared locations via a Share Extension (Google Maps / Apple Maps links), iOS Photos always opens Apple Maps                           |
+| `[ ]`  | Landscapes   | `huki.hu/landscape?id=` (and legacy `osmId=`) App Link opens the landscape, as in HuKi-Android                                                  |
+| `[ ]`  | PlaceDetails | Allow dragging the marker to refine the pick (re-geocode on drop)                                                                               |
+| `[R]`  | PlaceDetails | Tap a base map POI (`poi-label`: name, category, maki icon) to open Place Details from the tile data (free, offline); load extra details online |
 
 ### FEATURE: PlaceHistory
 
@@ -235,16 +236,17 @@ Decision: manual prompt + readable `huki.hu/route` link first (Phase 1A PoC → 
 
 [VECTOR_HIKING_LAYER.md](docs/VECTOR_HIKING_LAYER.md)
 
-| Status | Scope  | Task                                                                                                                                                                         |
-|--------|--------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `[x]`  | Layers | Wire HuKi-Tiles to both platforms                                                                                                                                            |
-| `[x]`  | Layers | Remove tt leftovers                                                                                                                                                          |
-| `[x]`  | Layers | User settings for hiking layer in Layer Settings sheet, saved in DataStore ![img_6.png](img_6.png)                                                                           |
-| `[x]`  | Guides | Add a new section to SymbolGuide screen: "További turistajelzések". Add new symbol explanations for the new ones.                                                            |
-| `[ ]`  | Layers | Tappable trails. [VECTOR_HIKING_LAYER.md](docs/VECTOR_HIKING_LAYER.md). A new sheet which lists all routes which are on the tapped route.                                    |
-| `[ ]`  | Layers | On Tappable trail sheet item click, a symbol explanation tooltip is showed (Tooltip UI example is in Discover-Info tooltip). Extract to a reusable component if makes sense. |
-| `[ ]`  | Layers | Add an option to hiking layer settings so "On tap show the route details"                                                                                                    |
-| `[ ]`  | Layers | Publish prod version of HuKi-Tiles                                                                                                                                           |
+| Status | Scope  | Task                                                                                                                                                                                 |
+|--------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `[x]`  | Layers | Wire HuKi-Tiles to both platforms                                                                                                                                                    |
+| `[x]`  | Layers | Remove tt leftovers                                                                                                                                                                  |
+| `[x]`  | Layers | User settings for hiking layer in Layer Settings sheet, saved in DataStore ![img_6.png](img_6.png)                                                                                   |
+| `[x]`  | Guides | Add a new section to SymbolGuide screen: "További turistajelzések". Add new symbol explanations for the new ones.                                                                    |
+| `[R]`  | Layers | Tappable trails. [VECTOR_HIKING_LAYER.md](docs/VECTOR_HIKING_LAYER.md). ! A new sheet which lists all routes which are on the tapped route.                                          |
+| `[R]`  | Layers | On trail list Symbol icon click, a symbol explanation tooltip is showed (Tooltip UI example is in Discover-Info tooltip). Extract to a reusable component if makes sense.            |
+| `[R]`  | Layers | Publish prod version of HuKi-Tiles                                                                                                                                                   |
+| `[?]`  | Layers | Add an option to hiking layer settings so "On tap show the route details"                                                                                                            |
+| `[?]`  | Layers | Tappable trail sheet: "Open as GPX" per route, into GPX Details. HuKi-Tiles builds one GPX per route (chained ways + DEM elevation), hosted statically by relation id (hosting TBD). |
 
 ### FEATURE: Favorite POIs
 

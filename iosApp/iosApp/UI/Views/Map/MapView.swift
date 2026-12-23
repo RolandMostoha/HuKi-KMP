@@ -34,7 +34,7 @@ struct MapView: View {
     let strings = Strings()
 
     @State var cameraBearing: Double = 0
-    @State private var cameraZoom: Double = 0
+    @State var cameraZoom: Double = 0
     @State private var cameraCenter = CLLocationCoordinate2D()
     @State var isMapLandscape = false
     @State private var isDebugCameraPanelVisible = false
@@ -204,7 +204,8 @@ struct MapView: View {
                     }
                     for await state in cameraChanges {
                         onMapCameraChanged(state.cameraPosition)
-                        guard isDebugCameraPanelVisible else { continue }
+                        let isZoomShown = isDebugCameraPanelVisible || FeatureFlags.shared.DEBUG_ZOOM_LEVEL_ENABLED
+                        guard isZoomShown else { continue }
                         cameraZoom = state.zoom
                         cameraCenter = state.center
                     }
@@ -261,6 +262,7 @@ struct MapView: View {
 
                 compassOrnament
                 altitudeOrnament
+                debugZoomLevelOrnament
                 debugCameraPanel
             }
             .animation(.stateChange, value: isCompassVisible)

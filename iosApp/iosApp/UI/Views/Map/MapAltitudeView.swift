@@ -8,8 +8,6 @@ struct MapAltitudeView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     private let strings = Strings()
-    private let haloWidth: CGFloat = 1.5
-    private let haloSamples = 16
 
     private var isDarkMap: Bool {
         baseLayer.isDarkMap(isDarkMode: colorScheme == .dark)
@@ -18,7 +16,39 @@ struct MapAltitudeView: View {
     var body: some View {
         let formattedAltitude = DistanceFormatter.shared.formatMeters(meters: altitude)
         let icon = Text("▲").font(.system(size: 14, weight: .semibold))
-        let label = Text("\(icon) \(formattedAltitude)").font(.system(size: 12, weight: .semibold)).tracking(0.4)
+        MapHaloText(text: Text("\(icon) \(formattedAltitude)"), isDarkMap: isDarkMap)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(
+                strings.get(id: SharedRes.strings().my_location_a11y_altitude, args: [formattedAltitude])
+            )
+            .accessibilityIdentifier(TestTags.shared.MAIN_ALTITUDE)
+    }
+}
+
+/// DEBUG only: the live camera zoom, styled like the altitude.
+struct MapDebugZoomLevelView: View {
+    let zoom: Double
+    let baseLayer: BaseLayer
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        MapHaloText(
+            text: Text(String(format: "z %.2f", zoom)),
+            isDarkMap: baseLayer.isDarkMap(isDarkMode: colorScheme == .dark)
+        )
+    }
+}
+
+private struct MapHaloText: View {
+    let text: Text
+    let isDarkMap: Bool
+
+    private let haloWidth: CGFloat = 1.5
+    private let haloSamples = 16
+
+    var body: some View {
+        let label = text.font(.system(size: 12, weight: .semibold)).tracking(0.4)
         label
             .foregroundStyle(isDarkMap ? .white : .black)
             .background {
@@ -36,11 +66,6 @@ struct MapAltitudeView: View {
                 .padding(-haloWidth)
             }
             .animation(.stateChange, value: isDarkMap)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(
-                strings.get(id: SharedRes.strings().my_location_a11y_altitude, args: [formattedAltitude])
-            )
-            .accessibilityIdentifier(TestTags.shared.MAIN_ALTITUDE)
     }
 }
 

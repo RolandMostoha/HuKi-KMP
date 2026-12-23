@@ -26,7 +26,7 @@ The hiking overlay is our own vector tileset built from OpenStreetMap, in the lo
 
 ## Tiles
 
-- Layer `trails`: each way twice, a ≤z11 copy and a z12+ copy that adds `rids` (`;id;id;`) and `routes` (JSON: id,
+- Layer `trails`: each way twice, a ≤z10 copy and a z11+ copy that adds `rids` (`;id;id;`) and `routes` (JSON: id,
   jel, name, ref, network, route, `km`, or `partial: true` for routes with ways outside Hungary, no `km`).
 - Layer `icons`: points with `z`, `jel`, `stack` (`jel-stack:k;p`), `hiking`, `rank`. One precomputed sign set per
   zoom 8–18 (spacing `ICON_SPACING_PX` 170, short chains from z12), no runtime collision tuning needed.
@@ -61,6 +61,9 @@ The hiking overlay is our own vector tileset built from OpenStreetMap, in the lo
 - 19. Tappable trails: info window with every route of the tapped lines (`routes`), each once by `id`, highlight by
   `rids`. Kéktúra is in OSM twice (section + whole trail): show the shortest per jel + ref. Horse ways have no line.
   Partial routes show "continues abroad" / "külföldön folytatódik" instead of a length.
+  Taps and the highlight work from z11 (`ROUTES_MIN_ZOOM`, from z12 in the 2026-12-21 build), by design: `rids` /
+  `routes` are on the z11+ copy of each way. Lower would split the merged low-zoom lines; "Open as GPX" shows a whole
+  route.
 - 22. AGENTS.md chores for the info window: tests, Maestro, dark mode, offline, translations, a11y labels.
 - 26. Hiking layer settings in a sub-sheet of the layer settings panel (`tools/planning/img_6.png`), style-only:
   line width, sign size, route colours by jel (a shared way takes the top route's colour, already the tiles'

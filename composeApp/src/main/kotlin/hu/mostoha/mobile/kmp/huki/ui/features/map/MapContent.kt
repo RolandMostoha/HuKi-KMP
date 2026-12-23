@@ -125,6 +125,7 @@ private const val ROUTE_PLANNER_SETTLE_FRAMES = 2
 private val RoutePlannerInsetTolerance = 12.dp
 private const val SCALE_BAR_RATIO_LANDSCAPE = 0.25f
 private val ALTITUDE_TOP_PADDING = 32.dp
+private val DEBUG_ZOOM_TOP_PADDING = 52.dp
 
 /**
  * Landscape moves the compass off the zoom buttons, below the scale bar and the altitude.
@@ -364,6 +365,15 @@ fun MapContent(
                 .align(Alignment.TopStart)
                 .padding(insetPadding)
                 .padding(start = Dimens.Large, top = ALTITUDE_TOP_PADDING),
+        )
+        MapDebugZoomLevel(
+            enabled = FeatureFlags.DEBUG_ZOOM_LEVEL_ENABLED,
+            zoom = { mapViewportState.cameraState?.zoom ?: 0.0 },
+            isDarkMap = isDarkMap,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(insetPadding)
+                .padding(start = Dimens.Large, top = DEBUG_ZOOM_TOP_PADDING),
         )
         MapCameraDebugPanel(
             enabled = FeatureFlags.DEBUG_CAMERA_PANEL_ENABLED,

@@ -27,6 +27,7 @@ import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.util.TestTags
 import hu.mostoha.mobile.kmp.huki.util.formatter.DistanceFormatter
 import hu.mostoha.mobile.kmp.huki.util.mokoString
+import java.util.Locale
 
 private const val ALTITUDE_ICON = "▲"
 
@@ -50,18 +51,35 @@ fun MapAltitude(altitude: Int?, isDarkMap: Boolean, modifier: Modifier = Modifie
 private fun AltitudeLabel(altitude: Int, isDarkMap: Boolean) {
     val formattedAltitude = DistanceFormatter.formatMeters(altitude)
     val description = mokoString(SharedRes.strings.my_location_a11y_altitude, formattedAltitude)
-    val text = "$ALTITUDE_ICON $formattedAltitude"
+    MapHaloText(
+        text = "$ALTITUDE_ICON $formattedAltitude",
+        isDarkMap = isDarkMap,
+        modifier = Modifier.clearAndSetSemantics {
+            testTag = TestTags.MAIN_ALTITUDE
+            contentDescription = description
+        },
+    )
+}
+
+@Composable
+fun MapDebugZoomLevel(
+    enabled: Boolean,
+    zoom: () -> Double,
+    isDarkMap: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    if (!enabled) return
+    MapHaloText(text = "z %.2f".format(Locale.US, zoom()), isDarkMap = isDarkMap, modifier = modifier)
+}
+
+@Composable
+private fun MapHaloText(text: String, isDarkMap: Boolean, modifier: Modifier = Modifier) {
     val textStyle = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp)
     // The stroke is centred on the glyph outline, so 3dp reaches 1.5dp past it
     val haloWidth = with(LocalDensity.current) { 3.dp.toPx() }
     val textColor by animateColorAsState(if (isDarkMap) Color.White else Color.Black)
     val haloColor by animateColorAsState(if (isDarkMap) Color.Black else Color.White)
-    Box(
-        modifier = Modifier.clearAndSetSemantics {
-            testTag = TestTags.MAIN_ALTITUDE
-            contentDescription = description
-        },
-    ) {
+    Box(modifier = modifier) {
         Text(
             text = text,
             style = textStyle.copy(
