@@ -45,6 +45,10 @@ data class MapUiState(
     val okt: OktUiState? = null,
     val landscapes: LandscapesUiState? = null,
     val routeStops: List<PlaceDetails> = emptyList(),
+    /**
+     * Routes drawn highlighted on the hiking layer, by their OSM relation id.
+     */
+    val highlightedTrailRouteIds: List<Long> = emptyList(),
 ) {
 
     val isGpxShown: Boolean

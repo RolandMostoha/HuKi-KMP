@@ -12,6 +12,7 @@ struct MapView: View {
     let onMapLongClicked: (Shared.Location) -> Void
     let onMapCameraChanged: (Shared.CameraPosition) -> Void
     var onOktLineClicked: (Shared.Location) -> Void = { _ in }
+    var onHikingTrailClicked: (String) -> Void = { _ in }
     var onOktMarkerClicked: (OktMarker) -> Void = { _ in }
     var onOktInfoWindowPlaceDetailsClicked: () -> Void = {}
     var onOktInfoWindowDismissed: () -> Void = {}
@@ -78,7 +79,10 @@ struct MapView: View {
                                        overlays: uiState.mapUiState.visibleOverlays,
                                        tileScale: uiState.mapUiState.tileScale,
                                        isDarkMode: isDarkMode,
-                                       hikingLayerSettings: uiState.mapUiState.hikingLayerSettings)
+                                       hikingLayerSettings: uiState.mapUiState.hikingLayerSettings,
+                                       highlightedTrailRouteIds: uiState.mapUiState.highlightedTrailRouteIds
+                                           .map(\.int64Value),
+                                       onHikingTrailClicked: { handleHikingTrailTap(routesJson: $0) })
                     if let okt = uiState.mapUiState.okt {
                         OktMapContent(
                             strings: strings,

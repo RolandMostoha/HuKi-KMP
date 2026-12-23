@@ -290,6 +290,11 @@
     <string name="map_tile_scale_normal">Normál (1×)</string>
     <string name="map_tile_scale_large">Nagy (2×)</string>
     <string name="map_tile_scale_info">EU Túraútvonalak, Kerékpárutak, TuHu, Mapnik, OpenTopo</string>
+    <string name="hiking_trails_title">Túraútvonalak</string>
+    <string name="hiking_trails_subtitle">%d jelzett út halad ezen a szakaszon</string>
+    <string name="hiking_trails_length">Útvonal hossza:</string>
+    <string name="hiking_trails_a11y_symbol_info">A jelzés jelentése</string>
+    <string name="hiking_trails_continues_abroad">Külföldön folytatódik</string>
     <string name="map_hiking_layer_title">Túraútvonalak réteg</string>
     <string name="map_hiking_layer_summary">Vonalvastagság, jelzés méret, szín</string>
     <string name="map_hiking_line_width_title">Útvonal vonalvastagsága</string>

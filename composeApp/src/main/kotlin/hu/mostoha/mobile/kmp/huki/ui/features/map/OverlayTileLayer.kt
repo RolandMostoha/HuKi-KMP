@@ -43,6 +43,7 @@ fun OverlayTileLayers(
     overlays: List<OverlayLayer>,
     tileScale: MapTileScale,
     hikingLayerSettings: HikingLayerSettings,
+    hikingTrails: HikingTrailsLayerState,
     isDarkMap: Boolean = false,
     isDarkOutdoors: Boolean = false,
 ) {
@@ -53,7 +54,7 @@ fun OverlayTileLayers(
             if (raster != null) {
                 OverlayTileLayer(overlay, raster, tileScale)
             } else {
-                HikingVectorLayer(hikingLayerSettings, isDarkMap, isDarkOutdoors)
+                HikingVectorLayer(hikingLayerSettings, isDarkMap, isDarkOutdoors, hikingTrails)
             }
         }
     }

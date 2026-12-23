@@ -68,6 +68,7 @@ fun Sheet?.toScreen(): Screen =
         Sheet.Landscapes -> Screen.LANDSCAPES
         Sheet.MapLabelScale -> Screen.MAP_LABEL_SCALE
         Sheet.HikingLayerSettings -> Screen.HIKING_LAYER_SETTINGS
+        is Sheet.HikingTrails -> Screen.HIKING_TRAILS
     }
 
 fun OktType.toBlueTrail(): BlueTrail =

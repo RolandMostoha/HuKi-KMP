@@ -502,6 +502,18 @@ sealed interface AnalyticsEvent {
         override val name = if (enabled) "hiking_color_by_jel_on" else "hiking_color_by_jel_off"
     }
 
+    data object HikingTrailClicked : AnalyticsEvent {
+        override val name = "hiking_trail_clicked"
+    }
+
+    data object HikingTrailRouteClicked : AnalyticsEvent {
+        override val name = "hiking_trail_route_clicked"
+    }
+
+    data object HikingTrailSymbolClicked : AnalyticsEvent {
+        override val name = "hiking_trail_symbol_clicked"
+    }
+
     data class SessionRestored(val feature: RestoredFeature) : AnalyticsEvent {
         override val name = "session_restored_${feature.value}"
     }

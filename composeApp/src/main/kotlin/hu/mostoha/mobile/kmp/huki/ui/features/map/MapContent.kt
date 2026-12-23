@@ -73,6 +73,7 @@ import com.mapbox.maps.plugin.viewport.viewport
 import dev.icerock.moko.resources.ImageResource
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.features.main.GpxUiEvents
+import hu.mostoha.mobile.kmp.huki.features.main.HikingTrailsUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.LandscapesUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.MainUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.OktUiEvents
@@ -223,6 +224,10 @@ fun MapContent(
                     overlays = mapUiState.visibleOverlays,
                     tileScale = mapUiState.tileScale,
                     hikingLayerSettings = mapUiState.hikingLayerSettings,
+                    hikingTrails = HikingTrailsLayerState(
+                        highlightedRouteIds = mapUiState.highlightedTrailRouteIds,
+                        onTrailClick = { routesJson -> onHikingTrailClick(routesJson, mapUiState, onEvent) },
+                    ),
                 )
             },
             mapViewportState = mapViewportState,
@@ -384,6 +389,13 @@ fun MapContent(
             onClose = { isCameraPanelVisible = false },
         )
     }
+}
+
+/**
+ * The trail takes the tap from the map, which would close an open info window first.
+ */
+private fun onHikingTrailClick(routesJson: String, mapUiState: MapUiState, onEvent: (MainUiEvents) -> Unit) {
+    if (!dismissInfoWindows(mapUiState, onEvent)) onEvent(HikingTrailsUiEvents.HikingTrailClicked(routesJson))
 }
 
 /**

@@ -290,6 +290,11 @@
     <string name="map_tile_scale_normal">Normal (1×)</string>
     <string name="map_tile_scale_large">Large (2×)</string>
     <string name="map_tile_scale_info">EU Hiking Trails, Bike Routes, TuHu, Mapnik, OpenTopo</string>
+    <string name="hiking_trails_title">Hiking routes</string>
+    <string name="hiking_trails_subtitle">%d marked routes run along this section</string>
+    <string name="hiking_trails_length">Route length:</string>
+    <string name="hiking_trails_a11y_symbol_info">About this trail marking</string>
+    <string name="hiking_trails_continues_abroad">Continues abroad</string>
     <string name="map_hiking_layer_title">Hiking Trails layer</string>
     <string name="map_hiking_layer_summary">Line width, sign size, colour</string>
     <string name="map_hiking_line_width_title">Trail line width</string>

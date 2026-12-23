@@ -10,10 +10,22 @@ struct HikingVectorMapContent: MapContent {
     let isDarkOutdoors: Bool
     let isDarkMap: Bool
     let settings: HikingLayerSettings
+    var highlightedRouteIds: [Int64] = []
+    var onTrailClicked: (String) -> Void = { _ in }
 
     private typealias Style = HikingVectorStyle
 
     var body: some MapContent {
+        LineLayer(id: Style.shared.HIGHLIGHT_LAYER_ID + idSuffix, source: Style.shared.SOURCE_ID)
+            .sourceLayer(Style.shared.TRAILS_SOURCE_LAYER)
+            .filter(highlightFilter)
+            .lineColor(UIColor(argb: Style.shared.HIGHLIGHT_COLOR))
+            .lineColorUseTheme(.none)
+            .lineWidth(width(Style.shared.HIGHLIGHT_WIDTH_STOPS))
+            .lineEmissiveStrength(MapLighting.shared.OVERLAY_EMISSIVE_STRENGTH)
+            .lineCap(.round)
+            .lineJoin(.round)
+            .slot(slot)
         trailLine(id: Style.shared.CASING_LAYER_ID, color: Self.color(casingColor),
                   stops: Style.shared.CASING_WIDTH_STOPS)
         trailLine(id: Style.shared.LINE_LAYER_ID, color: lineColor, stops: Style.shared.TRAIL_WIDTH_STOPS)
@@ -45,6 +57,35 @@ struct HikingVectorMapContent: MapContent {
                 .iconEmissiveStrength(MapLighting.shared.OVERLAY_EMISSIVE_STRENGTH)
                 .slot(slot)
         }
+        // Nearly transparent: hit-testing skips fully transparent layers
+        LineLayer(id: Style.shared.HIT_LAYER_ID + idSuffix, source: Style.shared.SOURCE_ID)
+            .sourceLayer(Style.shared.TRAILS_SOURCE_LAYER)
+            .filter(Exp(.has) { Style.shared.ROUTES_PROPERTY })
+            .lineColor(.black)
+            .lineWidth(Style.shared.HIT_WIDTH)
+            .lineOpacity(Style.shared.HIT_OPACITY)
+            .slot(slot)
+        TapInteraction(.layer(Style.shared.HIT_LAYER_ID + idSuffix)) { feature, _ in
+            guard case let .string(routes)? = feature.properties[Style.shared.ROUTES_PROPERTY] ?? nil else {
+                return false
+            }
+            onTrailClicked(routes)
+            return true
+        }
+    }
+
+    // An empty `any` matches nothing, so no route is highlighted
+    private var highlightFilter: Exp {
+        let tokens = highlightedRouteIds.map { id -> Exp.Argument in
+            .expression(Exp(.inExpression) {
+                Style.shared.routeIdToken(routeId: id)
+                Exp(.get) { Style.shared.ROUTE_IDS_PROPERTY }
+            })
+        }
+        return Exp(operator: .all, arguments: [
+            .expression(Exp(.has) { Style.shared.ROUTE_IDS_PROPERTY }),
+            .expression(Exp(operator: .any, arguments: tokens))
+        ])
     }
 
     private var casingColor: Int64 {

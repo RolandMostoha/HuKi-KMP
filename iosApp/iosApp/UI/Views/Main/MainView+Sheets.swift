@@ -28,8 +28,8 @@ extension MainView {
             oktSheet(uiState: uiState)
         case .landscapes:
             landscapesSheet(uiState: uiState)
-        case .mapLabelScale, .hikingLayerSettings:
-            layerSettingsSheet(for: sheet, uiState: uiState)
+        case .mapLabelScale, .hikingLayerSettings, .hikingTrails:
+            layerSheet(for: sheet, uiState: uiState)
         }
     }
 
@@ -362,11 +362,15 @@ extension MainView {
         }
     }
 
+    // The sheets the map layers open: layer settings and the tapped hiking trails
     @ViewBuilder
-    private func layerSettingsSheet(for sheet: Sheet, uiState: MainUiState) -> some View {
-        if case .hikingLayerSettings = onEnum(of: sheet) {
+    private func layerSheet(for sheet: Sheet, uiState: MainUiState) -> some View {
+        switch onEnum(of: sheet) {
+        case .hikingLayerSettings:
             hikingLayerSettingsSheet(uiState: uiState)
-        } else {
+        case .hikingTrails(let hikingTrails):
+            hikingTrailsSheet(hikingTrails)
+        default:
             mapLabelScaleSheet(uiState: uiState)
         }
     }

@@ -9,6 +9,8 @@ object HikingVectorStyle {
     const val CASING_LAYER_ID = "hiking-vector-casing"
     const val LINE_LAYER_ID = "hiking-vector-lines"
     const val MTB_DASH_LAYER_ID = "hiking-vector-mtb-dashes"
+    const val HIGHLIGHT_LAYER_ID = "hiking-vector-highlight"
+    const val HIT_LAYER_ID = "hiking-vector-hit"
     const val ICONS_LAYER_ID_PREFIX = "hiking-vector-icons-"
     const val TRAILS_SOURCE_LAYER = "trails"
     const val ICONS_SOURCE_LAYER = "icons"
@@ -63,6 +65,26 @@ object HikingVectorStyle {
         "black" to 0xFF000000,
     )
     const val COLOR_PROPERTY = "colour"
+
+    /**
+     * Trail properties from zoom 11: the routes of a way as a JSON list, and their ids as `;id;id;` for filtering.
+     */
+    const val ROUTES_PROPERTY = "routes"
+    const val ROUTE_IDS_PROPERTY = "rids"
+
+    fun routeIdToken(routeId: Long): String = ";$routeId;"
+
+    /**
+     * White in both map modes: the dark casing colour is too dim to stand out on the dark map.
+     */
+    const val HIGHLIGHT_COLOR = 0xFFFFFFFF
+    val HIGHLIGHT_WIDTH_STOPS = listOf(10.0 to 6.5, 14.0 to 11.0, 17.0 to 15.5)
+
+    /**
+     * A wide, nearly invisible line over the trails takes the taps: Mapbox skips fully transparent layers.
+     */
+    const val HIT_WIDTH = 24.0
+    const val HIT_OPACITY = 0.01
 
     /**
      * Stack images are drawn at this multiple of the screen density, so the largest sign size stays sharp.

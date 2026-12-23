@@ -37,11 +37,11 @@ import hu.mostoha.mobile.kmp.huki.model.domain.GpxDetails
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxMapsNavigationType
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxWaypoint
 import hu.mostoha.mobile.kmp.huki.model.domain.HikeRecommendation
+import hu.mostoha.mobile.kmp.huki.model.domain.HikingLayerSettings
 import hu.mostoha.mobile.kmp.huki.model.domain.IncomingLink
 import hu.mostoha.mobile.kmp.huki.model.domain.LandscapeOutlines
 import hu.mostoha.mobile.kmp.huki.model.domain.Location
 import hu.mostoha.mobile.kmp.huki.model.domain.MainSession
-import hu.mostoha.mobile.kmp.huki.model.domain.HikingLayerSettings
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MyLocationStatus
@@ -80,6 +80,7 @@ import hu.mostoha.mobile.kmp.huki.model.mapper.toRestoredFeature
 import hu.mostoha.mobile.kmp.huki.model.mapper.toReverseGeocodedPlace
 import hu.mostoha.mobile.kmp.huki.model.mapper.toRoutePlannerWaypoint
 import hu.mostoha.mobile.kmp.huki.model.mapper.toScreen
+import hu.mostoha.mobile.kmp.huki.model.mapper.toTrailRoutes
 import hu.mostoha.mobile.kmp.huki.model.mapper.toUrl
 import hu.mostoha.mobile.kmp.huki.model.mapper.withBaseLayer
 import hu.mostoha.mobile.kmp.huki.model.mapper.withDistanceFrom
@@ -304,7 +305,7 @@ class MainViewModel(
             is MainUiEvents.RoutePlannerMoveStopChanged -> changeRoutePlannerStopMove(event.isMovingStop)
             is MainUiEvents.RoutePlanMarkerDragged -> dragRoutePlanMarker(event.from, event.to)
             is MainUiEvents.RoutePlanMarkerClicked -> clickRoutePlanMarker(event.location)
-            MainUiEvents.MapClicked -> deselectRoutePlanStop()
+            MainUiEvents.MapClicked -> onMapClicked()
             is MainUiEvents.RoutePlannerSelectedStopChanged -> showSelectedRoutePlanStop(event.location)
             MainUiEvents.RoutePlannerHintDismissed -> dismissRoutePlannerHint()
             // My location events
@@ -323,7 +324,17 @@ class MainViewModel(
             MainUiEvents.BikeLayerSelected -> toggleBikeLayer()
             MainUiEvents.FreemapLayerSelected -> toggleFreemapLayer()
             is MapScaleUiEvents -> onMapScaleEvent(event)
+            is HikingTrailsUiEvents -> onHikingTrailsEvent(event)
             is GpxUiEvents -> onGpxEvent(event)
+        }
+    }
+
+    private fun onHikingTrailsEvent(event: HikingTrailsUiEvents) {
+        when (event) {
+            is HikingTrailsUiEvents.HikingTrailClicked -> showHikingTrails(event.routesJson)
+            is HikingTrailsUiEvents.HikingTrailRouteClicked -> selectHikingTrailRoute(event.routeId)
+            HikingTrailsUiEvents.HikingTrailSymbolClicked -> logHikingTrailSymbolClicked()
+            HikingTrailsUiEvents.HikingTrailsCloseClicked -> closeHikingTrails()
         }
     }
 
@@ -438,6 +449,33 @@ class MainViewModel(
         }
     }
 
+    private fun showHikingTrails(routesJson: String) {
+        // The planner owns map taps for its stops, so a trail tap counts as a map tap there
+        if (_uiState.value.sheet is Sheet.RoutePlanner) return onMapClicked()
+        val routes = routesJson.toTrailRoutes()
+        if (routes.isEmpty()) return
+        analyticsService.logEvent(AnalyticsEvent.HikingTrailClicked)
+        // A single route is the tapped one, so it starts selected
+        showSheet(Sheet.HikingTrails(routes, selectedRouteId = routes.singleOrNull()?.id))
+        _uiState.update { uiState ->
+            uiState.copy(mapUiState = uiState.mapUiState.copy(highlightedTrailRouteIds = routes.map { it.id }))
+        }
+    }
+
+    private fun selectHikingTrailRoute(routeId: Long) {
+        val sheet = _uiState.value.sheet as? Sheet.HikingTrails ?: return
+        val selectedRouteId = routeId.takeUnless { it == sheet.selectedRouteId }
+        if (selectedRouteId != null) analyticsService.logEvent(AnalyticsEvent.HikingTrailRouteClicked)
+        _uiState.update { uiState ->
+            uiState.copy(
+                sheet = sheet.copy(selectedRouteId = selectedRouteId),
+                mapUiState = uiState.mapUiState.copy(
+                    highlightedTrailRouteIds = selectedRouteId?.let { listOf(it) } ?: sheet.routes.map { it.id },
+                ),
+            )
+        }
+    }
+
     private fun showSheet(sheet: Sheet) {
         cancelPlaceDetailsLoad()
         gpxLayerMenuJob?.cancel()
@@ -447,6 +485,7 @@ class MainViewModel(
                 isGpxLayerMenuExpanded = false,
                 mapUiState = uiState.mapUiState.withoutRoutePlan().copy(
                     placeDetails = null,
+                    highlightedTrailRouteIds = emptyList(),
                 ),
             )
         }
@@ -457,6 +496,8 @@ class MainViewModel(
         if (swipedSheet == Sheet.PlaceDetails) removeCurrentRouteStop()
         cancelPlaceDetailsLoad()
         gpxLayerMenuJob?.cancel()
+        // A route picked in the trails sheet stays highlighted until the next map tap
+        val keptTrailRouteIds = (_uiState.value.sheet as? Sheet.HikingTrails)?.selectedRouteId?.let { listOf(it) }
         _uiState.update { uiState ->
             uiState.copy(
                 sheet = null,
@@ -464,6 +505,7 @@ class MainViewModel(
                 isGpxLayerMenuExpanded = false,
                 mapUiState = uiState.mapUiState.withoutRoutePlan().copy(
                     placeDetails = null,
+                    highlightedTrailRouteIds = keptTrailRouteIds.orEmpty(),
                 ),
             )
         }
@@ -1162,6 +1204,27 @@ class MainViewModel(
         viewModelScope.launch {
             sendEffect(MainUiEffects.RoutePlannerMarkerClicked(location))
         }
+    }
+
+    // The sheet may already be gone: hiding a standard sheet reports its swipe dismiss first
+    private fun logHikingTrailSymbolClicked() {
+        analyticsService.logEvent(AnalyticsEvent.HikingTrailSymbolClicked)
+    }
+
+    private fun closeHikingTrails() {
+        if (_uiState.value.sheet is Sheet.HikingTrails) hideSheet()
+        _uiState.update { it.copy(mapUiState = it.mapUiState.copy(highlightedTrailRouteIds = emptyList())) }
+    }
+
+    private fun onMapClicked() {
+        deselectRoutePlanStop()
+        releaseTrailHighlight()
+    }
+
+    private fun releaseTrailHighlight() {
+        val uiState = _uiState.value
+        if (uiState.sheet is Sheet.HikingTrails || uiState.mapUiState.highlightedTrailRouteIds.isEmpty()) return
+        _uiState.update { it.copy(mapUiState = it.mapUiState.copy(highlightedTrailRouteIds = emptyList())) }
     }
 
     private fun deselectRoutePlanStop() {

@@ -11,7 +11,7 @@ extension MainView {
     static func opensInSidePanel(_ sheet: Sheet?) -> Bool {
         guard let sheet else { return false }
         switch onEnum(of: sheet) {
-        case .search, .placeDetails, .routePlanner, .gpx, .okt, .landscapes:
+        case .search, .placeDetails, .routePlanner, .gpx, .okt, .landscapes, .hikingTrails:
             return true
         case .layers, .whatsNew, .discover, .mapLabelScale, .hikingLayerSettings:
             return false
@@ -144,6 +144,8 @@ extension MainView {
             return .fixed(gpxExpandedHeight)
         case .placeDetails:
             return .fixed(placeDetailsHeight + Dimens.sidePanelBottomPadding)
+        case .hikingTrails:
+            return .fixed(hikingTrailsHeight + Dimens.sidePanelBottomPadding)
         default:
             return .full
         }

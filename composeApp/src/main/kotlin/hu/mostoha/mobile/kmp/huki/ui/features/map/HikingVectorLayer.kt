@@ -2,7 +2,9 @@ package hu.mostoha.mobile.kmp.huki.ui.features.map
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import com.mapbox.bindgen.DataRef
 import com.mapbox.maps.Image
 import com.mapbox.maps.extension.compose.MapEffect
@@ -15,6 +17,7 @@ import com.mapbox.maps.extension.compose.style.LongValue
 import com.mapbox.maps.extension.compose.style.StringValue
 import com.mapbox.maps.extension.compose.style.layers.Filter
 import com.mapbox.maps.extension.compose.style.layers.ImageValue
+import com.mapbox.maps.extension.compose.style.layers.LayerInteractionsState
 import com.mapbox.maps.extension.compose.style.layers.generated.IconPitchAlignmentValue
 import com.mapbox.maps.extension.compose.style.layers.generated.IconRotationAlignmentValue
 import com.mapbox.maps.extension.compose.style.layers.generated.LineCapValue
@@ -54,9 +57,22 @@ private val jelLineColor: Expression =
         Expression.color(HikingVectorStyle.TRAIL_COLOR.toInt()),
     )
 
+/**
+ * Tap handling and highlight of the hiking layer's routes.
+ */
+data class HikingTrailsLayerState(
+    val highlightedRouteIds: List<Long> = emptyList(),
+    val onTrailClick: (routesJson: String) -> Unit = {},
+)
+
 @Composable
 @MapboxMapComposable
-fun HikingVectorLayer(settings: HikingLayerSettings, isDarkMap: Boolean, isDarkOutdoors: Boolean) {
+fun HikingVectorLayer(
+    settings: HikingLayerSettings,
+    isDarkMap: Boolean,
+    isDarkOutdoors: Boolean,
+    trails: HikingTrailsLayerState,
+) {
     val source = rememberVectorSourceState(sourceId = HikingVectorStyle.SOURCE_ID) {
         url = StringValue(HikingVectorStyle.TILESET_URL)
         minZoom = LongValue(HikingVectorStyle.MIN_ZOOM)
@@ -71,11 +87,61 @@ fun HikingVectorLayer(settings: HikingLayerSettings, isDarkMap: Boolean, isDarkO
     }
     val casingColor = if (isDarkMap) HikingVectorStyle.DARK_CASING_COLOR else HikingVectorStyle.CASING_COLOR
     val lineColor = if (settings.colorByJel) jelLineColor else Expression.color(HikingVectorStyle.TRAIL_COLOR.toInt())
+    TrailHighlightLayer(source, trails.highlightedRouteIds, settings.lineWidthFactor)
     TrailLineLayer(source, HikingVectorStyle.CASING_LAYER_ID, Expression.color(casingColor.toInt()), casingWidth)
     TrailLineLayer(source, HikingVectorStyle.LINE_LAYER_ID, lineColor, trailWidth)
     MtbDashLayer(source, trailWidth)
     HikingVectorStyle.ICON_ZOOMS.forEach { zoom ->
         JelStackLayer(source, zoom, settings.signScaleFactor, isDarkOutdoors)
+    }
+    TrailHitLayer(source, trails.onTrailClick)
+}
+
+@Composable
+@MapboxMapComposable
+private fun TrailHighlightLayer(source: VectorSourceState, routeIds: List<Long>, widthFactor: Float) {
+    val width = remember(widthFactor) { widthExpression(HikingVectorStyle.HIGHLIGHT_WIDTH_STOPS, widthFactor) }
+    val filter = remember(routeIds) {
+        Expression.any(
+            *routeIds.map { routeId ->
+                Expression.inExpression(
+                    Expression.literal(HikingVectorStyle.routeIdToken(routeId)),
+                    Expression.get(HikingVectorStyle.ROUTE_IDS_PROPERTY),
+                )
+            }.toTypedArray(),
+        )
+    }
+    LineLayer(layerId = HikingVectorStyle.HIGHLIGHT_LAYER_ID, sourceState = source) {
+        sourceLayer = StringValue(HikingVectorStyle.TRAILS_SOURCE_LAYER)
+        // An empty `any` matches nothing, so no route is highlighted
+        this.filter = Filter(Expression.all(Expression.has(HikingVectorStyle.ROUTE_IDS_PROPERTY), filter))
+        lineColor = ColorValue(Expression.color(HikingVectorStyle.HIGHLIGHT_COLOR.toInt()))
+        lineColorUseTheme = StringValue(OutdoorsColorTheme.COLOR_USE_THEME_NONE)
+        lineWidth = DoubleValue(width)
+        lineEmissiveStrength = DoubleValue(MapLighting.OVERLAY_EMISSIVE_STRENGTH)
+        lineCap = LineCapValue.ROUND
+        lineJoin = LineJoinValue.ROUND
+    }
+}
+
+@Composable
+@MapboxMapComposable
+private fun TrailHitLayer(source: VectorSourceState, onTrailClick: (String) -> Unit) {
+    val currentOnTrailClick by rememberUpdatedState(onTrailClick)
+    val interactionsState = remember {
+        LayerInteractionsState().onClicked { feature, _ ->
+            val routesJson = feature.properties.optString(HikingVectorStyle.ROUTES_PROPERTY)
+            if (routesJson.isNotEmpty()) currentOnTrailClick(routesJson)
+            routesJson.isNotEmpty()
+        }
+    }
+    LineLayer(layerId = HikingVectorStyle.HIT_LAYER_ID, sourceState = source) {
+        sourceLayer = StringValue(HikingVectorStyle.TRAILS_SOURCE_LAYER)
+        filter = Filter(Expression.has(HikingVectorStyle.ROUTES_PROPERTY))
+        lineColor = ColorValue(Expression.color(HikingVectorStyle.CASING_COLOR.toInt()))
+        lineOpacity = DoubleValue(HikingVectorStyle.HIT_OPACITY)
+        lineWidth = DoubleValue(HikingVectorStyle.HIT_WIDTH)
+        this.interactionsState = interactionsState
     }
 }
 

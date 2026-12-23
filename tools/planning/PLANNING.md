@@ -242,8 +242,8 @@ Decision: manual prompt + readable `huki.hu/route` link first (Phase 1A PoC → 
 | `[x]`  | Layers | Remove tt leftovers                                                                                                                                                                  |
 | `[x]`  | Layers | User settings for hiking layer in Layer Settings sheet, saved in DataStore ![img_6.png](img_6.png)                                                                                   |
 | `[x]`  | Guides | Add a new section to SymbolGuide screen: "További turistajelzések". Add new symbol explanations for the new ones.                                                                    |
-| `[R]`  | Layers | Tappable trails. [VECTOR_HIKING_LAYER.md](docs/VECTOR_HIKING_LAYER.md). ! A new sheet which lists all routes which are on the tapped route.                                          |
-| `[R]`  | Layers | On trail list Symbol icon click, a symbol explanation tooltip is showed (Tooltip UI example is in Discover-Info tooltip). Extract to a reusable component if makes sense.            |
+| `[x]`  | Layers | Tappable trails. [VECTOR_HIKING_LAYER.md](docs/VECTOR_HIKING_LAYER.md). ! A new sheet which lists all routes which are on the tapped route.                                          |
+| `[x]`  | Layers | On trail list Symbol icon click, a symbol explanation tooltip is showed (Tooltip UI example is in Discover-Info tooltip). Extract to a reusable component if makes sense.            |
 | `[R]`  | Layers | Publish prod version of HuKi-Tiles                                                                                                                                                   |
 | `[?]`  | Layers | Add an option to hiking layer settings so "On tap show the route details"                                                                                                            |
 | `[?]`  | Layers | Tappable trail sheet: "Open as GPX" per route, into GPX Details. HuKi-Tiles builds one GPX per route (chained ways + DEM elevation), hosted statically by relation id (hosting TBD). |

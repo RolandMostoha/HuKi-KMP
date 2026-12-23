@@ -24,5 +24,6 @@ enum class Screen(val value: String) {
     LANDSCAPES("landscapes"),
     MAP_LABEL_SCALE("map_label_scale"),
     HIKING_LAYER_SETTINGS("hiking_layer_settings"),
+    HIKING_TRAILS("hiking_trails"),
     SUPPORT("support"),
 }

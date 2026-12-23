@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -18,13 +17,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.RichTooltip
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -43,7 +38,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
@@ -53,6 +47,7 @@ import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.ui.components.HikeRecommendationCard
 import hu.mostoha.mobile.kmp.huki.ui.components.IconTitleCard
+import hu.mostoha.mobile.kmp.huki.ui.components.InfoTooltipBox
 import hu.mostoha.mobile.kmp.huki.ui.components.SectionHeader
 import hu.mostoha.mobile.kmp.huki.ui.features.okt.OktTypeCard
 import hu.mostoha.mobile.kmp.huki.util.TestTags
@@ -244,36 +239,22 @@ private fun rememberFittingTitleStyle(maxTitleWidth: Dp): TextStyle {
 private fun HikeRecommendationsInfoButton(onClick: () -> Unit, onGpxGuideClicked: () -> Unit) {
     val tooltipState = rememberTooltipState(isPersistent = true)
     val coroutineScope = rememberCoroutineScope()
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = {
-            RichTooltip(
-                shape = RoundedCornerShape(Dimens.Large),
-                colors = TooltipDefaults.richTooltipColors(containerColor = MaterialTheme.colorScheme.surface),
-                tonalElevation = 0.dp,
-                shadowElevation = Dimens.ExtraSmall,
-                modifier = Modifier.testTag(TestTags.DISCOVER_HIKE_RECOMMENDATIONS_INFO_TOOLTIP),
-                title = { Text(mokoString(SharedRes.strings.discover_hike_recommendations_title)) },
-                action = {
-                    TextButton(
-                        onClick = {
-                            tooltipState.dismiss()
-                            onGpxGuideClicked()
-                        },
-                        modifier = Modifier.testTagAsResourceId(
-                            TestTags.DISCOVER_HIKE_RECOMMENDATIONS_GPX_GUIDE_BUTTON,
-                        ),
-                    ) {
-                        Text(mokoString(SharedRes.strings.discover_hike_recommendations_gpx_guide))
-                    }
+    InfoTooltipBox(
+        title = mokoString(SharedRes.strings.discover_hike_recommendations_title),
+        text = mokoString(SharedRes.strings.discover_hike_recommendations_info),
+        tooltipState = tooltipState,
+        tooltipModifier = Modifier.testTag(TestTags.DISCOVER_HIKE_RECOMMENDATIONS_INFO_TOOLTIP),
+        action = {
+            TextButton(
+                onClick = {
+                    tooltipState.dismiss()
+                    onGpxGuideClicked()
                 },
+                modifier = Modifier.testTagAsResourceId(TestTags.DISCOVER_HIKE_RECOMMENDATIONS_GPX_GUIDE_BUTTON),
             ) {
-                Text(mokoString(SharedRes.strings.discover_hike_recommendations_info))
+                Text(mokoString(SharedRes.strings.discover_hike_recommendations_gpx_guide))
             }
         },
-        state = tooltipState,
-        focusable = true,
-        hasAction = true,
     ) {
         IconButton(
             onClick = {
@@ -297,27 +278,15 @@ private fun OktInfoButton(onClick: () -> Unit) {
     val context = LocalContext.current
     val tooltipState = rememberTooltipState(isPersistent = true)
     val coroutineScope = rememberCoroutineScope()
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = {
-            RichTooltip(
-                shape = RoundedCornerShape(Dimens.Large),
-                colors = TooltipDefaults.richTooltipColors(containerColor = MaterialTheme.colorScheme.surface),
-                tonalElevation = 0.dp,
-                shadowElevation = Dimens.ExtraSmall,
-                title = { Text(mokoString(SharedRes.strings.okt_header_title)) },
-                action = {
-                    TextButton(onClick = { context.openUrl(OktType.KEKTURA_URL) }) {
-                        Text(mokoString(SharedRes.strings.okt_official_website))
-                    }
-                },
-            ) {
-                Text(mokoString(SharedRes.strings.okt_official_info))
+    InfoTooltipBox(
+        title = mokoString(SharedRes.strings.okt_header_title),
+        text = mokoString(SharedRes.strings.okt_official_info),
+        tooltipState = tooltipState,
+        action = {
+            TextButton(onClick = { context.openUrl(OktType.KEKTURA_URL) }) {
+                Text(mokoString(SharedRes.strings.okt_official_website))
             }
         },
-        state = tooltipState,
-        focusable = true,
-        hasAction = true,
     ) {
         IconButton(
             onClick = {

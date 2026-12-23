@@ -8,6 +8,8 @@ struct OverlaysMapContent: MapContent {
     let tileScale: MapTileScale
     let isDarkMode: Bool
     let hikingLayerSettings: HikingLayerSettings
+    var highlightedTrailRouteIds: [Int64] = []
+    var onHikingTrailClicked: (String) -> Void = { _ in }
 
     private let outdoorsSlotId = "overlays-slot"
 
@@ -62,7 +64,9 @@ struct OverlaysMapContent: MapContent {
         if scaled.overlay.raster == nil {
             HikingVectorMapContent(idSuffix: "-" + id, slot: slot, isDarkOutdoors: isDarkMode && baseLayer == .outdoors,
                                    isDarkMap: isDarkMode && baseLayer.rasterBaseMap == nil,
-                                   settings: hikingLayerSettings)
+                                   settings: hikingLayerSettings,
+                                   highlightedRouteIds: highlightedTrailRouteIds,
+                                   onTrailClicked: onHikingTrailClicked)
         } else {
             rasterLayer(scaled, id: id)
                 .slot(slot)

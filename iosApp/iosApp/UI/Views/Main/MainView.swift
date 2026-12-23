@@ -21,6 +21,7 @@ struct MainView: View {
     @State var currentLayout = CurrentLayout()
     @State var menuSheet = MenuSheetNavigation()
     @State var placeDetailsHeight: CGFloat = Dimens.placeDetailsDetentHeight
+    @State var hikingTrailsHeight: CGFloat = Dimens.placeDetailsDetentHeight
     @State var discoverHeight: CGFloat = Dimens.discoverDetentHeight
     @State var whatsNewHeight: CGFloat = Dimens.whatsNewDetentHeight
     @State var routePlannerHeights = RoutePlannerSheetHeights.initial
@@ -116,6 +117,9 @@ struct MainView: View {
                     },
                     onOktLineClicked: { location in
                         viewModel.onEvent(event: OktUiEventsOktLineClicked(location: location))
+                    },
+                    onHikingTrailClicked: { routesJson in
+                        viewModel.onEvent(event: HikingTrailsUiEventsHikingTrailClicked(routesJson: routesJson))
                     },
                     onOktMarkerClicked: { marker in
                         viewModel.onEvent(event: OktUiEventsOktMarkerClicked(marker: marker))

@@ -61,6 +61,7 @@ import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import dev.icerock.moko.permissions.compose.BindEffect
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.features.main.GpxUiEvents
+import hu.mostoha.mobile.kmp.huki.features.main.HikingTrailsUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.LandscapesUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.MainUiEffects
 import hu.mostoha.mobile.kmp.huki.features.main.MainUiEvents
@@ -85,11 +86,13 @@ import hu.mostoha.mobile.kmp.huki.model.domain.isStandard
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.ui.components.MapSidePanel
+import hu.mostoha.mobile.kmp.huki.ui.components.NavigationBarContrastEffect
 import hu.mostoha.mobile.kmp.huki.ui.components.ShowOnLockScreenEffect
 import hu.mostoha.mobile.kmp.huki.ui.components.usesSidePanel
 import hu.mostoha.mobile.kmp.huki.ui.features.discover.DiscoverBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.gpx.GpxDetailsBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.hikinglayer.HikingLayerSettingsBottomSheet
+import hu.mostoha.mobile.kmp.huki.ui.features.hikingtrails.HikingTrailsBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.landscapes.LandscapesBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.landscapes.LandscapesSheetHeights
 import hu.mostoha.mobile.kmp.huki.ui.features.landscapes.rememberLandscapesSheetHeights
@@ -851,6 +854,7 @@ private fun MainStandardBottomSheet(
     oktSheetHeight: Dp,
     landscapesSheetHeights: LandscapesSheetHeights,
 ) {
+    NavigationBarContrastEffect(isSheetBehindBar = sheetState != null && uiState.sheet != null)
     val coroutineScope = rememberCoroutineScope()
     // In the side panel there is no sheet to hide first
     val hideThen: (MainUiEvents?) -> Unit = { event ->
@@ -960,6 +964,15 @@ private fun MainStandardBottomSheet(
                     onLocationIqClicked = onLocationIqClicked,
                 )
             }
+        }
+        is Sheet.HikingTrails -> {
+            HikingTrailsBottomSheet(
+                routes = sheet.routes,
+                selectedRouteId = sheet.selectedRouteId,
+                onRouteClick = { onEvent(HikingTrailsUiEvents.HikingTrailRouteClicked(it.id)) },
+                onSymbolClick = { onEvent(HikingTrailsUiEvents.HikingTrailSymbolClicked) },
+                onCloseClick = { hideThen(HikingTrailsUiEvents.HikingTrailsCloseClicked) },
+            )
         }
         else -> Unit
     }

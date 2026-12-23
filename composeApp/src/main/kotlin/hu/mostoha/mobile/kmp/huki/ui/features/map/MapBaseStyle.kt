@@ -36,12 +36,14 @@ fun MapBaseStyle(
     overlays: List<OverlayLayer>,
     tileScale: MapTileScale,
     hikingLayerSettings: HikingLayerSettings,
+    hikingTrails: HikingTrailsLayerState,
 ) {
     // Read inside the remembered overlay content, so a setting change updates the layers instead of re-adding them
     val hikingSettings by rememberUpdatedState(hikingLayerSettings)
+    val trails by rememberUpdatedState(hikingTrails)
     val lightPreset = if (isDarkMode) LightPresetValue.NIGHT else LightPresetValue.DAY
     val overlaySlotContent: MapSlotContent? = if (overlays.isNotEmpty()) {
-        { OverlayTileLayers(overlays, tileScale, hikingSettings, isDarkMap = isDarkMode) }
+        { OverlayTileLayers(overlays, tileScale, hikingSettings, trails, isDarkMap = isDarkMode) }
     } else {
         null
     }
@@ -61,6 +63,7 @@ fun MapBaseStyle(
                                     overlays,
                                     tileScale,
                                     hikingSettings,
+                                    trails,
                                     isDarkMap = isDarkMode,
                                     isDarkOutdoors = isDarkMode,
                                 )
@@ -100,7 +103,7 @@ fun MapBaseStyle(
                             // Re-added with the overlays, or a new overlay lands under the raster tiles
                             key(rasterBaseMap, overlays) {
                                 RasterBaseMapLayer(rasterBaseMap, tileSize)
-                                OverlayTileLayers(overlays, tileScale, hikingSettings)
+                                OverlayTileLayers(overlays, tileScale, hikingSettings, trails)
                             }
                         }
                     }

@@ -126,6 +126,10 @@ import kotlin.time.Duration.Companion.hours
 class MainViewModelTest {
 
     private companion object {
+        const val TRAIL_ROUTES_JSON =
+            """[{"id":1,"jel":"k","name":"Kéktúra","ref":"OKT","network":"nwn","route":"hiking","km":22.1},""" +
+                """{"id":2,"jel":"z+","name":"Z+","network":"lwn","route":"hiking","km":4.3}]"""
+
         /**
          * A fresh start flies in from the Hungary overview, a zoom change long enough for the max duration.
          */
@@ -1345,6 +1349,123 @@ class MainViewModelTest {
             viewModel.onEvent(MapScaleUiEvents.HikingLayerSettingsClicked)
 
             viewModel.uiState.value.sheet shouldBe Sheet.HikingLayerSettings
+        }
+    }
+
+    @Test
+    fun `When HikingTrailClicked - Then hiking trails sheet is shown and its routes are highlighted`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(HikingTrailsUiEvents.HikingTrailClicked(TRAIL_ROUTES_JSON))
+
+            val sheet = viewModel.uiState.value.sheet.shouldBeInstanceOf<Sheet.HikingTrails>()
+            sheet.routes.map { it.id } shouldBe listOf(1L, 2L)
+            viewModel.uiState.value.mapUiState.highlightedTrailRouteIds shouldBe listOf(1L, 2L)
+            analyticsService.loggedEvents shouldContain AnalyticsEvent.HikingTrailClicked
+        }
+    }
+
+    @Test
+    fun `Given hiking trails sheet - When HikingTrailRouteClicked twice - Then the route is highlighted, then all again`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+            viewModel.onEvent(HikingTrailsUiEvents.HikingTrailClicked(TRAIL_ROUTES_JSON))
+
+            viewModel.onEvent(HikingTrailsUiEvents.HikingTrailRouteClicked(routeId = 2L))
+
+            (viewModel.uiState.value.sheet as Sheet.HikingTrails).selectedRouteId shouldBe 2L
+            viewModel.uiState.value.mapUiState.highlightedTrailRouteIds shouldBe listOf(2L)
+
+            viewModel.onEvent(HikingTrailsUiEvents.HikingTrailRouteClicked(routeId = 2L))
+
+            (viewModel.uiState.value.sheet as Sheet.HikingTrails).selectedRouteId shouldBe null
+            viewModel.uiState.value.mapUiState.highlightedTrailRouteIds shouldBe listOf(1L, 2L)
+        }
+    }
+
+    @Test
+    fun `Given hiking trails sheet - When SheetDismissed - Then the highlight is cleared`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+            viewModel.onEvent(HikingTrailsUiEvents.HikingTrailClicked(TRAIL_ROUTES_JSON))
+
+            viewModel.onEvent(MainUiEvents.SheetDismissed)
+
+            viewModel.uiState.value.sheet shouldBe null
+            viewModel.uiState.value.mapUiState.highlightedTrailRouteIds shouldBe emptyList()
+        }
+    }
+
+    @Test
+    fun `Given a selected trail route - When the sheet is dismissed - Then the route stays highlighted until a map tap`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+            viewModel.onEvent(HikingTrailsUiEvents.HikingTrailClicked(TRAIL_ROUTES_JSON))
+            viewModel.onEvent(HikingTrailsUiEvents.HikingTrailRouteClicked(routeId = 2L))
+
+            viewModel.onEvent(MainUiEvents.SheetDismissed)
+
+            viewModel.uiState.value.mapUiState.highlightedTrailRouteIds shouldBe listOf(2L)
+
+            viewModel.onEvent(MainUiEvents.MapClicked)
+
+            viewModel.uiState.value.mapUiState.highlightedTrailRouteIds shouldBe emptyList()
+        }
+    }
+
+    @Test
+    fun `Given a selected trail route - When HikingTrailsCloseClicked - Then the sheet closes and the highlight is cleared`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+            viewModel.onEvent(HikingTrailsUiEvents.HikingTrailClicked(TRAIL_ROUTES_JSON))
+            viewModel.onEvent(HikingTrailsUiEvents.HikingTrailRouteClicked(routeId = 2L))
+
+            viewModel.onEvent(HikingTrailsUiEvents.HikingTrailsCloseClicked)
+
+            viewModel.uiState.value.sheet shouldBe null
+            viewModel.uiState.value.mapUiState.highlightedTrailRouteIds shouldBe emptyList()
+        }
+    }
+
+    @Test
+    fun `When HikingTrailClicked with a single route - Then the route is selected`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(HikingTrailsUiEvents.HikingTrailClicked("""[{"id":7,"jel":"z+","name":"Z+","km":1.6}]"""))
+
+            (viewModel.uiState.value.sheet as Sheet.HikingTrails).selectedRouteId shouldBe 7L
+        }
+    }
+
+    @Test
+    fun `When HikingTrailSymbolClicked - Then the symbol click is logged`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(HikingTrailsUiEvents.HikingTrailSymbolClicked)
+
+            analyticsService.loggedEvents shouldContain AnalyticsEvent.HikingTrailSymbolClicked
+        }
+    }
+
+    @Test
+    fun `When HikingTrailClicked with invalid routes - Then no sheet is shown`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(HikingTrailsUiEvents.HikingTrailClicked("not json"))
+
+            viewModel.uiState.value.sheet shouldBe null
         }
     }
 
@@ -4236,6 +4357,23 @@ class MainViewModelTest {
 
                 awaitItem() shouldBe MainUiEffects.RoutePlannerStopDeselected
             }
+        }
+    }
+
+    @Test
+    fun `Given a selected stop - When HikingTrailClicked - Then the planner deselects it and no trails sheet opens`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+            viewModel.onEvent(MainUiEvents.RoutePlannerClicked)
+            viewModel.onEvent(MainUiEvents.RoutePlannerSelectedStopChanged(TEST_LONG_TAP_LOCATION))
+
+            viewModel.mainUiEffects.test {
+                viewModel.onEvent(HikingTrailsUiEvents.HikingTrailClicked(TRAIL_ROUTES_JSON))
+
+                awaitItem() shouldBe MainUiEffects.RoutePlannerStopDeselected
+            }
+            viewModel.uiState.value.sheet.shouldBeInstanceOf<Sheet.RoutePlanner>()
         }
     }
 

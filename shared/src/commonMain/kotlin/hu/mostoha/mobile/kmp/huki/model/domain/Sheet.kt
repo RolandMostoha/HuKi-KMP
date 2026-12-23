@@ -61,6 +61,14 @@ sealed class Sheet {
      * Hiking Layer Settings Modal Sheet is shown above the live map, opened from the Map Label Scale Sheet.
      */
     data object HikingLayerSettings : Sheet()
+
+    /**
+     * Hiking Trails Sheet is shown with the routes of a tapped hiking layer line, [selectedRouteId] highlighted.
+     */
+    data class HikingTrails(
+        val routes: List<TrailRoute>,
+        val selectedRouteId: Long? = null,
+    ) : Sheet()
 }
 
 fun Sheet.isStandard(): Boolean =
@@ -69,7 +77,8 @@ fun Sheet.isStandard(): Boolean =
         this is Sheet.PlaceDetails ||
         this is Sheet.RoutePlanner ||
         this is Sheet.Okt ||
-        this is Sheet.Landscapes
+        this is Sheet.Landscapes ||
+        this is Sheet.HikingTrails
 
 fun Sheet.isModal(): Boolean =
     this is Sheet.Layers ||
