@@ -8,7 +8,7 @@ The hiking overlay is our own vector tileset built from OpenStreetMap, in the lo
 - All of Hungary, Geofabrik 2026-12-21, z5–14 (overzoomed past 14), 33.5 MB as MBTiles.
 - Matches tt: 49,108 tt signs checked, no tt jel missing, no unexplained extra lines. The remaining gaps are OSM edits
   made after tt's last render (2026-10-22, from older data still).
-- Hosted on Mapbox (MTS), dev tileset only: `mapbox://roland-mostoha.huki-hiking-v1-dev`.
+- Hosted on Mapbox (MTS): the app reads `mapbox://roland-mostoha.huki-hiking-v1` (prod, first built 2026-12-23).
 - Drawn on Android and iOS (`HikingVectorStyle`, `HikingVectorLayer`, `HikingVectorMapContent`), provider "HuKi-Tiles".
 
 ## Data rules (what tt draws)
@@ -54,14 +54,13 @@ The hiking overlay is our own vector tileset built from OpenStreetMap, in the lo
 
 ## To do
 
-- 16. Publish prod, point `HikingVectorStyle.TILESET_URL` at `huki-hiking-v1` before any release.
 - 17. Offline: check the tileset in offline packs (tile pack cost, 750 pack limit).
 - 18. Monthly rebuild: local cron, then a GitHub Action (`schedule` + `workflow_dispatch`, token as repo secret):
   Geofabrik → build → `publish_mts.py --target prod`.
 - 19. Tappable trails: info window with every route of the tapped lines (`routes`), each once by `id`, highlight by
   `rids`. Kéktúra is in OSM twice (section + whole trail): show the shortest per jel + ref. Horse ways have no line.
   Partial routes show "continues abroad" / "külföldön folytatódik" instead of a length.
-  Taps and the highlight work from z11 (`ROUTES_MIN_ZOOM`, from z12 in the 2026-12-21 build), by design: `rids` /
+  Taps and the highlight work from z11 (`ROUTES_MIN_ZOOM`), by design: `rids` /
   `routes` are on the z11+ copy of each way. Lower would split the merged low-zoom lines; "Open as GPX" shows a whole
   route.
 - 22. AGENTS.md chores for the info window: tests, Maestro, dark mode, offline, translations, a11y labels.

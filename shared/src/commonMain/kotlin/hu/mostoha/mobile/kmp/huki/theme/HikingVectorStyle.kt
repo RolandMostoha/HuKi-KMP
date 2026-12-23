@@ -4,7 +4,7 @@ package hu.mostoha.mobile.kmp.huki.theme
  * The hiking trails overlay, drawn from the HuKi-Tiles vector tileset in the look of the tt hiking layer.
  */
 object HikingVectorStyle {
-    const val TILESET_URL = "mapbox://roland-mostoha.huki-hiking-v1-dev"
+    const val TILESET_URL = "mapbox://roland-mostoha.huki-hiking-v1"
     const val SOURCE_ID = "hiking-vector"
     const val CASING_LAYER_ID = "hiking-vector-casing"
     const val LINE_LAYER_ID = "hiking-vector-lines"
