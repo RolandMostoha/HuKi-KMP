@@ -6,4 +6,5 @@ enum class PlaceSource {
     LONG_TAP_ON_MAP,
     ROUTE_PLANNER_AUTOCOMPLETE,
     MY_LOCATION,
+    MAP_POI,
 }

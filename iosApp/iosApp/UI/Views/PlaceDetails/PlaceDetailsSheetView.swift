@@ -106,7 +106,7 @@ struct PlaceDetailsSheetView: View {
             title: place.name,
             icon: iconImage(for: place),
             iconBackgroundColor: backgroundColor(for: place),
-            address: place.address,
+            address: place.toSubtitle(categoryTitle: place.placeCategory.map { strings.get(id: $0.title) }),
             distance: place.distance
         )
     }
@@ -217,7 +217,8 @@ struct PlaceDetailsSheetView: View {
                 placeCategory: .peak,
                 osmType: .node,
                 distance: "12.4 km",
-                boundingBox: nil
+                boundingBox: nil,
+                elevation: nil
             )
         ),
         onRoutePlanClick: {},

@@ -7,6 +7,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.Destination
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxWaypoint
 import hu.mostoha.mobile.kmp.huki.model.domain.HikeRecommendation
 import hu.mostoha.mobile.kmp.huki.model.domain.Location
+import hu.mostoha.mobile.kmp.huki.model.domain.MapPoi
 import hu.mostoha.mobile.kmp.huki.model.domain.OsmType
 import hu.mostoha.mobile.kmp.huki.model.domain.Place
 import hu.mostoha.mobile.kmp.huki.model.domain.PlaceDetails
@@ -66,6 +67,7 @@ sealed interface MainUiEvents {
      * Place Details events
      */
     data class MapLongClicked(val location: Location) : MainUiEvents
+    data class MapPoiClicked(val poi: MapPoi) : MainUiEvents
     data object PlaceDetailsCloseClicked : MainUiEvents
     data object PlaceDetailsRoutePlanClicked : MainUiEvents
     data class RouteStopClicked(val stop: PlaceDetails) : MainUiEvents

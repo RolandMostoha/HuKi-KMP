@@ -21,6 +21,7 @@ fun Place.toPlaceHistoryEntity(visitedAt: Long): PlaceHistoryEntity =
         placeSource = placeSource,
         boundingBox = boundingBox,
         lastVisited = visitedAt,
+        elevation = elevation,
     )
 
 fun PlaceHistoryEntity.toPlace(): Place =
@@ -33,6 +34,7 @@ fun PlaceHistoryEntity.toPlace(): Place =
         placeCategory = placeCategory,
         osmType = osmType,
         boundingBox = boundingBox,
+        elevation = elevation,
     )
 
 fun PlaceHistoryEntity.toPlaceHistoryItem(): PlaceHistoryItem =

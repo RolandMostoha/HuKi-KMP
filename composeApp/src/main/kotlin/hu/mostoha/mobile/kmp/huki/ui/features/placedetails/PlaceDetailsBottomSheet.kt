@@ -44,6 +44,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.PlaceCategory
 import hu.mostoha.mobile.kmp.huki.model.domain.PlaceDetails
 import hu.mostoha.mobile.kmp.huki.model.domain.PlaceSource
 import hu.mostoha.mobile.kmp.huki.model.mapper.toPlaceIconRes
+import hu.mostoha.mobile.kmp.huki.model.mapper.toSubtitle
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 import hu.mostoha.mobile.kmp.huki.ui.components.DragHandle
@@ -230,7 +231,7 @@ private fun PlaceDetailsContent(place: Place, modifier: Modifier = Modifier) {
         },
         distance = place.distance,
         modifier = modifier,
-        address = place.address,
+        address = place.toSubtitle(category?.let { mokoString(it.title) }),
     )
 }
 

@@ -43,6 +43,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.LandscapeOutlines
 import hu.mostoha.mobile.kmp.huki.model.domain.Location
 import hu.mostoha.mobile.kmp.huki.model.domain.MainSession
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
+import hu.mostoha.mobile.kmp.huki.model.domain.MapPoi
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MyLocationStatus
 import hu.mostoha.mobile.kmp.huki.model.domain.NonGpxFileException
@@ -292,6 +293,7 @@ class MainViewModel(
             is MainUiEvents.MapLayoutChanged -> refitCameraForLayout(event.usesSidePanel)
             // Place Details events
             is MainUiEvents.MapLongClicked -> handleMapLongClick(event.location)
+            is MainUiEvents.MapPoiClicked -> showMapPoi(event.poi)
             MainUiEvents.PlaceDetailsCloseClicked -> closePlaceDetails()
             MainUiEvents.PlaceDetailsRoutePlanClicked -> planRoute()
             is MainUiEvents.RouteStopClicked -> showRouteStop(event.stop)
@@ -611,6 +613,14 @@ class MainViewModel(
             }
             else -> showPlaceDetails(location)
         }
+    }
+
+    /**
+     * The planner picks stops by long press, so a tapped label there is a plain map tap.
+     */
+    private fun showMapPoi(poi: MapPoi) {
+        if (_uiState.value.sheet is Sheet.RoutePlanner) return onMapClicked()
+        showPlace(poi.toPlace(), PlaceDetailsSource.MAP_POI, moveCamera = false)
     }
 
     private fun showPlaceDetails(location: Location, source: PlaceDetailsSource = PlaceDetailsSource.LONG_TAP) {

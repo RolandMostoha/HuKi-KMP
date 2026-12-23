@@ -10,4 +10,5 @@ data class Place(
     val osmType: OsmType? = null,
     val distance: String? = null,
     val boundingBox: BoundingBox? = null,
+    val elevation: Int? = null,
 )

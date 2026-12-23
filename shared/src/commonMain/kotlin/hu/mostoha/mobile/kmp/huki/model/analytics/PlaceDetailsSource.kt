@@ -9,4 +9,5 @@ enum class PlaceDetailsSource(val value: String) {
     LANDSCAPES("landscapes"),
     ROUTE_STOP("route_stop"),
     LOCATION_LINK("location_link"),
+    MAP_POI("map_poi"),
 }

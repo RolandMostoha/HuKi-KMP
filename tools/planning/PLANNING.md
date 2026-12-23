@@ -134,7 +134,7 @@
 | `[ ]`  | PlaceDetails | iOS: open shared locations via a Share Extension (Google Maps / Apple Maps links), iOS Photos always opens Apple Maps                           |
 | `[ ]`  | Landscapes   | `huki.hu/landscape?id=` (and legacy `osmId=`) App Link opens the landscape, as in HuKi-Android                                                  |
 | `[ ]`  | PlaceDetails | Allow dragging the marker to refine the pick (re-geocode on drop)                                                                               |
-| `[R]`  | PlaceDetails | Tap a base map POI (`poi-label`: name, category, maki icon) to open Place Details from the tile data (free, offline); load extra details online |
+| `[x]`  | PlaceDetails | Tap a base map POI (`poi-label`: name, category, maki icon) to open Place Details from the tile data (free, offline); load extra details online |
 
 ### FEATURE: PlaceHistory
 

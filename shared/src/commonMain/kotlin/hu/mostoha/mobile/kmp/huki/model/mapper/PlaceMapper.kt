@@ -18,6 +18,7 @@ const val LOCATION_IQ_BB_NORTH_INDEX = 1
 const val LOCATION_IQ_BB_EAST_INDEX = 3
 const val LOCATION_IQ_BB_SOUTH_INDEX = 0
 const val LOCATION_IQ_BB_WEST_INDEX = 2
+private const val SUBTITLE_SEPARATOR = " · "
 
 fun LocationIqPlace.toReverseGeocodedPlace(location: Location, userLocation: Location? = null): Place =
     Place(
@@ -74,6 +75,15 @@ fun LocationIqPlace.toPlaceSearchResult(userLocation: Location? = null): Place {
         },
     )
 }
+
+/**
+ * The address, or for a place without one its category and elevation, e.g. `Peak · 699 m`.
+ */
+fun Place.toSubtitle(categoryTitle: String?): String? =
+    address?.takeIf { it.isNotBlank() }
+        ?: listOfNotNull(categoryTitle, elevation?.let { DistanceFormatter.formatElevation(it) })
+            .joinToString(SUBTITLE_SEPARATOR)
+            .ifEmpty { null }
 
 fun PlaceDetails.toDisplayName(): String =
     when (this) {

@@ -27,6 +27,17 @@ object MapConstants {
      */
     const val OUTDOORS_HIKING_LAYER_BELOW_ID = "road-label"
 
+    /**
+     * Outdoors style label layers whose features open as a place on tap: points of interest and natural points (peaks).
+     */
+    val OUTDOORS_POI_LAYER_IDS = listOf("poi-label", "natural-point-label")
+    const val STANDARD_POI_FEATURESET_ID = "poi"
+    const val STANDARD_BASEMAP_IMPORT_ID = "basemap"
+    const val POI_NAME_PROPERTY = "name"
+    const val POI_MAKI_PROPERTY = "maki"
+    const val POI_CLASS_PROPERTY = "class"
+    const val POI_ELEVATION_PROPERTY = "elevation_m"
+
     const val NEARBY_DESTINATIONS_MIN_ZOOM = 6.0
 
     const val PLACE_DEFAULT_CAMERA_ZOOM = 16.0

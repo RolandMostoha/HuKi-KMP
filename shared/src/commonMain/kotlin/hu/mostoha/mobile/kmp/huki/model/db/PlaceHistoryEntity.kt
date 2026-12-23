@@ -21,4 +21,5 @@ data class PlaceHistoryEntity(
     @Embedded(prefix = "bounding_box_")
     val boundingBox: BoundingBox?,
     val lastVisited: Long,
+    val elevation: Int? = null,
 )

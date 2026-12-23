@@ -121,6 +121,7 @@ struct MainView: View {
                     onHikingTrailClicked: { routesJson in
                         viewModel.onEvent(event: HikingTrailsUiEventsHikingTrailClicked(routesJson: routesJson))
                     },
+                    onMapPoiClicked: { viewModel.onEvent(event: MainUiEventsMapPoiClicked(poi: $0)) },
                     onOktMarkerClicked: { marker in
                         viewModel.onEvent(event: OktUiEventsOktMarkerClicked(marker: marker))
                     },
@@ -130,9 +131,7 @@ struct MainView: View {
                     onOktInfoWindowDismissed: {
                         viewModel.onEvent(event: OktUiEventsOktInfoWindowDismissed.shared)
                     },
-                    onLandscapesEvent: { event in
-                        viewModel.onEvent(event: event)
-                    },
+                    onLandscapesEvent: { viewModel.onEvent(event: $0) },
                     onRouteStopClicked: { stop in
                         viewModel.onEvent(event: MainUiEventsRouteStopClicked(stop: stop))
                     },

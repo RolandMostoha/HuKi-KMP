@@ -12,13 +12,16 @@ import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.CameraState
 import com.mapbox.maps.EdgeInsets
 import com.mapbox.maps.SymbolScaleBehavior
+import com.mapbox.maps.interactions.FeaturesetFeature
 import hu.mostoha.mobile.kmp.huki.model.domain.CameraPosition
 import hu.mostoha.mobile.kmp.huki.model.domain.ContentPadding
 import hu.mostoha.mobile.kmp.huki.model.domain.Location
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
+import hu.mostoha.mobile.kmp.huki.model.domain.MapPoi
 import hu.mostoha.mobile.kmp.huki.model.domain.SlopeSegment
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.SlopeColorScale
+import hu.mostoha.mobile.kmp.huki.util.MapConstants
 import hu.mostoha.mobile.kmp.huki.util.dpToPx
 
 fun CameraPosition.toCameraOptions(): CameraOptions =
@@ -32,6 +35,18 @@ fun CameraPosition.toCameraOptions(): CameraOptions =
 fun Location.toPoint(): Point = Point.fromLngLat(longitude, latitude)
 
 fun Point.toLocation(): Location = Location(latitude = latitude(), longitude = longitude())
+
+fun FeaturesetFeature<*>.toMapPoi(): MapPoi? {
+    val name = properties.optString(MapConstants.POI_NAME_PROPERTY).takeIf { it.isNotBlank() } ?: return null
+    val point = geometry as? Point ?: return null
+    return MapPoi(
+        name = name,
+        location = point.toLocation(),
+        maki = properties.optString(MapConstants.POI_MAKI_PROPERTY).takeIf { it.isNotBlank() },
+        poiClass = properties.optString(MapConstants.POI_CLASS_PROPERTY).takeIf { it.isNotBlank() },
+        elevation = (properties.opt(MapConstants.POI_ELEVATION_PROPERTY) as? Number)?.toInt(),
+    )
+}
 
 fun List<Location>.toPoints(): List<Point> = map { it.toPoint() }
 

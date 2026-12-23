@@ -13,6 +13,7 @@ struct MapView: View {
     let onMapCameraChanged: (Shared.CameraPosition) -> Void
     var onOktLineClicked: (Shared.Location) -> Void = { _ in }
     var onHikingTrailClicked: (String) -> Void = { _ in }
+    var onMapPoiClicked: (MapPoi) -> Void = { _ in }
     var onOktMarkerClicked: (OktMarker) -> Void = { _ in }
     var onOktInfoWindowPlaceDetailsClicked: () -> Void = {}
     var onOktInfoWindowDismissed: () -> Void = {}
@@ -65,12 +66,7 @@ struct MapView: View {
                 Map(viewport: $viewport) {
                     BaseLayerMapContent(baseLayer: uiState.mapUiState.baseLayer, isDarkMode: isDarkMode,
                                         tileScale: uiState.mapUiState.tileScale)
-                    TapInteraction { _ in handleMapTap() }
-                    LongPressInteraction { context in
-                        // Holding a route plan marker starts its drag, which must not also drop a new stop
-                        if !isDraggingRoutePlanMarker { onMapLongClicked(context.coordinate.location) }
-                        return true
-                    }
+                    mapInteractions
                     if let landscapes = uiState.mapUiState.landscapes {
                         LandscapesMapContent(strings: strings, landscapes: landscapes,
                                              isDarkMode: mapColorScheme == .dark, onEvent: onLandscapesEvent)
@@ -275,6 +271,16 @@ struct MapView: View {
 }
 
 extension MapView {
+    @MapContentBuilder var mapInteractions: some MapContent {
+        TapInteraction { _ in handleMapTap() }
+        LongPressInteraction { context in
+            // Holding a route plan marker starts its drag, which must not also drop a new stop
+            if !isDraggingRoutePlanMarker { onMapLongClicked(context.coordinate.location) }
+            return true
+        }
+        BaseMapPoiInteractions(baseLayer: uiState.mapUiState.baseLayer) { handlePoiTap($0) }
+    }
+
     /// Light-only base maps keep light markers and lines, whatever the app theme is.
     var mapColorScheme: ColorScheme {
         uiState.mapUiState.baseLayer.isDarkMap(isDarkMode: isDarkMode) ? .dark : .light

@@ -46,6 +46,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.IncomingLink
 import hu.mostoha.mobile.kmp.huki.model.domain.Location
 import hu.mostoha.mobile.kmp.huki.model.domain.HikingLayerSettings
 import hu.mostoha.mobile.kmp.huki.model.domain.MapLabelScale
+import hu.mostoha.mobile.kmp.huki.model.domain.MapPoi
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MyLocationStatus
 import hu.mostoha.mobile.kmp.huki.model.domain.NonGpxFileException
@@ -151,6 +152,12 @@ class MainViewModelTest {
             placeSource = PlaceSource.SEARCH_AUTOCOMPLETE,
         )
         private val TEST_LONG_TAP_LOCATION = Location(47.7181, 18.8948)
+        private val TEST_MAP_POI = MapPoi(
+            name = "Bohém Büfé",
+            location = Location(47.7193, 18.8955),
+            maki = "fast-food",
+            poiClass = "food_and_drink",
+        )
         private const val TEST_GEO_LINK = "geo:47.7181,18.8948"
         private const val TEST_INCOMING_GPX_URI = "content://com.android.providers.downloads.documents/document/42"
         private val TEST_LOCATION_IQ_PLACE = LocationIqPlace(
@@ -3615,6 +3622,51 @@ class MainViewModelTest {
                     ),
                 )
             }
+        }
+    }
+
+    @Test
+    fun `When MapPoiClicked - Then PlaceDetails shows the POI from the tile data`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MainUiEvents.MapPoiClicked(TEST_MAP_POI))
+            advanceUntilIdle()
+
+            with(viewModel.uiState.value) {
+                sheet shouldBe Sheet.PlaceDetails
+                mapUiState.placeDetails shouldBe PlaceDetails.PlaceLoaded(TEST_MAP_POI.toPlace())
+            }
+        }
+    }
+
+    @Test
+    fun `When MapPoiClicked - Then visit is recorded and the opening is logged`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MainUiEvents.MapPoiClicked(TEST_MAP_POI))
+            advanceUntilIdle()
+
+            verifySuspend { placeHistoryRepository.recordVisit(TEST_MAP_POI.toPlace()) }
+            analyticsService.loggedEvents shouldContain AnalyticsEvent.PlaceDetailsOpened(PlaceDetailsSource.MAP_POI)
+        }
+    }
+
+    @Test
+    fun `Given route planner is open - When MapPoiClicked - Then the planner stays open`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+            viewModel.onEvent(MainUiEvents.RoutePlannerClicked)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MainUiEvents.MapPoiClicked(TEST_MAP_POI))
+            advanceUntilIdle()
+
+            viewModel.uiState.value.sheet.shouldBeInstanceOf<Sheet.RoutePlanner>()
         }
     }
 

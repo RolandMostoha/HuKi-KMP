@@ -163,3 +163,30 @@ extension MapLabelScale {
         return .fixed(scaleFactor: Double(factor))
     }
 }
+
+extension MapPoi {
+    /// Nil for a label without a name or a point geometry.
+    static func from(properties: JSONObject, geometry: Geometry) -> MapPoi? {
+        guard let name = properties.string(MapConstants.shared.POI_NAME_PROPERTY),
+              case let .point(point) = geometry else { return nil }
+        return MapPoi(
+            name: name,
+            location: point.coordinates.location,
+            maki: properties.string(MapConstants.shared.POI_MAKI_PROPERTY),
+            poiClass: properties.string(MapConstants.shared.POI_CLASS_PROPERTY),
+            elevation: properties.int(MapConstants.shared.POI_ELEVATION_PROPERTY)
+        )
+    }
+}
+
+private extension JSONObject {
+    func string(_ key: String) -> String? {
+        guard case let .string(value)? = self[key] ?? nil, !value.isEmpty else { return nil }
+        return value
+    }
+
+    func int(_ key: String) -> KotlinInt? {
+        guard case let .number(value)? = self[key] ?? nil else { return nil }
+        return KotlinInt(int: Int32(value.rounded()))
+    }
+}

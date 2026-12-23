@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
 import hu.mostoha.mobile.kmp.huki.TestContext.appContext
 import hu.mostoha.mobile.kmp.huki.database.migration.Migration1To2
+import hu.mostoha.mobile.kmp.huki.database.migration.Migration2To3
 import hu.mostoha.mobile.kmp.huki.model.domain.OsmType
 import hu.mostoha.mobile.kmp.huki.model.domain.PlaceSource
 import io.kotest.matchers.nulls.shouldBeNull
@@ -73,18 +74,41 @@ class HukiDatabaseMigrationTest {
         }
     }
 
+    @Test
+    fun givenVersion2History_whenMigrating2To3_thenRowIsKeptWithoutElevation() {
+        runTest {
+            createDatabase(
+                version = 2,
+                insertRow(osmId = "123", name = "Dobogókő", placeSource = PlaceSource.SEARCH_AUTOCOMPLETE),
+            )
+
+            val dao = openMigratedDatabase().placeHistoryDao()
+
+            val migrated = dao.getByKey(OsmType.NODE, "123").shouldNotBeNull()
+            migrated.name shouldBe "Dobogókő"
+            migrated.elevation.shouldBeNull()
+        }
+    }
+
     private fun createVersion1Database(vararg statements: String) {
+        createDatabase(version = 1, *statements)
+    }
+
+    /**
+     * Version 2 only re-keyed rows, so it shares the version 1 table.
+     */
+    private fun createDatabase(version: Int, vararg statements: String) {
         BundledSQLiteDriver().open(databasePath).use { connection ->
             connection.execSQL(CREATE_TABLE_VERSION_1)
             statements.forEach { connection.execSQL(it) }
-            connection.execSQL("PRAGMA user_version = 1")
+            connection.execSQL("PRAGMA user_version = $version")
         }
     }
 
     private fun openMigratedDatabase(): HukiDatabase =
         Room.databaseBuilder<HukiDatabase>(context = appContext, name = databasePath)
             .setDriver(BundledSQLiteDriver())
-            .addMigrations(Migration1To2)
+            .addMigrations(Migration1To2, Migration2To3)
             .build()
 
     private fun insertRow(osmId: String, name: String, placeSource: PlaceSource): String =

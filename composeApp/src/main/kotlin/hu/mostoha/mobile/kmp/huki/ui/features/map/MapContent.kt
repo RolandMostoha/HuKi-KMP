@@ -82,6 +82,7 @@ import hu.mostoha.mobile.kmp.huki.features.map.MapUiState
 import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.CameraTarget
 import hu.mostoha.mobile.kmp.huki.model.domain.ContentPadding
+import hu.mostoha.mobile.kmp.huki.model.domain.MapPoi
 import hu.mostoha.mobile.kmp.huki.model.mapper.MarkerIcons
 import hu.mostoha.mobile.kmp.huki.model.mapper.WaypointMarkerOrder
 import hu.mostoha.mobile.kmp.huki.model.mapper.followLocation
@@ -228,6 +229,7 @@ fun MapContent(
                         highlightedRouteIds = mapUiState.highlightedTrailRouteIds,
                         onTrailClick = { routesJson -> onHikingTrailClick(routesJson, mapUiState, onEvent) },
                     ),
+                    onPoiClick = { poi -> onPoiClick(poi, mapUiState, onEvent) },
                 )
             },
             mapViewportState = mapViewportState,
@@ -396,6 +398,11 @@ fun MapContent(
  */
 private fun onHikingTrailClick(routesJson: String, mapUiState: MapUiState, onEvent: (MainUiEvents) -> Unit) {
     if (!dismissInfoWindows(mapUiState, onEvent)) onEvent(HikingTrailsUiEvents.HikingTrailClicked(routesJson))
+}
+
+private fun onPoiClick(poi: MapPoi, mapUiState: MapUiState, onEvent: (MainUiEvents) -> Unit): Boolean {
+    if (!dismissInfoWindows(mapUiState, onEvent)) onEvent(MainUiEvents.MapPoiClicked(poi))
+    return true
 }
 
 /**

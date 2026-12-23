@@ -90,4 +90,20 @@ class PlaceHistoryMapperTest {
             boundingBox = boundingBox,
         )
     }
+
+    @Test
+    fun `Given map POI peak - When stored and restored - Then the elevation is kept`() {
+        val place = Place(
+            osmId = "map_poi:4771940:1889550:Dobogókő",
+            location = Location(47.7194, 18.8955),
+            name = "Dobogókő",
+            placeSource = PlaceSource.MAP_POI,
+            placeCategory = PlaceCategory.PEAK,
+            elevation = 699,
+        )
+
+        val actual = place.toPlaceHistoryEntity(visitedAt = 1_700_000_000_000).toPlace()
+
+        actual shouldBe place.copy(osmType = OsmType.NODE)
+    }
 }

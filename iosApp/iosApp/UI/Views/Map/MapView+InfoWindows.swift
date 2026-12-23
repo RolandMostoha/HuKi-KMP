@@ -9,14 +9,28 @@ extension MapView {
 
     /// The trail takes the tap from the map, which would close an open info window first.
     func handleHikingTrailTap(routesJson: String) {
-        let mapUiState = uiState.mapUiState
-        let hasInfoWindow = !mapUiState.distanceInfoWindows.isEmpty || mapUiState.okt?.infoWindow != nil ||
-            mapUiState.landscapes?.selectedDestinationId != nil
         if hasInfoWindow {
             dismissInfoWindows()
         } else {
             onHikingTrailClicked(routesJson)
         }
+    }
+
+    /// The label takes the tap from the map, which would close an open info window first.
+    func handlePoiTap(_ poi: MapPoi?) -> Bool {
+        guard let poi else { return false }
+        if hasInfoWindow {
+            dismissInfoWindows()
+        } else {
+            onMapPoiClicked(poi)
+        }
+        return true
+    }
+
+    private var hasInfoWindow: Bool {
+        let mapUiState = uiState.mapUiState
+        return !mapUiState.distanceInfoWindows.isEmpty || mapUiState.okt?.infoWindow != nil ||
+            mapUiState.landscapes?.selectedDestinationId != nil
     }
 
     func dismissInfoWindows() {
