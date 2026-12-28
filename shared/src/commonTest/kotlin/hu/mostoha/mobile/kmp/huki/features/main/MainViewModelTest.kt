@@ -1375,7 +1375,7 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `Given hiking trails sheet - When HikingTrailRouteClicked twice - Then the route is highlighted, then all again`() {
+    fun `Given hiking trails sheet - When HikingTrailRouteClicked twice - Then the route is highlighted then all again`() {
         runTest {
             val viewModel = createViewModel(grantedPermission = true)
             advanceUntilIdle()

@@ -12,7 +12,7 @@ import kotlin.test.Test
 class MapPoiMapperTest {
 
     @Test
-    fun `Given map POI - When toPlace - Then place has the POI name, position and category`() {
+    fun `Given map POI - When toPlace - Then place has the POI name and position and category`() {
         val poi = MapPoi(
             name = "Bohém Büfé",
             location = Location(47.7193412, 18.8955556),

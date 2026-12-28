@@ -9,7 +9,7 @@ import kotlin.test.Test
 class PlaceSubtitleTest {
 
     @Test
-    fun `Given place - When toSubtitle - Then the address wins, else the category and elevation`() {
+    fun `Given place - When toSubtitle - Then the address wins or else the category and elevation`() {
         testCases().forEach { testCase ->
             val actual = testCase.input.place.toSubtitle(testCase.input.categoryTitle)
 
