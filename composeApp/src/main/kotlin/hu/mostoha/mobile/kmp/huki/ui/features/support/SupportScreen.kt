@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,6 +76,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.SupportSection
 import hu.mostoha.mobile.kmp.huki.model.domain.SupportType
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
+import hu.mostoha.mobile.kmp.huki.ui.components.HuKiAlertDialog
 import hu.mostoha.mobile.kmp.huki.ui.components.InfoView
 import hu.mostoha.mobile.kmp.huki.ui.components.ScreenViewEffect
 import hu.mostoha.mobile.kmp.huki.ui.components.SectionHeader
@@ -272,35 +272,25 @@ private fun SupportContent(uiState: SupportUiState, onEvent: (SupportUiEvents) -
 @Composable
 private fun ScheduledDialog(startTime: Instant, onDismiss: () -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = mokoString(SharedRes.strings.support_purchase_scheduled_title)) },
-        text = {
-            Text(
-                text = mokoString(SharedRes.strings.support_scheduled_dialog_message, startTime.formatLongDate(locale)),
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = mokoString(SharedRes.strings.support_purchase_message_dismiss))
-            }
-        },
+    HuKiAlertDialog(
+        title = mokoString(SharedRes.strings.support_purchase_scheduled_title),
+        message = mokoString(SharedRes.strings.support_scheduled_dialog_message, startTime.formatLongDate(locale)),
+        confirmText = mokoString(SharedRes.strings.support_purchase_message_dismiss),
+        isDestructive = false,
+        onConfirm = onDismiss,
+        onDismiss = onDismiss,
     )
 }
 
 @Composable
 private fun AlreadyPurchasedDialog(animal: SupportAnimal, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = mokoString(SharedRes.strings.support_already_purchased_title)) },
-        text = {
-            Text(text = mokoString(SharedRes.strings.support_already_purchased_message, mokoString(animal.nameRes)))
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = mokoString(SharedRes.strings.support_purchase_message_dismiss))
-            }
-        },
+    HuKiAlertDialog(
+        title = mokoString(SharedRes.strings.support_already_purchased_title),
+        message = mokoString(SharedRes.strings.support_already_purchased_message, mokoString(animal.nameRes)),
+        confirmText = mokoString(SharedRes.strings.support_purchase_message_dismiss),
+        isDestructive = false,
+        onConfirm = onDismiss,
+        onDismiss = onDismiss,
     )
 }
 

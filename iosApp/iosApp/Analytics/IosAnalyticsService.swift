@@ -9,7 +9,9 @@ class IosAnalyticsService: AnalyticsService {
     }
 
     func logEvent(event: AnalyticsEvent) {
-        Analytics.logEvent(event.name, parameters: event.params)
+        var parameters: [String: Any] = event.params
+        event.metrics.forEach { parameters[$0.key] = $0.value.int64Value }
+        Analytics.logEvent(event.name, parameters: parameters)
     }
 
     func setUserProperty(property: UserProperty) {

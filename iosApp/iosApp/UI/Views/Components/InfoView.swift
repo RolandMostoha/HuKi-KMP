@@ -20,6 +20,7 @@ struct InfoView: View {
                     .frame(width: 48, height: 48)
                     .foregroundStyle(Color(infoViewData.infoViewType.contentColor))
             }
+            .accessibilityHidden(true)
             Text(strings.get(id: infoViewData.title))
                 .font(.title3)
                 .fontWeight(.semibold)

@@ -17,6 +17,11 @@ sealed interface AnalyticsEvent {
     val name: String
     val params: Map<String, String> get() = emptyMap()
 
+    /**
+     * Sent as numbers, so GA4 can register them as custom metrics and sum them.
+     */
+    val metrics: Map<String, Long> get() = emptyMap()
+
     data object SearchOpened : AnalyticsEvent {
         override val name = "search_opened"
     }
@@ -170,6 +175,78 @@ sealed interface AnalyticsEvent {
 
     data object GpxDeleted : AnalyticsEvent {
         override val name = "gpx_deleted"
+    }
+
+    data object OfflineAreaOpened : AnalyticsEvent {
+        override val name = "offline_area_opened"
+    }
+
+    data object OfflineAreaDeleted : AnalyticsEvent {
+        override val name = "offline_area_deleted"
+    }
+
+    data object OfflineAreaRefreshed : AnalyticsEvent {
+        override val name = "offline_area_refreshed"
+    }
+
+    data object OfflineAreaRenamed : AnalyticsEvent {
+        override val name = "offline_area_renamed"
+    }
+
+    data object OfflineAreasAllDeleted : AnalyticsEvent {
+        override val name = "offline_areas_all_deleted"
+    }
+
+    data object OfflineAreaDrawFromList : AnalyticsEvent {
+        override val name = "offline_area_draw_from_list"
+    }
+
+    data object OfflineAreaDrawFromPlace : AnalyticsEvent {
+        override val name = "offline_area_draw_from_place"
+    }
+
+    data object OfflineAreaDrawDownloadStarted : AnalyticsEvent {
+        override val name = "offline_area_draw_download_started"
+    }
+
+    data object OfflineDownloadPaused : AnalyticsEvent {
+        override val name = "offline_download_paused"
+    }
+
+    data object OfflineDownloadResumed : AnalyticsEvent {
+        override val name = "offline_download_resumed"
+    }
+
+    data class OfflineDownloadFinished(
+        val outcome: OfflineDownloadOutcome,
+        val origin: OfflineDownloadOrigin,
+        val sizeMegabytes: Long,
+        val durationSeconds: Long,
+        val failedTiles: Long,
+    ) : AnalyticsEvent {
+        override val name = "offline_download_${outcome.value}_${origin.value}"
+        override val metrics = mapOf(
+            "size_mb" to sizeMegabytes,
+            "duration_s" to durationSeconds,
+            "failed_tiles" to failedTiles,
+        )
+    }
+
+    /**
+     * For Mapbox, [tiles] and [failedTiles] count tile packs.
+     */
+    data class OfflineLayerFinished(
+        val layer: OfflineAnalyticsLayer,
+        val outcome: OfflineLayerOutcome,
+        val tiles: Long,
+        val failedTiles: Long,
+    ) : AnalyticsEvent {
+        override val name = "offline_layer_${layer.value}_${outcome.value}"
+        override val metrics = mapOf("tiles" to tiles, "failed_tiles" to failedTiles)
+    }
+
+    data class OfflineLimitReached(val limit: OfflineLimitHit) : AnalyticsEvent {
+        override val name = "offline_limit_hit_${limit.value}"
     }
 
     data object GpxReplanClicked : AnalyticsEvent {
@@ -444,6 +521,10 @@ sealed interface AnalyticsEvent {
 
     data class MenuLinkClicked(val link: MenuLink) : AnalyticsEvent {
         override val name = "menu_link_${link.value}"
+    }
+
+    data object SettingsMapCacheCleared : AnalyticsEvent {
+        override val name = "settings_map_cache_cleared"
     }
 
     data object SettingsZoomControlsToggled : AnalyticsEvent {

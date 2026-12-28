@@ -11,6 +11,7 @@ import hu.mostoha.mobile.kmp.huki.model.analytics.Screen
 import hu.mostoha.mobile.kmp.huki.model.analytics.Theme
 import hu.mostoha.mobile.kmp.huki.model.domain.ThemeMode
 import hu.mostoha.mobile.kmp.huki.model.domain.UserPreferences
+import hu.mostoha.mobile.kmp.huki.repository.FakeOfflineRepository
 import hu.mostoha.mobile.kmp.huki.repository.SettingsRepository
 import hu.mostoha.mobile.kmp.huki.service.FakeAnalyticsService
 import io.kotest.matchers.shouldBe
@@ -34,6 +35,7 @@ class SettingsViewModelTest {
     private val settingsRepository = mock<SettingsRepository>(MockMode.autoUnit) {
         every { settings } returns flowOf(UserPreferences.DEFAULTS)
     }
+    private val offlineRepository = FakeOfflineRepository()
     private val analyticsService = FakeAnalyticsService()
 
     @BeforeTest
@@ -46,7 +48,7 @@ class SettingsViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel() = SettingsViewModel(settingsRepository, analyticsService)
+    private fun createViewModel() = SettingsViewModel(settingsRepository, offlineRepository, analyticsService)
 
     @Test
     fun `Given default preferences - When observed - Then uiState is default`() {
@@ -273,6 +275,36 @@ class SettingsViewModelTest {
             viewModel.onEvent(SettingsUiEvents.ScreenViewed)
 
             analyticsService.screenViews shouldBe listOf(AnalyticsEvent.ScreenView(Screen.SETTINGS))
+        }
+    }
+
+    @Test
+    fun `Given settings - When clear map cache confirmed - Then the map cache is cleared`() {
+        runTest {
+            val viewModel = createViewModel()
+
+            viewModel.onEvent(SettingsUiEvents.ClearMapCacheClicked)
+            viewModel.uiState.value.isClearMapCachePending shouldBe true
+            viewModel.onEvent(SettingsUiEvents.ClearMapCacheConfirmed)
+            advanceUntilIdle()
+
+            offlineRepository.clearMapCacheCount shouldBe 1
+            viewModel.uiState.value.isClearMapCachePending shouldBe false
+            analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.SettingsMapCacheCleared)
+        }
+    }
+
+    @Test
+    fun `Given a pending clear map cache - When dismissed - Then the cache stays`() {
+        runTest {
+            val viewModel = createViewModel()
+
+            viewModel.onEvent(SettingsUiEvents.ClearMapCacheClicked)
+            viewModel.onEvent(SettingsUiEvents.ClearMapCacheDismissed)
+            advanceUntilIdle()
+
+            offlineRepository.clearMapCacheCount shouldBe 0
+            viewModel.uiState.value.isClearMapCachePending shouldBe false
         }
     }
 }

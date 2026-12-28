@@ -22,6 +22,13 @@ struct MainView: View {
     @State var menuSheet = MenuSheetNavigation()
     @State var placeDetailsHeight: CGFloat = Dimens.placeDetailsDetentHeight
     @State var hikingTrailsHeight: CGFloat = Dimens.placeDetailsDetentHeight
+    @State var placeDetailsCollapsedHeight: CGFloat = Dimens.placeDetailsCollapsedDetentHeight
+    @State var placeDetailsDetent: PresentationDetent = .height(Dimens.placeDetailsCollapsedDetentHeight)
+    @State var offlineAreaDrawPanelHeight: CGFloat = 0
+    @State var offlineDownloadHeight: CGFloat = Dimens.offlineDownloadSheetHeight
+    // Outlives the sheet, which moves between a sheet and the side panel when the window changes width
+    @StateObject var offlineDownloadHolder = ViewModelHolder(KoinViewModelProvider.shared.getOfflineDownloadViewModel)
+    @State var mapZoomOutController = MapZoomOutController()
     @State var discoverHeight: CGFloat = Dimens.discoverDetentHeight
     @State var whatsNewHeight: CGFloat = Dimens.whatsNewDetentHeight
     @State var routePlannerHeights = RoutePlannerSheetHeights.initial
@@ -145,9 +152,11 @@ struct MainView: View {
                     mapUiEffects: viewModel.mapUiEffects,
                     routePlannerDetent: routePlannerDetent,
                     routePlannerSheetHeight: routePlannerMapInset(uiState: uiState),
-                    listSheetHeight: uiState.mapUiState.landscapes != nil ? landscapesDetentHeight : oktDetentHeight,
-                    sidePanelInset: sidePanelMapInset
+                    listSheetHeight: mapListSheetHeight(uiState: uiState),
+                    sidePanelInset: sidePanelMapInset,
+                    zoomOutController: mapZoomOutController
                 )
+                offlineAreaDrawLayer(uiState: uiState)
                 VStack {
                     Spacer()
                     FloatingActionContainer(
@@ -222,6 +231,7 @@ struct MainView: View {
                 oktResumeButton(uiState: uiState)
                 landscapesResumeButton(uiState: uiState)
                 routePlannerHint(uiState: uiState)
+                unfinishedDownloadsBanner(uiState: uiState)
                 layersShield(uiState: uiState)
             }
         }
@@ -257,7 +267,7 @@ struct MainView: View {
 private extension MainView {
     func navigationDestinations<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         guideDestinations {
-            infoDestinations { content() }
+            infoDestinations { offlineAreasDestination(content()) }
                 .navigationDestination(for: MenuRoute.self) { _ in
                     menuDestination
                 }
@@ -313,7 +323,7 @@ private extension MainView {
                 TrailSymbolsGuideView()
             }
             .navigationDestination(for: QuickGuideRoute.self) { _ in
-                QuickGuideView(onGpxGuideClicked: { navigationPath.append(GpxGuideRoute.gpxGuide) })
+                QuickGuideView()
             }
     }
 
@@ -333,6 +343,7 @@ private extension MainView {
                 navigationPath = NavigationPath()
             },
             onGpxCollectionClicked: { navigationPath.append(GpxCollectionRoute.gpxCollection) },
+            onOfflineAreasClicked: { navigationPath.append(OfflineAreasRoute.offlineAreas) },
             onGpxGuideClicked: { navigationPath.append(GpxGuideRoute.gpxGuide) },
             onTrailSymbolsGuideClicked: { navigationPath.append(TrailSymbolsGuideRoute.trailSymbolsGuide) },
             onQuickGuideClicked: { navigationPath.append(QuickGuideRoute.quickGuide) },
@@ -378,22 +389,5 @@ private extension MainView {
         guard isRoutePlannerPresented else { return }
         isRoutePlannerPresented = false
         routePlannerMapEvent = nil
-    }
-
-    func handleIncomingGpx(_ url: URL) {
-        let needsAccess = url.startAccessingSecurityScopedResource()
-        defer { if needsAccess { url.stopAccessingSecurityScopedResource() } }
-        let tempDir = FileManager.default
-            .temporaryDirectory
-            .appendingPathComponent(UUID().uuidString, isDirectory: true)
-        let destination = tempDir.appendingPathComponent(url.lastPathComponent)
-        do {
-            try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
-            try FileManager.default.copyItem(at: url, to: destination)
-            viewModel.onEvent(event: GpxUiEventsGpxFileSelected(uri: destination.absoluteString, source: .files))
-            navigationPath = NavigationPath()
-        } catch {
-            logError(message: "Failed to copy incoming GPX file: \(error)")
-        }
     }
 }

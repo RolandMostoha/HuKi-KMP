@@ -8,6 +8,8 @@ import co.touchlab.kermit.platformLogWriter
 import hu.mostoha.mobile.kmp.huki.database.HukiDatabase
 import hu.mostoha.mobile.kmp.huki.database.migration.Migration1To2
 import hu.mostoha.mobile.kmp.huki.database.migration.Migration2To3
+import hu.mostoha.mobile.kmp.huki.debug.OfflineTileProbe
+import hu.mostoha.mobile.kmp.huki.debug.TileProbeRecorder
 import hu.mostoha.mobile.kmp.huki.features.destinations.DestinationsViewModel
 import hu.mostoha.mobile.kmp.huki.features.gpxcollection.GpxCollectionViewModel
 import hu.mostoha.mobile.kmp.huki.features.gpxguide.GpxGuideViewModel
@@ -15,6 +17,9 @@ import hu.mostoha.mobile.kmp.huki.features.licences.LicencesViewModel
 import hu.mostoha.mobile.kmp.huki.features.locationiq.LocationIqViewModel
 import hu.mostoha.mobile.kmp.huki.features.main.MainViewModel
 import hu.mostoha.mobile.kmp.huki.features.menu.MenuViewModel
+import hu.mostoha.mobile.kmp.huki.features.offlineareadraw.OfflineAreaDrawViewModel
+import hu.mostoha.mobile.kmp.huki.features.offlineareas.OfflineAreasViewModel
+import hu.mostoha.mobile.kmp.huki.features.offlinedownload.OfflineDownloadViewModel
 import hu.mostoha.mobile.kmp.huki.features.placefinder.PlaceFinderViewModel
 import hu.mostoha.mobile.kmp.huki.features.placehistory.PlaceHistoryViewModel
 import hu.mostoha.mobile.kmp.huki.features.quickguide.QuickGuideViewModel
@@ -26,6 +31,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerMode
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerWaypoint
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutingMode
 import hu.mostoha.mobile.kmp.huki.network.createHttpClient
+import hu.mostoha.mobile.kmp.huki.network.createTileHttpClient
 import hu.mostoha.mobile.kmp.huki.repository.DefaultDestinationRepository
 import hu.mostoha.mobile.kmp.huki.repository.DefaultGpxMetadataStore
 import hu.mostoha.mobile.kmp.huki.repository.DefaultGpxRepository
@@ -35,11 +41,20 @@ import hu.mostoha.mobile.kmp.huki.repository.DefaultLandscapeLocator
 import hu.mostoha.mobile.kmp.huki.repository.DefaultLandscapeRepository
 import hu.mostoha.mobile.kmp.huki.repository.DefaultLocationLinkResolver
 import hu.mostoha.mobile.kmp.huki.repository.DefaultMapCameraStore
+import hu.mostoha.mobile.kmp.huki.repository.DefaultMapboxOfflineDownloader
+import hu.mostoha.mobile.kmp.huki.repository.DefaultMapboxTileStoreUsageReader
+import hu.mostoha.mobile.kmp.huki.repository.DefaultOfflineDownloadManager
+import hu.mostoha.mobile.kmp.huki.repository.DefaultOfflineRepository
+import hu.mostoha.mobile.kmp.huki.repository.DefaultOfflineSizeEstimator
+import hu.mostoha.mobile.kmp.huki.repository.DefaultOfflineTileStore
 import hu.mostoha.mobile.kmp.huki.repository.DefaultOktRepository
 import hu.mostoha.mobile.kmp.huki.repository.DefaultPlaceHistoryRepository
+import hu.mostoha.mobile.kmp.huki.repository.DefaultRasterTileDownloader
 import hu.mostoha.mobile.kmp.huki.repository.DefaultRoutingQuotaStore
 import hu.mostoha.mobile.kmp.huki.repository.DefaultSettingsRepository
+import hu.mostoha.mobile.kmp.huki.repository.DefaultStoredTileIndex
 import hu.mostoha.mobile.kmp.huki.repository.DefaultSupporterRepository
+import hu.mostoha.mobile.kmp.huki.repository.DefaultUnfinishedOfflineDownloads
 import hu.mostoha.mobile.kmp.huki.repository.DefaultWhatsNewRepository
 import hu.mostoha.mobile.kmp.huki.repository.DestinationRepository
 import hu.mostoha.mobile.kmp.huki.repository.FallbackRoutePlannerRepository
@@ -55,14 +70,26 @@ import hu.mostoha.mobile.kmp.huki.repository.LandscapeRepository
 import hu.mostoha.mobile.kmp.huki.repository.LocationIqGeocodingRepository
 import hu.mostoha.mobile.kmp.huki.repository.LocationLinkResolver
 import hu.mostoha.mobile.kmp.huki.repository.MapCameraStore
+import hu.mostoha.mobile.kmp.huki.repository.MapboxOfflineDownloader
+import hu.mostoha.mobile.kmp.huki.repository.MapboxTileStoreUsageReader
+import hu.mostoha.mobile.kmp.huki.repository.OfflineAreaNameResolver
+import hu.mostoha.mobile.kmp.huki.repository.OfflineDownloadManager
+import hu.mostoha.mobile.kmp.huki.repository.OfflineDownloadReporter
+import hu.mostoha.mobile.kmp.huki.repository.OfflineRepository
+import hu.mostoha.mobile.kmp.huki.repository.OfflineSizeEstimator
+import hu.mostoha.mobile.kmp.huki.repository.OfflineTileStore
 import hu.mostoha.mobile.kmp.huki.repository.OktRepository
 import hu.mostoha.mobile.kmp.huki.repository.PlaceHistoryRepository
+import hu.mostoha.mobile.kmp.huki.repository.RasterTileDownloader
 import hu.mostoha.mobile.kmp.huki.repository.RoutePlannerRepository
 import hu.mostoha.mobile.kmp.huki.repository.RoutingQuotaStore
 import hu.mostoha.mobile.kmp.huki.repository.SettingsRepository
+import hu.mostoha.mobile.kmp.huki.repository.StoredTileIndex
 import hu.mostoha.mobile.kmp.huki.repository.SupporterRepository
+import hu.mostoha.mobile.kmp.huki.repository.UnfinishedOfflineDownloads
 import hu.mostoha.mobile.kmp.huki.repository.WhatsNewRepository
 import hu.mostoha.mobile.kmp.huki.util.FeatureFlags
+import hu.mostoha.mobile.kmp.huki.util.OfflineTileUrlMatcher
 import hu.mostoha.mobile.kmp.huki.util.isDebugBuild
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineDispatcher
@@ -70,6 +97,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
+import okio.FileSystem
 import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -77,6 +105,18 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
 import kotlin.time.Clock
+
+/**
+ * Koin qualifier of the platform's offline tile folder, an okio `Path` excluded from backups.
+ */
+const val OFFLINE_TILES_DIRECTORY = "offlineTilesDirectory"
+
+/**
+ * Koin qualifier of Mapbox's tile store database, an okio `Path` under the default tile store folder.
+ */
+const val MAPBOX_TILE_STORE_DATABASE = "mapboxTileStoreDatabase"
+
+private const val TILE_HTTP_CLIENT = "tileHttpClient"
 
 val appModule = module {
     single<GpxStorage> { DefaultGpxStorage() }
@@ -97,6 +137,62 @@ val appModule = module {
             .build()
     }
     single { get<HukiDatabase>().placeHistoryDao() }
+    single { get<HukiDatabase>().offlineTileDao() }
+    single { get<HukiDatabase>().offlineAreaDao() }
+    single<OfflineTileStore> {
+        DefaultOfflineTileStore(
+            dao = get(),
+            fileSystem = FileSystem.SYSTEM,
+            rootDirectory = get(named(OFFLINE_TILES_DIRECTORY)),
+            clock = get(),
+            dispatcher = get(named(Dispatcher.IO)),
+        )
+    }
+    single<MapboxOfflineDownloader> { DefaultMapboxOfflineDownloader(get()) }
+    single<OfflineRepository> {
+        DefaultOfflineRepository(
+            areaDao = get(),
+            tileStore = get(),
+            rasterTileDownloader = get(),
+            mapboxOfflineDownloader = get(),
+            mapboxTileStoreUsageReader = get(),
+            clock = get(),
+            defaultDispatcher = get(named(Dispatcher.Default)),
+        )
+    }
+    single<MapboxTileStoreUsageReader> {
+        DefaultMapboxTileStoreUsageReader(
+            databasePath = get(named(MAPBOX_TILE_STORE_DATABASE)),
+            fileSystem = FileSystem.SYSTEM,
+            dispatcher = get(named(Dispatcher.IO)),
+        )
+    }
+    single<OfflineSizeEstimator> {
+        DefaultOfflineSizeEstimator(
+            tileStore = get(),
+            mapboxTileStoreUsageReader = get(),
+            offlineAreas = get<OfflineRepository>().areas,
+            defaultDispatcher = get(named(Dispatcher.Default)),
+        )
+    }
+    single<OfflineDownloadManager> {
+        DefaultOfflineDownloadManager(
+            repository = get(),
+            networkMonitor = get(),
+            foregroundMonitor = get(),
+            reporter = OfflineDownloadReporter(get(), get(), get()),
+            scope = CoroutineScope(SupervisorJob() + get<CoroutineDispatcher>(named(Dispatcher.Main))),
+            workDispatcher = get(named(Dispatcher.Default)),
+        )
+    }
+    single<UnfinishedOfflineDownloads> { DefaultUnfinishedOfflineDownloads(get(), get(), get()) }
+    single<StoredTileIndex> {
+        DefaultStoredTileIndex(
+            store = get(),
+            urlMatcher = OfflineTileUrlMatcher(),
+            scope = CoroutineScope(SupervisorJob() + get<CoroutineDispatcher>(named(Dispatcher.Default))),
+        )
+    }
     single<PlaceHistoryRepository> { DefaultPlaceHistoryRepository(get(), get()) }
     single<SettingsRepository> { DefaultSettingsRepository(get()) }
     single<WhatsNewRepository> { DefaultWhatsNewRepository(get()) }
@@ -118,7 +214,7 @@ val viewModelModule = module {
     viewModel { params ->
         MainViewModel(
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
-            get(),
+            get(), get(), get(),
             defaultDispatcher = get(named(Dispatcher.Default)),
             savedStateHandle = params.getOrNull() ?: get(),
         )
@@ -128,6 +224,9 @@ val viewModelModule = module {
     }
     viewModelOf(::MenuViewModel)
     viewModelOf(::GpxCollectionViewModel)
+    viewModelOf(::OfflineDownloadViewModel)
+    viewModelOf(::OfflineAreasViewModel)
+    viewModelOf(::OfflineAreaDrawViewModel)
     viewModelOf(::GpxGuideViewModel)
     viewModelOf(::TrailSymbolsGuideViewModel)
     viewModelOf(::QuickGuideViewModel)
@@ -157,7 +256,18 @@ val viewModelModule = module {
 
 val networkModule = module {
     single<HttpClient> { createHttpClient(get()) }
+    single<HttpClient>(named(TILE_HTTP_CLIENT)) { createTileHttpClient(get(), get()) }
+    single { TileProbeRecorder() }
+    single { OfflineTileProbe(get(), get(), get()) }
+    single<RasterTileDownloader> {
+        DefaultRasterTileDownloader(
+            httpClient = get(named(TILE_HTTP_CLIENT)),
+            store = get(),
+            imageInspector = get(),
+        )
+    }
     single<GeocodingRepository> { LocationIqGeocodingRepository(get(), get()) }
+    single { OfflineAreaNameResolver(get()) }
     single<LocationLinkResolver> { DefaultLocationLinkResolver(get(), get(), get()) }
     single<RoutingQuotaStore> { DefaultRoutingQuotaStore(get()) }
     single { GraphhopperRoutePlannerRepository(get(), get(), get(), get(), get()) }

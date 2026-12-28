@@ -90,6 +90,21 @@ class HukiDatabaseMigrationTest {
         }
     }
 
+    @Test
+    fun givenVersion1Database_whenMigratingToLatest_thenHistoryIsKeptAndOfflineTablesExist() {
+        runTest {
+            createVersion1Database(
+                insertRow(osmId = "123", name = "Kékes", placeSource = PlaceSource.SEARCH_AUTOCOMPLETE),
+            )
+
+            val database = openMigratedDatabase()
+
+            database.placeHistoryDao().getByKey(OsmType.NODE, "123").shouldNotBeNull()
+            database.offlineTileDao().getAllTiles() shouldBe emptyList()
+            database.offlineAreaDao().getById("any") shouldBe null
+        }
+    }
+
     private fun createVersion1Database(vararg statements: String) {
         createDatabase(version = 1, *statements)
     }

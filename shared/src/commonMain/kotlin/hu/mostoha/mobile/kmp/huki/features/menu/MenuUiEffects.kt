@@ -11,6 +11,7 @@ sealed interface MenuUiEffects : UiEffect {
     data object NavigateToDiscover : MenuUiEffects
     data object NavigateToPlaceHistory : MenuUiEffects
     data object NavigateToGpxCollection : MenuUiEffects
+    data object NavigateToOfflineAreas : MenuUiEffects
     data object NavigateToGpxGuide : MenuUiEffects
     data object NavigateToTrailSymbolsGuide : MenuUiEffects
     data object NavigateToQuickGuide : MenuUiEffects

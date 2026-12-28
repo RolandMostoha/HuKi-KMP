@@ -12,10 +12,12 @@ import hu.mostoha.mobile.kmp.huki.model.domain.GpxFileItem
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxFileSection
 import hu.mostoha.mobile.kmp.huki.model.mapper.toGpxFileName
 import hu.mostoha.mobile.kmp.huki.repository.GpxRepository
+import hu.mostoha.mobile.kmp.huki.repository.OfflineRepository
 import hu.mostoha.mobile.kmp.huki.service.AnalyticsService
 import hu.mostoha.mobile.kmp.huki.service.CrashlyticsService
 import hu.mostoha.mobile.kmp.huki.service.logScreenView
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,11 +28,13 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 
 class GpxCollectionViewModel(
     private val gpxRepository: GpxRepository,
+    private val offlineRepository: OfflineRepository,
     private val analyticsService: AnalyticsService,
     private val crashlyticsService: CrashlyticsService,
     private val clock: Clock,
@@ -106,7 +110,11 @@ class GpxCollectionViewModel(
         analyticsService.logEvent(AnalyticsEvent.GpxRenamed)
         viewModelScope.launch {
             try {
-                val renamedUri = gpxRepository.renameGpxFile(file.fileUri, file.trackId, fileName)
+                // Leaving the screen mid-way must not leave the offline area looking for the old file
+                val renamedUri = withContext(NonCancellable) {
+                    gpxRepository.renameGpxFile(file.fileUri, file.trackId, fileName)
+                        .also { offlineRepository.followRenamedGpx(file, it) }
+                }
                 showRenamedFile(file, renamedUri)
             } catch (exception: CancellationException) {
                 throw exception

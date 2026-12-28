@@ -18,6 +18,7 @@ class AndroidAnalyticsService : AnalyticsService {
     override fun logEvent(event: AnalyticsEvent) {
         firebaseAnalytics.logEvent(event.name) {
             event.params.forEach { (key, value) -> param(key, value) }
+            event.metrics.forEach { (key, value) -> param(key, value) }
         }
     }
 

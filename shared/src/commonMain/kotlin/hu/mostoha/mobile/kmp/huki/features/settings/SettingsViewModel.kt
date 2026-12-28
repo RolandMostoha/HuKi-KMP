@@ -8,6 +8,7 @@ import hu.mostoha.mobile.kmp.huki.model.analytics.AnalyticsEvent
 import hu.mostoha.mobile.kmp.huki.model.analytics.Screen
 import hu.mostoha.mobile.kmp.huki.model.domain.ThemeMode
 import hu.mostoha.mobile.kmp.huki.model.mapper.toTheme
+import hu.mostoha.mobile.kmp.huki.repository.OfflineRepository
 import hu.mostoha.mobile.kmp.huki.repository.SettingsRepository
 import hu.mostoha.mobile.kmp.huki.service.AnalyticsService
 import hu.mostoha.mobile.kmp.huki.service.logScreenView
@@ -24,6 +25,7 @@ import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
+    private val offlineRepository: OfflineRepository,
     private val analyticsService: AnalyticsService,
 ) : ViewModel() {
 
@@ -51,6 +53,9 @@ class SettingsViewModel(
             is SettingsUiEvents.GpxDistancesToggled -> toggleGpxDistances(event.visible)
             is SettingsUiEvents.GpxSlopeColorsToggled -> toggleGpxSlopeColors(event.visible)
             is SettingsUiEvents.ShowOnLockScreenToggled -> toggleShowOnLockScreen(event.enabled)
+            SettingsUiEvents.ClearMapCacheClicked -> _uiState.update { it.copy(isClearMapCachePending = true) }
+            SettingsUiEvents.ClearMapCacheDismissed -> _uiState.update { it.copy(isClearMapCachePending = false) }
+            SettingsUiEvents.ClearMapCacheConfirmed -> clearMapCache()
         }
     }
 
@@ -103,6 +108,18 @@ class SettingsViewModel(
         analyticsService.logEvent(AnalyticsEvent.SettingsShowOnLockScreenToggled(enabled))
         viewModelScope.launch {
             settingsRepository.setShowOnLockScreen(enabled)
+        }
+    }
+
+    private fun clearMapCache() {
+        _uiState.update { it.copy(isClearMapCachePending = false) }
+        analyticsService.logEvent(AnalyticsEvent.SettingsMapCacheCleared)
+        viewModelScope.launch {
+            try {
+                offlineRepository.clearMapCache()
+            } catch (exception: IllegalStateException) {
+                Logger.e(exception) { "Settings: failed to clear the map cache." }
+            }
         }
     }
 

@@ -44,10 +44,17 @@ appId: ${APP_ID}
     direction: LEFT
 - tapOn:
     id: LAYERS_ITEM_OPEN_TOPO
-- swipe:
-    from:
-      id: LAYERS_ITEM_OPEN_TOPO
-    direction: RIGHT
+# Back to the start of the row: a swipe from its last item is too short to reach it
+- repeat:
+    while:
+      notVisible:
+        id: LAYERS_ITEM_OUTDOORS
+    times: 5
+    commands:
+      - swipe:
+          from:
+            id: LAYERS_ITEM_TUHU
+          direction: RIGHT
 - tapOn:
     id: LAYERS_ITEM_OUTDOORS
 - tapOn:

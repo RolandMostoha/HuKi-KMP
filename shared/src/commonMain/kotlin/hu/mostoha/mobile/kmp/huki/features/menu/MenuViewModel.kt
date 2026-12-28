@@ -49,6 +49,7 @@ class MenuViewModel(
             MenuUiEvents.DiscoverClicked -> sendEffect(MenuUiEffects.NavigateToDiscover)
             MenuUiEvents.PlaceHistoryClicked -> sendEffect(MenuUiEffects.NavigateToPlaceHistory)
             MenuUiEvents.GpxCollectionClicked -> sendEffect(MenuUiEffects.NavigateToGpxCollection)
+            MenuUiEvents.OfflineAreasClicked -> sendEffect(MenuUiEffects.NavigateToOfflineAreas)
             MenuUiEvents.GpxGuideClicked -> sendEffect(MenuUiEffects.NavigateToGpxGuide)
             MenuUiEvents.TrailSymbolsGuideClicked -> sendEffect(MenuUiEffects.NavigateToTrailSymbolsGuide)
             MenuUiEvents.QuickGuideClicked -> sendEffect(MenuUiEffects.NavigateToQuickGuide)

@@ -10,6 +10,7 @@ data class SettingsUiState(
     val gpxDistancesVisible: Boolean = UserPreferences.DEFAULTS.gpxDistancesVisible,
     val gpxSlopeColorsVisible: Boolean = UserPreferences.DEFAULTS.gpxSlopeColorsVisible,
     val showOnLockScreen: Boolean = UserPreferences.DEFAULTS.showOnLockScreen,
+    val isClearMapCachePending: Boolean = false,
 ) {
     companion object {
         val Default = SettingsUiState()

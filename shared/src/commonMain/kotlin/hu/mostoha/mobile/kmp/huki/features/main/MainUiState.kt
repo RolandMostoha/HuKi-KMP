@@ -32,6 +32,7 @@ data class MainUiState(
      */
     val gpxLayerMenuFiles: List<GpxFileItem> = emptyList(),
     val isGpxLayerMenuExpanded: Boolean = false,
+    val unfinishedDownloads: UnfinishedDownloadsBanner? = null,
 ) {
     val isGpxLayerMenuVisible: Boolean
         get() = isGpxLayerMenuExpanded && gpxLayerMenuFiles.isNotEmpty() && sheet is Sheet.Layers
@@ -41,6 +42,13 @@ data class MainUiState(
 
     val isRoutePlannerLongPressHintVisible: Boolean
         get() = visibleRoutePlannerHint == RoutePlannerHint.LONG_PRESS
+
+    val isFeatureOpen: Boolean
+        get() = sheet != null ||
+            mapUiState.gpxDetails != null ||
+            mapUiState.routePlan != null ||
+            mapUiState.okt != null ||
+            mapUiState.landscapes != null
 
     val isSearchBarVisible: Boolean
         get() = !mapUiState.isGpxShown &&

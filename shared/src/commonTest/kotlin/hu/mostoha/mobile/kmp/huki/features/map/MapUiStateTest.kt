@@ -1,5 +1,6 @@
 package hu.mostoha.mobile.kmp.huki.features.map
 
+import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.OverlayLayer
 import io.kotest.matchers.shouldBe
 import kotlin.test.Test
@@ -13,6 +14,22 @@ class MapUiStateTest {
 
             actual shouldBe testCase.result
         }
+    }
+
+    @Test
+    fun `Given stored Freemap tiles - When the tile scale changes - Then both scales draw them`() {
+        val url = "file:///tiles/freemap-hiking/{z}/{x}/{y}"
+
+        val actual = MapTileScale.entries.map { tileScale ->
+            MapUiState(
+                hikingLayerVisible = false,
+                freemapLayerVisible = true,
+                tileScale = tileScale,
+                offlineTileUrls = mapOf("freemap-hiking" to url),
+            ).offlineOverlayTileUrls
+        }
+
+        actual shouldBe listOf(mapOf("freemap-hiking" to url), mapOf("freemap-hiking-512" to url))
     }
 
     data class TestCase(

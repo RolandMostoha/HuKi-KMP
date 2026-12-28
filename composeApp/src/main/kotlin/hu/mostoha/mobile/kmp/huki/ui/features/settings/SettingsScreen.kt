@@ -50,9 +50,11 @@ import hu.mostoha.mobile.kmp.huki.features.settings.SettingsUiState
 import hu.mostoha.mobile.kmp.huki.features.settings.SettingsViewModel
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
+import hu.mostoha.mobile.kmp.huki.ui.components.HuKiAlertDialog
 import hu.mostoha.mobile.kmp.huki.ui.components.HuKiSwitchDefaults
 import hu.mostoha.mobile.kmp.huki.ui.components.ScreenViewEffect
 import hu.mostoha.mobile.kmp.huki.util.TestTags
+import hu.mostoha.mobile.kmp.huki.util.mokoColor
 import hu.mostoha.mobile.kmp.huki.util.mokoString
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -208,8 +210,39 @@ private fun SettingsContent(
                     onCheckedChange = { onEvent(SettingsUiEvents.ShowOnLockScreenToggled(it)) },
                 )
             }
+            SettingsSectionHeader(text = mokoString(SharedRes.strings.settings_section_storage))
+            SettingsCard {
+                SettingsNavigationItem(
+                    title = mokoString(SharedRes.strings.settings_clear_map_cache_title),
+                    description = mokoString(SharedRes.strings.settings_clear_map_cache_description),
+                    iconResId = R.drawable.ic_cleaning_services,
+                    testTag = TestTags.SETTINGS_CLEAR_MAP_CACHE_ROW,
+                    showChevron = false,
+                    isDestructive = true,
+                    onClick = { onEvent(SettingsUiEvents.ClearMapCacheClicked) },
+                )
+            }
         }
     }
+    if (uiState.isClearMapCachePending) {
+        ClearMapCacheDialog(
+            onConfirm = { onEvent(SettingsUiEvents.ClearMapCacheConfirmed) },
+            onDismiss = { onEvent(SettingsUiEvents.ClearMapCacheDismissed) },
+        )
+    }
+}
+
+@Composable
+private fun ClearMapCacheDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    HuKiAlertDialog(
+        title = mokoString(SharedRes.strings.settings_clear_map_cache_dialog_title),
+        message = mokoString(SharedRes.strings.settings_clear_map_cache_dialog_message),
+        confirmText = mokoString(SharedRes.strings.settings_clear_map_cache_confirm),
+        dismissText = mokoString(SharedRes.strings.gpx_collection_delete_dialog_cancel),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        confirmTestTag = TestTags.SETTINGS_CLEAR_MAP_CACHE_CONFIRM_BUTTON,
+    )
 }
 
 @Composable
@@ -268,7 +301,19 @@ private fun SettingsNavigationItem(
     @DrawableRes iconResId: Int,
     testTag: String,
     onClick: () -> Unit,
+    showChevron: Boolean = true,
+    isDestructive: Boolean = false,
 ) {
+    val iconContainerColor = if (isDestructive) {
+        mokoColor(SharedRes.colors.errorContainer)
+    } else {
+        MaterialTheme.colorScheme.primaryContainer
+    }
+    val iconColor = if (isDestructive) {
+        MaterialTheme.colorScheme.error
+    } else {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -282,13 +327,13 @@ private fun SettingsNavigationItem(
             modifier = Modifier
                 .size(Dimens.IconContainer)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(iconContainerColor),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = ImageVector.vectorResource(iconResId),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                tint = iconColor,
             )
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -306,11 +351,13 @@ private fun SettingsNavigationItem(
                 modifier = Modifier.padding(top = Dimens.ExtraSmall),
             )
         }
-        Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_right),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (showChevron) {
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

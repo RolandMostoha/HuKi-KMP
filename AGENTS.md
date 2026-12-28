@@ -7,9 +7,9 @@
 ./gradlew :composeApp:assembleDebug           # Build debug APK
 ./gradlew :shared:testAndroidHostTest         # Run shared unit tests
 ./gradlew :composeApp:testDebugUnitTest       # Run app unit tests
-./gradlew :composeApp:ktlintCheck             # Run KtLint
-./gradlew :composeApp:detekt                  # Run Detekt
-./gradlew :composeApp:lint                    # Run Android Lint
+./gradlew ktlintCheck                         # Run KtLint on every module, like CI
+./gradlew detekt                              # Run Detekt on every module, like CI
+./gradlew lint                                # Run Android Lint on every module, like CI
 ./gradlew :composeApp:connectedAndroidTest    # Run instrumented tests (requires emulator/device)
 ```
 - Android Studio: **"All Instrumented Tests"** run config (`.idea/runConfigurations/All_Instrumented_Tests.xml`) runs every instrumented test in `composeApp` on a connected device/emulator with the native test UI.
@@ -67,6 +67,7 @@ Chores is a checklist which should be checked for every "feature complete" code 
 - Instrumentation tests (e.g. Repository tests)
 - UI tests (Maestro E2E) locally, the whole suite run on both platforms (CI only runs smoke suite)
 - Smoke UI tests - are they affected by the change?
+- Screenshots: for a feature implementation, capture the key steps mid-flow on both platforms (Maestro `takeScreenshot`), then open them in Preview (`open -a Preview <files>`) for review
 - Lint passes — ktlint, Detekt, SwiftLint
 - Compose Previews
 - Potential re-usable Compose / SwiftUI UI components
@@ -88,6 +89,9 @@ Chores is a checklist which should be checked for every "feature complete" code 
 ## Technology Stack
 - **MapBox**: Used for the map engine.
   - Mapbox version for Android and iOS: `11.35.6`
+  - **On every Mapbox update**: run the offline QA's "After a Mapbox upgrade" list (`tools/docs/OFFLINE_MAPS.md`)
+    on both platforms. The storage card reads Mapbox's internal tile store database (`DefaultMapboxTileStoreUsageReader`),
+    whose schema can change with any release: the offline cache audit fails when it does.
   - Always make sure the Mapbox API / SDK functions exist and available
   - Android: MapBox is used with Jetpack Compose
   - Android API reference: https://docs.mapbox.com/android/maps/api/latest/
@@ -95,13 +99,21 @@ Chores is a checklist which should be checked for every "feature complete" code 
   - iOS API reference: https://docs.mapbox.com/ios/maps/api/latest/documentation/mapboxmaps/
   - **Base layers**: `OUTDOORS` (classic style), `CITY` (shown as Standard) and `SATELLITE` (Standard Satellite), `TUHU` (turistautak.hu), `MAPNIK` (`tile.openstreetmap.org`) and `OPEN_TOPO` (`tile.opentopomap.org`, zoom ≤17): raster tiles on an empty style, `RasterBaseMap`.
     - Raster base maps: light only. Layer settings panel (`Sheet.MapLabelScale`, `MapScaleUiEvents`, opened from Settings → Layer settings and the Layers sheet gear): a label scale slider plus `MapTileScale` NORMAL / LARGE for every raster base map and overlay; LARGE loads one zoom level lower at 2x (raster tiles only scale in powers of two). Without a saved tile scale, a custom label scale ≥150% starts on LARGE; the first label scale change saves it. Selecting TuHu hides the hiking overlay, leaving it shows the overlay again.
-  - **Overlays** (`OverlayLayer`, drawn in `MapUiState.visibleOverlays` order): hiking trails (on by default, vector: the HuKi-Tiles Mapbox tileset `HikingVectorStyle.TILESET_URL`, drawn by `HikingVectorLayer` / `HikingVectorMapContent` in the tt look, jel sign stacks drawn on demand from `JelSymbol` icons; MTB routes can be hidden in its settings, by filters only), Freemap trails (`outdoor.tiles.freemap.sk/o/hiking/…@2x`, sharp 512 px tiles at `tileSize` 256; `@4x` at 512 for `MapTileScale.LARGE`, Europe-wide, off by default, zoom 9–18: 19+ needs a Freemap premium token) and bike routes (Waymarked Trails cycling, off by default).
+  - **Overlays** (`OverlayLayer`, drawn in `MapUiState.visibleOverlays` order): hiking trails (on by default, vector: the HuKi-Tiles Mapbox tileset `HikingVectorStyle.TILESET_URL`, drawn by `HikingVectorLayer` / `HikingVectorMapContent` in the tt look, jel sign stacks drawn on demand from `JelSymbol` icons; MTB routes can be hidden in its settings, by filters only), Freemap trails (`outdoor.tiles.freemap.sk/o/hiking/…@2x`, sharp 512 px tiles at `tileSize` 256, also for `MapTileScale.LARGE`: `@4x` took twice the graphics memory for barely sharper trails; Europe-wide, off by default, zoom 9–18: 19+ needs a Freemap premium token) and bike routes (Waymarked Trails cycling, off by default).
   - **Dark mode** Outdoors → custom, graded with a LUT (tools/python/generate_dark_map_lut.py). Standard and Standard-Satellite have official dark variants.
     - `OutdoorsDarkStyle` recolors the layers the LUT can't (roads, paths, rail, water labels, hillshade) with paints solved to grade into target colours: regenerate them with `--outdoors-paints` whenever the LUT changes.
     - The LUT grades image pixels too: the hiking layer's sign stacks are painted through its inverse (`OutdoorsDarkImageGrading`, `--inverse-lut`, regenerate with the LUT), and pure ink colours pass through ungraded.
   - **Tile cache**: Mapbox's default disk cache (1 GB). `TileHttpInterceptor` (Android + iOS) adds a 14-day `Cache-Control` to the Freemap overlay tiles, whose servers send none or `no-cache`. Details: `tools/docs/MAP_TILE_CACHE.md`.
+  - **Offline maps**: GPX corridor and hand-drawn area downloads (Mapbox `TileStore` + own raster tile store). Decisions, limits, measured sizes, analytics, the debug tile probe, tile serving and its workarounds, manual QA scenarios: `tools/docs/OFFLINE_MAPS.md`.
+    - The hiking layer downloads from Mapbox like a style: `HikingOfflineStyle`, answered by `TileHttpInterceptor`, in its own tile region (`OfflineLayer.MapboxTileset.regionId`). Its packs count towards the 750.
+    - Size limits (drawn area km², raster tiles per layer): one place, `OfflineLimits` (commonMain).
+    - Foreground only: `AppForegroundMonitor` pauses downloads once the app leaves the foreground (iOS after its
+      background time), they continue on return. Downloads a killed app left unfinished are never resumed by
+      themselves: a banner on launch offers them once per area (`UnfinishedOfflineDownloads`). Its tap starts
+      nothing: it opens the area's download sheet paused, or Offline areas for several areas or when the map shows a
+      feature.
+  - **Tile User-Agent**: `TileHttpInterceptor` sends `HuKi/<version> (<platform>; +https://huki.hu)` (`TileUserAgentPolicy`) to every overlay and raster base map tile server; offline area downloads send `HuKi-O/<version> (…)` instead. Mapbox's own requests are untouched. Android Mapbox HTTP goes through Cronet, invisible to Android Studio's Network Inspector.
   - **POI taps**: the base map's own labels (Outdoors `MapConstants.OUTDOORS_POI_LAYER_IDS`, Standard / Satellite `poi` featureset) open Place Details straight from the tile data (`MapPoi`, `MapPoiMapper.kt`): no geocoding, works offline. Tiles carry no OSM id, so the place history key is the name + rounded position.
-  - **Tile User-Agent**: `TileHttpInterceptor` sends `HuKi/<version> (<platform>; +https://huki.hu)` (`TileUserAgentPolicy`) to every overlay and raster base map tile server. Mapbox's own requests are untouched. Android Mapbox HTTP goes through Cronet, invisible to Android Studio's Network Inspector.
 - **Location**: `LocationMonitoringService` (commonMain) is the shared location source — a `locationUpdates` stream plus a one-shot `lastKnownLocation()`.
   - Android: backed by Mapbox's `LocationService`. It uses Google's Fused Location Provider automatically when `play-services-location` is on the classpath.
   - iOS: backed by CoreLocation (`CLLocationManager`).
@@ -184,6 +196,7 @@ commit-message convention.
   - Shared framework in `shared/**/analytics/`
   - ViewModels log via an injected `AnalyticsService` from the private handler functions (keep `onEvent` branches one-liners)
   - **Event shape**: flatten low-cardinality enums into the event name (`layer_selected_satellite`) so they filter by event name with no setup; use `params` only for high-cardinality/continuous values (needs a registered Custom Dimension in GA4)
+  - **Numbers to sum** (sizes, counts, durations) go in `metrics`: sent as numbers, registered as a Custom Metric in GA4
   - **PII rule**: never put free text (search queries), precise coordinates, or place names from user input or the user's location (search results, reverse geocoding, GPX file/route names)
     - Allowed: names / IDs from HuKi's bundled static data (destinations, landscapes, OKT sections). This is a fixed set that doesn't depend on the user, so it can't reveal where they are
 - Firebase Crashlytics: crash + non-fatal reporting, wired natively per platform like Analytics.
@@ -401,13 +414,14 @@ val [actual] = operation(X)
 - Start emulators embedded in Android Studio's **Running Devices** window, never as a standalone window:
   `~/Library/Android/sdk/emulator/emulator -netdelay none -netspeed full -avd <AVD> -qt-hide-window -grpc-use-token -idle-grpc-timeout 300 &`
   (add `-no-snapshot-load` for a cold boot; stop a running one with `adb -s <serial> emu kill`).
-- `android_setup_emulator.sh [device-serial] [--no-reboot]` — apply the standard emulator setup: disable stylus handwriting, add Hungarian as secondary system language, switch to 3-button navigation, add the Dark theme Quick Settings tile, enable Developer options. Reboots at the end (the language list only applies after a restart). Use for: "set up emulator", "configure a fresh emulator".
+- `android_setup_emulator.sh [device-serial] [--no-reboot]` — apply the standard emulator setup: disable stylus handwriting, add Hungarian as secondary system language, switch to 3-button navigation, add the Dark theme Quick Settings tile, enable Developer options. On an emulator it also sets the AVD hardware to the host GPU, 6 GB RAM, 512 MB heap and 6 cores (software rendering and 2 GB RAM leave API 37 images laggy). Reboots at the end (the language list only applies after a restart), or cold boots an emulator whose hardware changed. Use for: "set up emulator", "configure a fresh emulator".
 - `android_toggle_dark_mode.sh` — toggle the connected device/emulator's night mode. Use for: "toggle dark mode (Android)".
 - `android_toggle_demo_mode.sh` — toggle SystemUI Demo Mode exactly like Developer options → System UI demo mode ("Enable demo mode" + "Show demo mode"), so SystemUI applies its own clean status bar defaults; never add manual demo broadcast overrides, they conflict with it (clock at <Android major version>:00, full Wi-Fi, full battery, no notifications — the clock differs from iOS by design). Use for: "demo mode (Android)", clean status bar for Play Store screenshots.
 - `android_toggle_internet.sh` — toggle Wi-Fi + cellular data together on the connected device. Use for: "toggle internet", "go offline" / "go online" on Android (e.g. testing offline mode chore).
 - `android_toggle_language.sh` — toggle the HuKi app's per-app language between Hungarian (`hu-HU`) and English (`en-US`).
 - `android_trigger_state_restoration.sh [device-serial] [package]` — press Home, `am kill` the backgrounded app like the OS would, then reopen it from Recents so the saved state is restored. Defaults to the first adb device and the debug package. Use for: "trigger state restoration (Android)", "simulate process death (Android)".
 - `android_upload_test_gpx_files.sh [device-serial]` — `adb push` every `tools/gpx/*.gpx` into `/sdcard/Download`. Use for: "upload test gpx files (Android)", or before running Maestro tests on Android.
+- `android_offline_max_download_test.sh [device-serial] [layer-id ...]` — download the largest allowed offline area of every layer, one at a time, and print a table with the result, size and time (~20 min, ~9,750 requests per raster server; needs a device without offline areas). Details: `tools/docs/OFFLINE_MAPS.md`. Use for: "max download test", "test the tile providers", before a release.
 - `android_simulate_gpx_walk.sh <path.gpx> [delay] [step]` — simulate "walking" along a GPX track by stepping the connected emulator's location (`adb emu geo fix`) through each `<trkpt>` with a delay. Use `step` to skip points on dense tracks. Requires an emulator (not a physical device). Use for: "simulate walking a route", "move location along GPX".
 
 ### Cross-platform
@@ -415,4 +429,5 @@ val [actual] = operation(X)
 - `android_run_all_maestro_tests.sh [device-serial]` — run all `.maestro/maestro_*.yaml` tests against the Android app. Defaults to the first connected adb device. Use for: "run maestro tests (Android)", "run E2E tests (Android)".
 - `ios_run_all_maestro_tests.sh [simulator-udid]` — run all `.maestro/maestro_*.yaml` tests against the iOS app. Defaults to the currently booted simulator. Use for: "run maestro tests (iOS)", "run E2E tests (iOS)".
 - `shared_run_route_planner_regression.sh [android|ios|both] [android-serial] [ios-udid]` — run `.maestro/regression/maestro_route_planner_camera.yaml` (open, minimize/expand by button and by swipe, select, Move, Pick on map, long-press add, remove stop) without clearing app state, while recording the screen and the device log (`device_log.txt`: logcat / the app's unified log, with `Map:` camera lines on Android). Builds a contact sheet of the settled screenshots and a frame strip per action (`shared_build_action_strips.py`, for double camera moves, sheet jumps, flashes) per platform under `build/regression/route_planner/`. Defaults to the first emulator and the booted simulator. Run it before reporting any route planner / sheet / map camera change. Use for: "route planner regression", "check the planner camera".
+- `android_offline_cache_audit.sh [device-serial] [package]` / `ios_offline_cache_audit.sh [simulator-udid]` — compare the offline tile store with Mapbox's tile cache (debug builds) and report tiles the map would leave blank: stuck placeholders, stored tiles without a file, leftovers after a delete. Exits 1 on an error. Run after every offline QA scenario (`tools/docs/OFFLINE_MAPS.md`). Use for: "offline cache audit", "why is the hiking layer blank".
 - `shared_run_maestro_tests.sh <APP_ID> <DEVICE_ID>` — engine that runs all `.maestro/maestro_*.yaml` tests against the given app and device, auto-uploading GPX fixtures based on whether `APP_ID` contains `.ios.` or `.android.`. Prefer the platform wrappers above, which fill in the APP_ID and booted device for you.

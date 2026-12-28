@@ -16,11 +16,14 @@ import hu.mostoha.mobile.kmp.huki.billing.PlayBillingService
 import hu.mostoha.mobile.kmp.huki.di.androidPlatformModule
 import hu.mostoha.mobile.kmp.huki.di.initKoin
 import hu.mostoha.mobile.kmp.huki.migration.LegacyCleanup
+import hu.mostoha.mobile.kmp.huki.offline.AndroidMapboxOfflineService
+import hu.mostoha.mobile.kmp.huki.repository.StoredTileIndex
 import hu.mostoha.mobile.kmp.huki.repository.SupporterRepository
 import hu.mostoha.mobile.kmp.huki.service.AnalyticsService
 import hu.mostoha.mobile.kmp.huki.service.BillingService
 import hu.mostoha.mobile.kmp.huki.service.CrashlyticsDecoratorService
 import hu.mostoha.mobile.kmp.huki.service.CrashlyticsService
+import hu.mostoha.mobile.kmp.huki.service.MapboxOfflineService
 import hu.mostoha.mobile.kmp.huki.util.TileHttpInterceptor
 import hu.mostoha.mobile.kmp.huki.util.setDebugBuild
 import kotlinx.coroutines.launch
@@ -39,7 +42,6 @@ class HuKiApplication : Application() {
         AndroidComposeUiFlags.isOutOfFrameSchedulerForTextInputEventsEnabled = false
         setDebugBuild(BuildConfig.DEBUG)
         MapboxOptions.accessToken = Secrets.MAPBOX_ACCESS_TOKEN
-        HttpServiceFactory.setHttpServiceInterceptor(TileHttpInterceptor())
 
         initKoin {
             androidContext(this@HuKiApplication)
@@ -52,8 +54,14 @@ class HuKiApplication : Application() {
                     }
                 },
                 module { single<BillingService> { PlayBillingService(androidApplication()) } },
+                module {
+                    single<MapboxOfflineService> {
+                        AndroidMapboxOfflineService(androidApplication().resources.displayMetrics.density)
+                    }
+                },
             )
         }
+        HttpServiceFactory.setHttpServiceInterceptor(TileHttpInterceptor(get<StoredTileIndex>()))
         refreshSupporterStateInForeground()
         cleanUpLegacyApp()
     }

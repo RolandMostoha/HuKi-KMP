@@ -63,6 +63,7 @@
 |--------|----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `[ ]`  | Landscapes&OKT | Slow down the section / landscape animations, moving from section to section happens too quickly                                                                                                           |
 | `[ ]`  | Android-Design | Theming, coloring fixes, i like ios colors more ![android_theming_ios_colors_1.png](images/android_theming_ios_colors_1.png). ![android_theming_ios_colors_2.png](images/android_theming_ios_colors_2.png) |
+| `[ ]`  | Android-Design | Android: lighter secondary text, like on iOS. Set `onSurfaceVariant` in `Theme.kt` (Material's default today): `#6C6C70` light, `#A3A3AA` dark; iOS's exact grey is under 4.5:1 contrast. Changes every screen with secondary text, plus small icons and toggle labels. Adjust the texts that use it with alpha: SearchBar, HuKiTextFieldDefaults, RecentGpxSection, DestinationInfoWindow. Check the main screens in light + dark. ![android_secondary_text_color.png](images/android_secondary_text_color.png) |
 
 ### FEATURE: Map
 
@@ -72,9 +73,86 @@
 
 ### FEATURE: Layers
 
-| Status | Scope  | Task                                                                                                                                                                                                           |
-|--------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `[ ]`  | Layers | Make the foresty-small roads visible from higher zoom levels - got a complaint that in Mapnik they are more visible                                                                                            |
+| Status | Scope  | Task                                                                                                                |
+|--------|--------|---------------------------------------------------------------------------------------------------------------------|
+| `[ ]`  | Layers | Make the foresty-small roads visible from higher zoom levels - got a complaint that in Mapnik they are more visible |
+| `[R]`  | Layers | Remember the selected HU or EU or Cycle overlay in user preferences - save in DataStore                             |
+
+### FEATURE: Offline maps
+
+How it works: [OFFLINE_MAPS.md](../docs/OFFLINE_MAPS.md).
+
+| Status | Scope                | Task                                                                                                                                                                       |
+|--------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `[x]`  | QA                   | Let's do a last QA session on Android - iOS                                                                                                                                |
+| `[x]`  | QA                   | Let's do a claude test downloading the max limit for each layer type separately, to test the providers                                                                     |
+| `[x]`  | QA Outcome           | Offline Areas screen - What happens if GPX is renamed? Can we sync with the new name?                                                                                      |
+| `[x]`  | QA Outcome           | Make red icon indicating its a destructive actions ![img.png](docs/img.png)                                                                                                |
+| `[ ]`  | Offline - App Stores | Add offline screenshots, add store descriptions, add fb post screenshots                                                                                                   |
+| `[x]`  | Guides - Offline     | Add an offline guide screen to Menu-Guides explaining cached tiles vs downloaded offline areas, limits                                                                     |
+| `[ ]`  | Offline indicator    | Status area at the top-left of the map: one container for the banner or its collapsed icon, banner back at the top ([design](#offline-indicator))                          |
+| `[ ]`  | Offline indicator    | Scale bar, altitude and landscape compass follow the status area's animated height; iOS: own SwiftUI scale bar (Mapbox's can't animate)                                    |
+| `[ ]`  | Offline indicator    | Shared `MapStatus` model + `MapStatusController` (priority, transient / persistent); the unfinished download banner moves onto it                                          |
+| `[ ]`  | Offline indicator    | Offline status: "Nincs internetkapcsolat" banner when the connection drops, collapses to the offline indicator after ~4 s, stays while offline                             |
+| `[ ]`  | Offline indicator    | Morph: the banner shrinks around its icon into the indicator, a tap expands it again; reduce motion → fade                                                                 |
+| `[ ]`  | Offline indicator    | Back online: short "Újra online" success banner, the indicator goes away                                                                                                   |
+| `[?]`  | Refused layers       | A refused layer is not offered again (remote kill switch)                                                                                                                  |
+| `[?]`  | Backoff              | Downloader: back off on 503 / 5xx / timeouts, after real usage numbers from Analytics                                                                                      |
+| `[?]`  | Background downloads | Android WorkManager (+ `dataSync` service), iOS 26 `BGContinuedProcessingTask`, only if users ask ([runner](#background-downloads))                                        |
+
+#### Before release
+
+- **Tile server operators** (Freemap, OpenTopoMap, turistautak.hu, Waymarked Trails): ask for their bulk download policy,
+  and tell them about the separate `HuKi-O` User-Agent.
+
+#### Offline indicator
+
+The offline banner doesn't disappear while the device is offline: it turns into a small round indicator, so the
+app's offline mode stays visible the whole time. The same mechanism serves later hiking states (off trail, …).
+
+- **Status area**: one container at the top-left of the map, under the status bar, holds either the expanded banner
+  or the collapsed indicator(s). Its current height is the only layout input for the rest of the map's top edge.
+- **Morph**: the banner's icon stays in place; title, subtitle and close button fade out and the card shrinks around
+  the icon (width and corner radius animate) into a round glass button. A tap on it expands the banner again.
+  Android: one composable animating its width and shape; iOS: one view animating its frame and corner radius
+  (or `matchedGeometryEffect`). Reduce motion: a cross-fade instead.
+- **Map ornaments**: the scale bar, the altitude and the landscape compass sit below the status area, offset by its
+  animated height (0 → banner ~80 dp → indicator ~44 dp → 0). Android: one animated padding passed to `MapContent`.
+  iOS: Mapbox's scale bar only moves through `OrnamentOptions` margins, which jump, so it's replaced by our own
+  SwiftUI scale bar (metres per point from zoom and latitude) that animates with the altitude. The Mapbox logo and
+  attribution stay top-right: the indicator never reaches them, the banner covers them only for a few seconds.
+- **Model** (commonMain): `MapStatus(id, type: StatusBannerType, icon, title, subtitle, mode, priority)`,
+  `mode` = TRANSIENT (hides itself, e.g. unfinished download) or PERSISTENT (collapses to the indicator, e.g.
+  offline). `MapStatusController` keeps the active statuses: one expanded banner at a time by priority, persistent
+  ones stacked as indicators. `MainUiState` gets one `mapStatus` field instead of one per feature.
+- **Offline**: WARNING type, a crossed-out cloud icon. Expanded when the connection drops, collapsed after ~4 s,
+  removed when back online, followed by a short SUCCESS "Újra online" banner.
+- Accessibility: the indicator is a button labelled e.g. "Offline, tap for details"; the banner is announced when it
+  expands. Respects the side panel inset and landscape like the banner layer does.
+
+The offline banner's design ("Nincs internetkapcsolat" / "A letöltött területeken a térkép offline is működik"):
+
+![Status banners](images/offline_status_banners.png)
+
+#### Background downloads
+
+Only if users ask. Today's downloads run in the foreground only.
+
+- Android, cheapest: WorkManager without a foreground service. It runs ~10 min at a time and finishes eventually, with no
+  notification and no new permission.
+- Android, reliable: WorkManager with a `dataSync` foreground service. Needs a Play Console declaration, the notification
+  permission (13+) and fits a 6 h / 24 h budget (15+).
+- iOS 26+: `BGContinuedProcessingTask`, started from the user's tap. iOS 18–25 has no equivalent.
+- Not `DownloadManager` (one notification per file) and not background `URLSession` (thousands of tiny tasks are
+  throttled).
+
+#### Backoff on busy servers
+
+Decide from real numbers. Needs a `server_busy` metric first (5xx and timeouts, a counter in `RasterDownloadProgress`).
+
+- Needed at all: the share of a server's downloads with `server_busy` > 0, and of those with `failed_tiles` > 0. In the
+  OKT-01 test OpenTopo answered 51 times busy, and no tile failed.
+- Many users at once: `tiles` summed per server per hour.
 
 ### FEATURE: Landscape orientation
 
@@ -244,7 +322,7 @@ Decision: manual prompt + readable `huki.hu/route` link first (Phase 1A PoC → 
 | `[x]`  | Guides | Add a new section to SymbolGuide screen: "További turistajelzések". Add new symbol explanations for the new ones.                                                                    |
 | `[x]`  | Layers | Tappable trails. [VECTOR_HIKING_LAYER.md](docs/VECTOR_HIKING_LAYER.md). ! A new sheet which lists all routes which are on the tapped route.                                          |
 | `[x]`  | Layers | On trail list Symbol icon click, a symbol explanation tooltip is showed (Tooltip UI example is in Discover-Info tooltip). Extract to a reusable component if makes sense.            |
-| `[R]`  | Layers | Publish prod version of HuKi-Tiles                                                                                                                                                   |
+| `[x]`  | Layers | Publish prod version of HuKi-Tiles                                                                                                                                                   |
 | `[?]`  | Layers | Add an option to hiking layer settings so "On tap show the route details"                                                                                                            |
 | `[?]`  | Layers | Tappable trail sheet: "Open as GPX" per route, into GPX Details. HuKi-Tiles builds one GPX per route (chained ways + DEM elevation), hosted statically by relation id (hosting TBD). |
 
@@ -254,16 +332,6 @@ Decision: manual prompt + readable `huki.hu/route` link first (Phase 1A PoC → 
 - Favourites record the geocoded name and optional comment
 - Make grouping possible, e.g. "Kedvenc túráim", "Gomba gyűjtő helyek".
 - Add export to GPX option.
-
-### FEATURE: Full offline mode with downloaded Mapbox layers + Hiking layer
-
-Hiking layer https://data2.openstreetmap.hu/ - TuraReteg.sqlitedb
-
-Concerns:
-
-- Can we support full offline for Hungary or region-based, GPX-based, manual user selection?
-- We have multiple vector and raster based tiles - users should select which one they want?
-- How tile servers will allow big chunks of downloads? - only allow for mapbox, or check download policy?
 
 ### FEATURE: Route recording and saving it as GPX file
 
@@ -281,6 +349,8 @@ No "Always" / `ACCESS_BACKGROUND_LOCATION` needed: the user starts the session i
   `FOREGROUND_SERVICE_LOCATION` + `VIBRATE` (install-time), `POST_NOTIFICATIONS` (Android 13+ runtime, service runs even if
   denied). Any vibration pattern possible. Play Console foreground service type declaration (video).
 - Battery: `distanceFilter` ~10–20 m, skip the check when not moving.
+
+### FEATURE: Webcams
 
 ### FEATURE: Route Planner: Wandering mode
 

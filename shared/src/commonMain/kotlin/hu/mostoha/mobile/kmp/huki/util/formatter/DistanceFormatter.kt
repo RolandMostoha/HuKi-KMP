@@ -10,6 +10,7 @@ object DistanceFormatter {
     private const val METERS_IN_KILOMETER = 1000.0
     private const val WHOLE_KILOMETERS_THRESHOLD = 100.0
     private const val ELEVATION_KILOMETERS_THRESHOLD = 10_000
+    private const val WHOLE_SQUARE_KILOMETERS_THRESHOLD = 10.0
 
     /**
      * 1. Distance below a kilometer in meters,
@@ -43,6 +44,19 @@ object DistanceFormatter {
         } else {
             "${formatKilometers(meters / METERS_IN_KILOMETER)} km"
         }
+
+    /**
+     * One decimal below 10 km², e.g. `4.2 km²`, `61 km²`.
+     */
+    fun formatArea(squareKilometers: Double): String {
+        val value = if (squareKilometers >= WHOLE_SQUARE_KILOMETERS_THRESHOLD) {
+            squareKilometers.roundToInt().toString()
+        } else {
+            val rounded = round(squareKilometers * 10) / 10
+            if (rounded % 1.0 == 0.0) rounded.roundToInt().toString() else rounded.toString()
+        }
+        return "$value km²"
+    }
 
     private fun formatKilometers(kilometers: Double): String {
         if (kilometers >= WHOLE_KILOMETERS_THRESHOLD) {

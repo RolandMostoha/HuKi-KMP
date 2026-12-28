@@ -11,6 +11,7 @@ struct SettingsView: View {
 
     @StateObject private var holder = ViewModelHolder(KoinViewModelProvider.shared.getSettingsViewModel)
     private var viewModel: SettingsViewModel { holder.viewModel }
+    @State private var showClearMapCacheConfirm = false
     @Environment(\.dismiss) private var dismiss
 
     private let strings = Strings()
@@ -79,6 +80,33 @@ struct SettingsView: View {
                         onToggle: { viewModel.onEvent(event: SettingsUiEventsGpxSlopeColorsToggled(visible: $0)) }
                     )
                 }
+                Section(strings.get(id: SharedRes.strings().settings_section_storage)) {
+                    SettingsActionRow(
+                        title: strings.get(id: SharedRes.strings().settings_clear_map_cache_title),
+                        description: strings.get(id: SharedRes.strings().settings_clear_map_cache_description),
+                        systemImage: "eraser",
+                        role: .destructive,
+                        testTag: TestTags.shared.SETTINGS_CLEAR_MAP_CACHE_ROW,
+                        onClick: { viewModel.onEvent(event: SettingsUiEventsClearMapCacheClicked.shared) }
+                    )
+                }
+            }
+            .alert(
+                strings.get(id: SharedRes.strings().settings_clear_map_cache_dialog_title),
+                isPresented: $showClearMapCacheConfirm
+            ) {
+                Button(strings.get(id: SharedRes.strings().settings_clear_map_cache_confirm), role: .destructive) {
+                    viewModel.onEvent(event: SettingsUiEventsClearMapCacheConfirmed.shared)
+                }
+                .accessibilityIdentifier(TestTags.shared.SETTINGS_CLEAR_MAP_CACHE_CONFIRM_BUTTON)
+                Button(strings.get(id: SharedRes.strings().gpx_collection_delete_dialog_cancel), role: .cancel) {
+                    viewModel.onEvent(event: SettingsUiEventsClearMapCacheDismissed.shared)
+                }
+            } message: {
+                Text(strings.get(id: SharedRes.strings().settings_clear_map_cache_dialog_message))
+            }
+            .onChange(of: uiState.isClearMapCachePending) { _, newValue in
+                showClearMapCacheConfirm = newValue
             }
             .accessibilityIdentifier(TestTags.shared.SETTINGS_SCREEN_ROOT)
             .navigationTitle(strings.get(id: SharedRes.strings().settings_title))

@@ -36,7 +36,7 @@ extension MainView {
                     )
                 }
                 .navigationDestination(for: QuickGuideRoute.self) { _ in
-                    QuickGuideView(onGpxGuideClicked: { menuSheet.path.append(GpxGuideRoute.gpxGuide) })
+                    QuickGuideView()
                 }
                 .navigationDestination(for: GpxGuideRoute.self) { _ in
                     GpxGuideView()
@@ -53,9 +53,33 @@ extension MainView {
                 .navigationDestination(for: SupportRoute.self) { _ in
                     SupportView()
                 }
+                .navigationDestination(for: OfflineAreasRoute.self) { _ in
+                    menuSheetOfflineAreas
+                }
         }
         .frame(idealWidth: Dimens.menuSheetSize.width, idealHeight: Dimens.menuSheetSize.height)
         .presentationSizing(.form.fitted(horizontal: true, vertical: true))
+    }
+
+    private var menuSheetOfflineAreas: some View {
+        OfflineAreasView(
+            onOpenArea: { uri in
+                closeMenuSheet { viewModel.onEvent(event: GpxUiEventsGpxOfflineAreaOpened(uri: uri)) }
+            },
+            onOpenManualArea: { name, sourceReference in
+                closeMenuSheet {
+                    viewModel.onEvent(event: OfflineAreaUiEventsManualOfflineAreaOpened(
+                        name: name,
+                        sourceReference: sourceReference
+                    ))
+                }
+            },
+            onDrawArea: {
+                closeMenuSheet {
+                    viewModel.onEvent(event: OfflineAreaUiEventsOfflineAreaDrawClicked.shared)
+                }
+            }
+        )
     }
 
     func onMenuSheetDismissed() {
@@ -75,6 +99,7 @@ extension MainView {
             },
             onDiscoverClicked: { closeMenuSheet { viewModel.onEvent(event: MainUiEventsDiscoverClicked.shared) } },
             onGpxCollectionClicked: { closeMenuSheet { openList(.gpxCollection) } },
+            onOfflineAreasClicked: { menuSheet.path.append(OfflineAreasRoute.offlineAreas) },
             onGpxGuideClicked: { menuSheet.path.append(GpxGuideRoute.gpxGuide) },
             onTrailSymbolsGuideClicked: { menuSheet.path.append(TrailSymbolsGuideRoute.trailSymbolsGuide) },
             onQuickGuideClicked: { menuSheet.path.append(QuickGuideRoute.quickGuide) },

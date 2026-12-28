@@ -83,8 +83,8 @@ enable_demo_mode
 if [ "$SCENE_THEME" = "dark" ]; then adb_s shell cmd uimode night yes; else adb_s shell cmd uimode night no; fi
 adb_s shell pm grant "$PACKAGE" android.permission.ACCESS_FINE_LOCATION
 adb_s shell pm grant "$PACKAGE" android.permission.ACCESS_COARSE_LOCATION
-# geo fix takes longitude first
-fix_location() { adb_s emu geo fix "${SCENE_LOCATION#*,}" "${SCENE_LOCATION%,*}" >/dev/null; }
+# geo fix takes longitude first, the altitude is optional
+fix_location() { adb_s emu geo fix "${SCENE_LOCATION#*,}" "${SCENE_LOCATION%,*}" ${SCENE_ALTITUDE:+"$SCENE_ALTITUDE"} >/dev/null; }
 # The app takes the last known location first: a previous scene's location would still be it
 scene_latitude="$(printf '%.3f' "${SCENE_LOCATION%,*}")"
 for attempt in 1 2 3 4 5 6 7 8 9 10; do

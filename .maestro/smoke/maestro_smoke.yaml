@@ -336,6 +336,10 @@ appId: ${APP_ID}
 - tapOn: "Menu"
 
 # Place History screen
+- scrollUntilVisible:
+    element:
+      id: MENU_ROW_PLACE_HISTORY
+    direction: DOWN
 - tapOn:
     id: MENU_ROW_PLACE_HISTORY
 - extendedWaitUntil:

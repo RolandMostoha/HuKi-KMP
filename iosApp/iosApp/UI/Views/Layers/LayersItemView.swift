@@ -9,6 +9,8 @@ struct LayersItemView: View {
     var showsCheckmark = false
     /// Shows a remove badge on the thumbnail's bottom-left corner when set.
     var remove: RemoveAction?
+    /// Set on the item button only: on the whole view it would overwrite the remove badge's own identifier.
+    let testTag: String
     let onClick: () -> Void
 
     struct RemoveAction {
@@ -89,6 +91,7 @@ struct LayersItemView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier(testTag)
     }
 
     private var providerPill: some View {
@@ -121,6 +124,7 @@ struct LayersItemView: View {
             image: SharedRes.images().ic_layers_hiking.toUIImage()!,
             selected: true,
             showsCheckmark: true,
+            testTag: TestTags.shared.LAYERS_ITEM_HIKING,
             onClick: {}
         )
         LayersItemView(
@@ -128,6 +132,7 @@ struct LayersItemView: View {
             provider: "Mapbox",
             image: SharedRes.images().ic_layers_satellite.toUIImage()!,
             selected: true,
+            testTag: TestTags.shared.layersBaseLayerItem(baseLayer: BaseLayer.satellite.name),
             onClick: {}
         )
         LayersItemView(
@@ -137,6 +142,7 @@ struct LayersItemView: View {
             selected: true,
             showsCheckmark: true,
             remove: .init(accessibilityLabel: "Close GPX", action: {}),
+            testTag: TestTags.shared.LAYERS_ITEM_GPX,
             onClick: {}
         )
     }

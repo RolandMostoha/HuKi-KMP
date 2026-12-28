@@ -40,7 +40,9 @@ import hu.mostoha.mobile.kmp.huki.repository.DestinationRepository
 import hu.mostoha.mobile.kmp.huki.repository.FakeLandscapeRepository
 import hu.mostoha.mobile.kmp.huki.repository.FakeLocationLinkResolver
 import hu.mostoha.mobile.kmp.huki.repository.FakeOktRepository
+import hu.mostoha.mobile.kmp.huki.repository.FakeStoredTileIndex
 import hu.mostoha.mobile.kmp.huki.repository.FakeSupporterRepository
+import hu.mostoha.mobile.kmp.huki.repository.FakeUnfinishedOfflineDownloads
 import hu.mostoha.mobile.kmp.huki.repository.GeocodingRepository
 import hu.mostoha.mobile.kmp.huki.repository.GpxRepository
 import hu.mostoha.mobile.kmp.huki.repository.PlaceHistoryRepository
@@ -138,6 +140,8 @@ class MainViewModelSessionTest {
             incomingLinkStore = incomingLinkStore,
             locationLinkResolver = locationLinkResolver,
             supporterRepository = FakeSupporterRepository(),
+            storedTileIndex = FakeStoredTileIndex(),
+            unfinishedOfflineDownloads = FakeUnfinishedOfflineDownloads(),
             analyticsService = analyticsService,
             crashlyticsService = crashlyticsService,
             defaultDispatcher = testDispatcher,
@@ -452,6 +456,29 @@ class MainViewModelSessionTest {
             restored.uiState.value.myLocationState.myLocationStatus shouldBe MyLocationStatus.Default
             restored.emittedMapEffects() shouldBe listOf(
                 MapUiEffects.UpdateCamera(target = scene.bounds, bearing = 0.0, pitch = 0.0, animated = false),
+            )
+        }
+    }
+
+    @Test
+    fun `Given the offline maps screenshot scene - When the map reports its layout - Then the drawing opens on its bounds`() {
+        runTest {
+            val scene = ScreenshotScene.OFFLINE_MAPS
+            AppLaunchConfig.screenshotScene = scene
+
+            val viewModel = createViewModel()
+            viewModel.onEvent(MainUiEvents.MapLayoutChanged(usesSidePanel = false))
+            advanceUntilIdle()
+
+            viewModel.uiState.value.sheet shouldBe Sheet.OfflineAreaDraw(name = null)
+            viewModel.emittedMapEffects() shouldBe listOf(
+                MapUiEffects.UpdateCamera(
+                    target = scene.bounds,
+                    bearing = 0.0,
+                    pitch = 0.0,
+                    contentPadding = scene.cameraPadding,
+                    animated = false,
+                ),
             )
         }
     }

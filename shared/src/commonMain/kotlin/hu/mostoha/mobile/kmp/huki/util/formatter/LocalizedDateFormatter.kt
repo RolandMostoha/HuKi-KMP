@@ -7,4 +7,9 @@ import kotlinx.datetime.LocalDate
  */
 expect class LocalizedDateFormatter() {
     fun formatMonthYear(date: LocalDate): String
+
+    /**
+     * The locale's numeric date with a four-digit year, e.g. "12/10/2026" / "2026. 12. 10.".
+     */
+    fun formatNumericDate(date: LocalDate): String
 }

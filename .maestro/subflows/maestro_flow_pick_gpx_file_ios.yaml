@@ -1,0 +1,41 @@
+appId: ${APP_ID}
+---
+# Reusable subflow (NOT an e2e test), iOS only: picks the test GPX file in the open Files picker.
+# The picker is a separate process and can be slow
+- extendedWaitUntil:
+    visible: "Browse"
+    timeout: 15000
+- runFlow:
+    when:
+      visible:
+        id: "gpx_test_with_comments, gpx"
+    commands:
+      - tapOn:
+          id: "gpx_test_with_comments, gpx"
+      - waitForAnimationToEnd
+# The picker reopens where it was left, and its folders don't open by a Maestro tap: search finds the file from anywhere.
+# The results are missing from the view hierarchy, so they are tapped by position. Files of an earlier install stay
+# listed but don't open, so the next result is tapped while the picker is still open.
+- runFlow:
+    when:
+      visible: "Browse"
+    commands:
+      - tapOn: "Browse"
+      - tapOn: "Search"
+      - inputText: "gpx_test_with_comments"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - tapOn:
+          point: "17%,31%"
+      - runFlow:
+          when:
+            visible: "Cancel"
+          commands:
+            - tapOn:
+                point: "50%,31%"
+      - runFlow:
+          when:
+            visible: "Cancel"
+          commands:
+            - tapOn:
+                point: "83%,31%"

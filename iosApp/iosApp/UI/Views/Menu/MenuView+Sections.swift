@@ -58,6 +58,16 @@ extension MenuView {
             )
             divider
             MenuItemView(
+                icon: tintedSymbol("arrow.down.circle.fill", color: onPrimary),
+                title: strings.get(id: SharedRes.strings().menu_item_offline_areas),
+                description: strings.get(id: SharedRes.strings().menu_item_offline_areas_description),
+                iconBackgroundColor: primary,
+                accessibilityLabel: strings.get(id: SharedRes.strings().menu_a11y_open_offline_areas),
+                testTag: TestTags.shared.MENU_ROW_OFFLINE_AREAS,
+                action: { viewModel.onEvent(event: MenuUiEventsOfflineAreasClicked.shared) }
+            )
+            divider
+            MenuItemView(
                 icon: tintedSymbol("clock.arrow.circlepath", color: onPrimary),
                 title: strings.get(id: SharedRes.strings().menu_item_place_history),
                 description: strings.get(id: SharedRes.strings().menu_item_place_history_description),

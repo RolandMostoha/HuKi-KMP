@@ -17,6 +17,23 @@ appId: ${APP_ID}
       id: MAP_MAPBOX
     timeout: 10000
 
+# iOS restores the session after a swipe-away, so a GPX left open by a previous test hides the Layers button
+- runFlow:
+    when:
+      visible:
+        id: GPX_DETAILS_CLOSE_BUTTON
+    commands:
+      - tapOn:
+          id: GPX_DETAILS_CLOSE_BUTTON
+# The restored session can have the location mode off too
+- runFlow:
+    when:
+      platform: iOS
+      notVisible: "My location - Following"
+    commands:
+      - tapOn:
+          id: MAIN_FAB_MY_LOCATION_BUTTON
+
 # Granted at launch -> Following, SearchBar visible
 - assertVisible: "My location - Following"
 - assertVisible:
@@ -52,25 +69,7 @@ appId: ${APP_ID}
 - runFlow:
     when:
       platform: iOS
-    commands:
-      - runFlow:
-          when:
-            notVisible:
-              id: "BackButton"
-          commands:
-            - extendedWaitUntil:
-                visible: "Browse"
-                timeout: 5000
-            - tapOn: "Browse"
-            - tapOn:
-                id: "gpx_test_with_comments, gpx"
-      - runFlow:
-          when:
-            visible:
-              id: "BackButton"
-          commands:
-            - tapOn:
-                id: "gpx_test_with_comments, gpx"
+    file: subflows/maestro_flow_pick_gpx_file_ios.yaml
 
 # GPX Details sheet shown -> SearchBar hidden
 - extendedWaitUntil:

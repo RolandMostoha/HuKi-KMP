@@ -22,15 +22,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetScaffold
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberStandardBottomSheetState
@@ -50,11 +45,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
@@ -69,13 +63,16 @@ import hu.mostoha.mobile.kmp.huki.features.main.MainUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.MainUiState
 import hu.mostoha.mobile.kmp.huki.features.main.MainViewModel
 import hu.mostoha.mobile.kmp.huki.features.main.MapScaleUiEvents
+import hu.mostoha.mobile.kmp.huki.features.main.OfflineAreaUiEvents
 import hu.mostoha.mobile.kmp.huki.features.main.OktUiEvents
 import hu.mostoha.mobile.kmp.huki.features.map.MapUiEffects
+import hu.mostoha.mobile.kmp.huki.features.map.MapUiState
 import hu.mostoha.mobile.kmp.huki.features.routeplanner.RoutePlannerUiEffects
 import hu.mostoha.mobile.kmp.huki.features.routeplanner.RoutePlannerUiEvents
 import hu.mostoha.mobile.kmp.huki.model.analytics.GpxSource
 import hu.mostoha.mobile.kmp.huki.model.analytics.SearchSection
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxMapsNavigationType
+import hu.mostoha.mobile.kmp.huki.model.domain.OfflineAreaHighlight
 import hu.mostoha.mobile.kmp.huki.model.domain.OsmType
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerHint
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerMode
@@ -86,6 +83,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.isModal
 import hu.mostoha.mobile.kmp.huki.model.domain.isStandard
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
+import hu.mostoha.mobile.kmp.huki.ui.components.HuKiAlertDialog
 import hu.mostoha.mobile.kmp.huki.ui.components.MapSidePanel
 import hu.mostoha.mobile.kmp.huki.ui.components.NavigationBarContrastEffect
 import hu.mostoha.mobile.kmp.huki.ui.components.ShowOnLockScreenEffect
@@ -99,7 +97,10 @@ import hu.mostoha.mobile.kmp.huki.ui.features.landscapes.LandscapesSheetHeights
 import hu.mostoha.mobile.kmp.huki.ui.features.landscapes.rememberLandscapesSheetHeights
 import hu.mostoha.mobile.kmp.huki.ui.features.layers.LayersBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.map.MapContent
+import hu.mostoha.mobile.kmp.huki.ui.features.map.MapZoomOutRequests
 import hu.mostoha.mobile.kmp.huki.ui.features.maplabelscale.MapLabelScaleBottomSheet
+import hu.mostoha.mobile.kmp.huki.ui.features.offlineareadraw.OfflineAreaDrawOverlay
+import hu.mostoha.mobile.kmp.huki.ui.features.offlinedownload.OfflineDownloadBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.okt.OktBottomSheet
 import hu.mostoha.mobile.kmp.huki.ui.features.okt.rememberOktSheetHeight
 import hu.mostoha.mobile.kmp.huki.ui.features.placedetails.PlaceDetailsBottomSheet
@@ -118,13 +119,18 @@ import hu.mostoha.mobile.kmp.huki.util.navigateToDirections
 import hu.mostoha.mobile.kmp.huki.util.openUrl
 import hu.mostoha.mobile.kmp.huki.util.rememberIsNearlyExpanded
 import hu.mostoha.mobile.kmp.huki.util.shareGpxFile
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Duration.Companion.milliseconds
 
+private val SHEET_SETTLE_DEBOUNCE = 100.milliseconds
 @Composable
 fun MainScreen(
     onMenuClicked: () -> Unit,
@@ -134,10 +140,17 @@ fun MainScreen(
     onPlaceHistoryClicked: () -> Unit,
     onDestinationsClicked: () -> Unit,
     onGpxGuideClicked: () -> Unit,
+    onOfflineAreasClicked: () -> Unit,
     openGpxUri: String? = null,
     onOpenGpxConsumed: () -> Unit = {},
     replanGpxUri: String? = null,
     onReplanGpxConsumed: () -> Unit = {},
+    openOfflineAreaGpxUri: String? = null,
+    onOpenOfflineAreaConsumed: () -> Unit = {},
+    openManualOfflineArea: Pair<String, String>? = null,
+    onOpenManualOfflineAreaConsumed: () -> Unit = {},
+    openOfflineAreaDraw: Boolean = false,
+    onOpenOfflineAreaDrawConsumed: () -> Unit = {},
     openPlace: Pair<OsmType, String>? = null,
     onOpenPlaceConsumed: () -> Unit = {},
     openDestinationId: String? = null,
@@ -177,6 +190,13 @@ fun MainScreen(
         }
     }
 
+    LaunchedEffect(openOfflineAreaGpxUri) {
+        openOfflineAreaGpxUri?.let {
+            viewModel.onEvent(GpxUiEvents.GpxOfflineAreaOpened(it))
+            onOpenOfflineAreaConsumed()
+        }
+    }
+
     LaunchedEffect(openPlace) {
         openPlace?.let { (osmType, osmId) ->
             viewModel.onEvent(MainUiEvents.HistoryPlaceSelected(osmType, osmId))
@@ -198,6 +218,18 @@ fun MainScreen(
         }
     }
 
+    LaunchedEffect(openManualOfflineArea) {
+        openManualOfflineArea?.let { (name, reference) ->
+            viewModel.onEvent(OfflineAreaUiEvents.ManualOfflineAreaOpened(name, reference))
+            onOpenManualOfflineAreaConsumed()
+        }
+    }
+    LaunchedEffect(openOfflineAreaDraw) {
+        if (openOfflineAreaDraw) {
+            viewModel.onEvent(OfflineAreaUiEvents.OfflineAreaDrawClicked)
+            onOpenOfflineAreaDrawConsumed()
+        }
+    }
     LaunchedEffect(openRoutePlanner) {
         if (openRoutePlanner) {
             viewModel.onEvent(MainUiEvents.RoutePlannerClicked)
@@ -244,6 +276,7 @@ fun MainScreen(
         onPlaceHistoryClicked = onPlaceHistoryClicked,
         onDestinationsClicked = onDestinationsClicked,
         onGpxGuideClicked = onGpxGuideClicked,
+        onOfflineAreasClicked = onOfflineAreasClicked,
         openPanelList = openPanelList,
         onOpenPanelListConsumed = onOpenPanelListConsumed,
     )
@@ -262,6 +295,7 @@ private fun MainContent(
     onPlaceHistoryClicked: () -> Unit,
     onDestinationsClicked: () -> Unit,
     onGpxGuideClicked: () -> Unit,
+    onOfflineAreasClicked: () -> Unit,
     openPanelList: SidePanelList? = null,
     onOpenPanelListConsumed: () -> Unit = {},
 ) {
@@ -276,6 +310,7 @@ private fun MainContent(
     val standardSheetScaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = standardSheetState)
     var showModalBottomSheet by remember { mutableStateOf(false) }
     var gpxSheetPeekHeight by remember { mutableStateOf(300.dp) }
+    var placeDetailsSheetPeekHeight by remember { mutableStateOf(300.dp) }
     var routePlannerPeekHeight by remember { mutableStateOf(Dimens.RoutePlannerPeekHeight) }
     var routePlannerExpandedHeight by remember { mutableStateOf(Dimens.RoutePlannerPeekHeight) }
     var routePlannerMapEvent by remember { mutableStateOf<RoutePlannerMapEvent?>(null) }
@@ -284,6 +319,10 @@ private fun MainContent(
     val usesSidePanel = usesSidePanel()
     val currentUsesSidePanel by rememberUpdatedState(usesSidePanel)
     val panelSheet = uiState.sheet?.takeIf { usesSidePanel && it.isStandard() }
+    val offlineAreaHighlight = uiState.sheet.offlineAreaHighlight()
+    var offlineDownloadSheetHeight by remember { mutableStateOf<Dp?>(null) }
+    var offlineAreaDrawPanelHeight by remember { mutableStateOf<Dp?>(null) }
+    val mapZoomOutRequests = remember { MapZoomOutRequests() }
     val panelLists = rememberSidePanelListController(
         usesSidePanel = usesSidePanel,
         sheet = uiState.sheet,
@@ -344,6 +383,7 @@ private fun MainContent(
         onNavigateToDestinations = openDestinations,
         onNavigateToGpxGuide = onGpxGuideClicked,
         onNavigateToGpxCollection = openGpxCollection,
+        onNavigateToOfflineAreas = onOfflineAreasClicked,
         onRoutePlannerEvent = { event ->
             routePlannerMapEvent = RoutePlannerMapEvent(id = (routePlannerMapEvent?.id ?: 0L) + 1, event = event)
         },
@@ -351,7 +391,11 @@ private fun MainContent(
 
     BottomSheetScaffold(
         scaffoldState = standardSheetScaffoldState,
-        sheetPeekHeight = sheetPeekHeight(sheet = uiState.sheet, gpxPeekHeight = gpxSheetPeekHeight),
+        sheetPeekHeight = sheetPeekHeight(
+            sheet = uiState.sheet,
+            gpxPeekHeight = gpxSheetPeekHeight,
+            placeDetailsPeekHeight = placeDetailsSheetPeekHeight,
+        ),
         sheetDragHandle = null,
         sheetSwipeEnabled = true,
         sheetContainerColor = Color.Transparent,
@@ -366,6 +410,7 @@ private fun MainContent(
                 onDestinationsClicked = openDestinations,
                 onLocationIqClicked = onLocationIqClicked,
                 onGpxPeekHeightMeasured = { gpxSheetPeekHeight = it },
+                onPlaceDetailsPeekHeightMeasured = { placeDetailsSheetPeekHeight = it },
                 oktSheetHeight = oktSheetHeight,
                 landscapesSheetHeights = landscapesSheetHeights,
             )
@@ -387,6 +432,7 @@ private fun MainContent(
                 mapUiState = uiState.mapUiState,
                 mapUiEffects = mapUiEffects,
                 onEvent = onEvent,
+                zoomOutRequests = mapZoomOutRequests,
                 altitude = uiState.myLocationState.altitude,
                 routePlannerBottomInset = routePlannerMapInset(
                     sheet = uiState.sheet.takeUnless { usesSidePanel },
@@ -401,7 +447,19 @@ private fun MainContent(
                 } else {
                     oktSheetHeight
                 },
+                offlineDownloadSheetHeight = offlineSheetHeight(
+                    uiState.sheet,
+                    offlineDownloadSheetHeight,
+                    offlineAreaDrawPanelHeight,
+                ),
                 sidePanelInset = if (usesSidePanel) sidePanelMapInset() else 0.dp,
+                offlineAreaHighlight = offlineAreaHighlight,
+            )
+            SettledModalSheetHeightEffect(
+                sheetState = modalSheetState,
+                isShown = uiState.sheet is Sheet.OfflineDownload,
+                containerHeight = maxHeight,
+                onHeightChange = { offlineDownloadSheetHeight = it },
             )
             FloatingActionContainer(
                 mainUiState = uiState,
@@ -457,6 +515,14 @@ private fun MainContent(
                     onSupportClicked()
                 },
             )
+            OfflineAreaDrawLayer(
+                sheet = uiState.sheet as? Sheet.OfflineAreaDraw,
+                mapUiState = uiState.mapUiState,
+                onPanelHeightChange = { offlineAreaDrawPanelHeight = it },
+                onEvent = onEvent,
+                onZoomOut = mapZoomOutRequests::zoomOut,
+                onOfflineAreasClicked = onOfflineAreasClicked,
+            )
             MainSidePanelLayer(
                 uiState = uiState,
                 sheet = panelSheet?.takeUnless { it is Sheet.RoutePlanner },
@@ -478,45 +544,60 @@ private fun MainContent(
                 onMinimizedHeightMeasured = { routePlannerPeekHeight = it },
                 onExpandedHeightMeasured = { routePlannerExpandedHeight = it },
             )
+            UnfinishedDownloadsBannerLayer(
+                banner = uiState.unfinishedDownloads,
+                usesSidePanel = usesSidePanel,
+                onEvent = onEvent,
+            )
             if (showModalBottomSheet) {
                 MainModalBottomSheet(
                     uiState = uiState,
                     sheetState = modalSheetState,
                     onEvent = onEvent,
+                    onOfflineAreasClicked = onOfflineAreasClicked,
                 )
             }
             uiState.alert?.let { alert ->
-                AlertDialog(
-                    onDismissRequest = {
-                        onEvent(MainUiEvents.AlertDismissed)
-                    },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                onEvent(MainUiEvents.AlertDismissed)
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
-                            ),
-                        ) {
-                            Text(text = mokoString(SharedRes.strings.alert_ok))
-                        }
-                    },
-                    title = {
-                        Text(
-                            text = mokoString(alert.title),
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold,
-                            ),
-                        )
-                    },
-                    text = {
-                        Text(text = mokoString(alert.message))
-                    },
+                HuKiAlertDialog(
+                    title = mokoString(alert.title),
+                    message = mokoString(alert.message),
+                    confirmText = mokoString(SharedRes.strings.alert_ok),
+                    isDestructive = false,
+                    onConfirm = { onEvent(MainUiEvents.AlertDismissed) },
+                    onDismiss = { onEvent(MainUiEvents.AlertDismissed) },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun OfflineAreaDrawLayer(
+    sheet: Sheet.OfflineAreaDraw?,
+    mapUiState: MapUiState,
+    onPanelHeightChange: (Dp?) -> Unit,
+    onEvent: (MainUiEvents) -> Unit,
+    onZoomOut: (Double) -> Unit,
+    onOfflineAreasClicked: () -> Unit,
+) {
+    // Kept through the exit animation, after the sheet is gone
+    var shownSheet by remember { mutableStateOf(sheet) }
+    if (sheet != null) shownSheet = sheet
+    AnimatedVisibility(visible = sheet != null, enter = fadeIn(), exit = fadeOut()) {
+        shownSheet?.let { drawSheet ->
+            OfflineAreaDrawOverlay(
+                sheet = drawSheet,
+                mapUiState = mapUiState,
+                onPanelHeightChange = onPanelHeightChange,
+                onDownloadStarted = { onEvent(OfflineAreaUiEvents.OfflineAreaDrawDownloadStarted(it)) },
+                onLayoutChanged = { onEvent(OfflineAreaUiEvents.OfflineAreaDrawLayoutChanged) },
+                onClose = { onEvent(OfflineAreaUiEvents.OfflineAreaDrawClosed) },
+                onZoomOut = onZoomOut,
+                onManageAreasClick = {
+                    onEvent(OfflineAreaUiEvents.OfflineAreaDrawClosed)
+                    onOfflineAreasClicked()
+                },
+            )
         }
     }
 }
@@ -551,11 +632,52 @@ private fun SheetSwipeDismissEffect(
     }
 }
 
-private fun Sheet.isPeeking(): Boolean = this is Sheet.Gpx
+private fun Sheet.isPeeking(): Boolean = this is Sheet.Gpx || this is Sheet.PlaceDetails
 
-private fun sheetPeekHeight(sheet: Sheet?, gpxPeekHeight: Dp): Dp =
+/**
+ * The modal sheet's visible height once it settles, from its top edge: its content also measures the inset below the
+ * screen edge. Null while it is hidden or opening, so the camera waits for it.
+ */
+@OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
+@Composable
+private fun SettledModalSheetHeightEffect(
+    sheetState: SheetState,
+    isShown: Boolean,
+    containerHeight: Dp,
+    onHeightChange: (Dp?) -> Unit,
+) {
+    val density = LocalDensity.current
+    val currentOnHeightChange by rememberUpdatedState(onHeightChange)
+    LaunchedEffect(isShown, containerHeight) {
+        currentOnHeightChange(null)
+        if (!isShown) return@LaunchedEffect
+        snapshotFlow {
+            runCatching { sheetState.requireOffset() }.getOrNull()
+                ?.takeIf { sheetState.currentValue == SheetValue.Expanded }
+        }
+            .filterNotNull()
+            .debounce(SHEET_SETTLE_DEBOUNCE)
+            .collect { offset -> currentOnHeightChange(containerHeight - with(density) { offset.toDp() }) }
+    }
+}
+
+private fun Sheet?.offlineAreaHighlight(): OfflineAreaHighlight? =
+    when (this) {
+        is Sheet.OfflineDownload -> highlight
+        is Sheet.OfflineAreaDraw -> highlight
+        else -> null
+    }
+
+/**
+ * The offline sheet the camera leaves room for: the drawing's panel or the download sheet.
+ */
+private fun offlineSheetHeight(sheet: Sheet?, downloadSheetHeight: Dp?, drawPanelHeight: Dp?): Dp? =
+    if (sheet is Sheet.OfflineAreaDraw) drawPanelHeight else downloadSheetHeight
+
+private fun sheetPeekHeight(sheet: Sheet?, gpxPeekHeight: Dp, placeDetailsPeekHeight: Dp): Dp =
     when (sheet) {
         is Sheet.Gpx -> gpxPeekHeight
+        is Sheet.PlaceDetails -> placeDetailsPeekHeight
         else -> 0.dp
     }
 
@@ -633,6 +755,7 @@ private fun MainSidePanelLayer(
             onDestinationsClicked = { panelLists.open(SidePanelList.DESTINATIONS) },
             onLocationIqClicked = onLocationIqClicked,
             onGpxPeekHeightMeasured = {},
+            onPlaceDetailsPeekHeightMeasured = {},
             oktSheetHeight = maxHeight,
             landscapesSheetHeights = LandscapesSheetHeights(
                 collapsed = maxHeight,
@@ -852,6 +975,7 @@ private fun MainStandardBottomSheet(
     onDestinationsClicked: () -> Unit,
     onLocationIqClicked: () -> Unit,
     onGpxPeekHeightMeasured: (Dp) -> Unit,
+    onPlaceDetailsPeekHeightMeasured: (Dp) -> Unit,
     oktSheetHeight: Dp,
     landscapesSheetHeights: LandscapesSheetHeights,
 ) {
@@ -887,6 +1011,7 @@ private fun MainStandardBottomSheet(
                 onReverseDirectionClick = {
                     onEvent(GpxUiEvents.GpxDirectionReversed)
                 },
+                onOfflineDownloadClick = { hideThen(GpxUiEvents.GpxOfflineDownloadClicked) },
                 onCloseClick = { hideThen(GpxUiEvents.GpxCloseClicked) },
                 onCollapsedHeightMeasured = onGpxPeekHeightMeasured,
             )
@@ -930,7 +1055,11 @@ private fun MainStandardBottomSheet(
                     onMapsNavigationClick = {
                         onEvent(MainUiEvents.PlaceDetailsMapsNavigationClicked)
                     },
+                    onOfflineAreaClick = {
+                        onEvent(OfflineAreaUiEvents.PlaceDetailsOfflineAreaClicked)
+                    },
                     onCloseClick = { hideThen(MainUiEvents.PlaceDetailsCloseClicked) },
+                    onCollapsedHeightMeasured = onPlaceDetailsPeekHeightMeasured,
                 )
             }
         }
@@ -986,6 +1115,7 @@ private fun MainUiEffectHandler(
     onNavigateToDestinations: () -> Unit,
     onNavigateToGpxGuide: () -> Unit,
     onNavigateToGpxCollection: () -> Unit,
+    onNavigateToOfflineAreas: () -> Unit,
     onRoutePlannerEvent: (RoutePlannerUiEvents) -> Unit,
 ) {
     val context = LocalContext.current
@@ -1007,6 +1137,7 @@ private fun MainUiEffectHandler(
                 MainUiEffects.NavigateToDestinations -> onNavigateToDestinations()
                 MainUiEffects.NavigateToGpxGuide -> onNavigateToGpxGuide()
                 MainUiEffects.NavigateToGpxCollection -> onNavigateToGpxCollection()
+                MainUiEffects.NavigateToOfflineAreas -> onNavigateToOfflineAreas()
             }
         }
     }
@@ -1014,7 +1145,12 @@ private fun MainUiEffectHandler(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MainModalBottomSheet(uiState: MainUiState, sheetState: SheetState, onEvent: (MainUiEvents) -> Unit) {
+private fun MainModalBottomSheet(
+    uiState: MainUiState,
+    sheetState: SheetState,
+    onEvent: (MainUiEvents) -> Unit,
+    onOfflineAreasClicked: () -> Unit,
+) {
     val coroutineScope = rememberCoroutineScope()
     // A close button removes the sheet from composition without animating, unless it is hidden first
     val dismissSheet: () -> Unit = {
@@ -1081,6 +1217,18 @@ private fun MainModalBottomSheet(uiState: MainUiState, sheetState: SheetState, o
                 onDismissRequest = dismissSheet,
             )
         }
+        is Sheet.OfflineDownload -> {
+            OfflineDownloadBottomSheet(
+                source = sheet.source,
+                mapUiState = uiState.mapUiState,
+                sheetState = sheetState,
+                onDismiss = dismissSheet,
+                onManageAreasClick = {
+                    dismissSheet()
+                    onOfflineAreasClicked()
+                },
+            )
+        }
         Sheet.MapLabelScale -> {
             MapLabelScaleBottomSheet(
                 sheetState = sheetState,
@@ -1122,6 +1270,7 @@ private fun MainContentPreview() {
             onPlaceHistoryClicked = {},
             onDestinationsClicked = {},
             onGpxGuideClicked = {},
+            onOfflineAreasClicked = {},
         )
     }
 }
@@ -1142,6 +1291,7 @@ private fun MainContentLoadingPreview() {
             onPlaceHistoryClicked = {},
             onDestinationsClicked = {},
             onGpxGuideClicked = {},
+            onOfflineAreasClicked = {},
         )
     }
 }

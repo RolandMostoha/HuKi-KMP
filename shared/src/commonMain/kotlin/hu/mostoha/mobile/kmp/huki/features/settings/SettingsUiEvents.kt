@@ -13,4 +13,7 @@ sealed interface SettingsUiEvents {
     data class GpxDistancesToggled(val visible: Boolean) : SettingsUiEvents
     data class GpxSlopeColorsToggled(val visible: Boolean) : SettingsUiEvents
     data class ShowOnLockScreenToggled(val enabled: Boolean) : SettingsUiEvents
+    data object ClearMapCacheClicked : SettingsUiEvents
+    data object ClearMapCacheConfirmed : SettingsUiEvents
+    data object ClearMapCacheDismissed : SettingsUiEvents
 }

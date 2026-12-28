@@ -7,8 +7,6 @@ extension MainView {
         switch onEnum(of: sheet) {
         case .search:
             searchSheet()
-        case .layers:
-            layersSheet(uiState: uiState)
         case .gpx:
             gpxSheet(uiState: uiState)
         case .placeDetails:
@@ -20,16 +18,33 @@ extension MainView {
                 mode: routePlanner.mode,
                 sheetId: sheet.id
             )
-        case .whatsNew(let sheet):
-            whatsNewSheet(whatsNew: sheet.whatsNew, supporterAnimal: uiState.supporterAnimal)
-        case .discover:
-            discoverSheet()
         case .okt:
             oktSheet(uiState: uiState)
         case .landscapes:
             landscapesSheet(uiState: uiState)
         case .mapLabelScale, .hikingLayerSettings, .hikingTrails:
             layerSheet(for: sheet, uiState: uiState)
+        case .layers, .whatsNew, .discover, .offlineDownload:
+            modalSheetContent(for: sheet, uiState: uiState)
+        case .offlineAreaDraw:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func modalSheetContent(for sheet: Sheet, uiState: MainUiState) -> some View {
+        switch onEnum(of: sheet) {
+        case .layers:
+            layersSheet(uiState: uiState)
+        case .whatsNew(let sheet):
+            whatsNewSheet(whatsNew: sheet.whatsNew, supporterAnimal: uiState.supporterAnimal)
+        case .discover:
+            discoverSheet()
+        case .offlineDownload(let sheet):
+            offlineDownloadSheet(source: sheet.source, mapUiState: uiState.mapUiState)
+        case .search, .gpx, .placeDetails, .routePlanner, .okt, .landscapes, .mapLabelScale,
+             .hikingLayerSettings, .hikingTrails, .offlineAreaDraw:
+            EmptyView()
         }
     }
 
@@ -288,6 +303,20 @@ extension MainView {
         }
     }
 
+    func offlineDownloadSheet(source: OfflineDownloadSource, mapUiState: MapUiState) -> some View {
+        OfflineDownloadSheetView(
+            viewModel: offlineDownloadHolder.viewModel,
+            source: source,
+            mapUiState: mapUiState,
+            onHeightChange: { offlineDownloadHeight = $0 },
+            onDismiss: { viewModel.onEvent(event: MainUiEventsSheetDismissed()) },
+            onManageAreas: {
+                viewModel.onEvent(event: MainUiEventsSheetDismissed())
+                navigationPath.append(OfflineAreasRoute.offlineAreas)
+            }
+        )
+    }
+
     @ViewBuilder
     func gpxSheet(uiState: MainUiState) -> some View {
         if let gpxDetails = uiState.mapUiState.gpxDetails {
@@ -313,6 +342,9 @@ extension MainView {
                 onReverseDirectionClick: {
                     viewModel.onEvent(event: GpxUiEventsGpxDirectionReversed())
                 },
+                onOfflineDownloadClick: {
+                    viewModel.onEvent(event: GpxUiEventsGpxOfflineDownloadClicked())
+                },
                 onDismissRequest: {
                     viewModel.onEvent(event: GpxUiEventsGpxCloseClicked())
                 },
@@ -332,68 +364,5 @@ extension MainView {
         } else {
             EmptyView()
         }
-    }
-
-    @ViewBuilder
-    func placeDetailsSheet(uiState: MainUiState) -> some View {
-        if let placeDetails = uiState.mapUiState.placeDetails {
-            PlaceDetailsSheetView(
-                strings: strings,
-                placeDetails: placeDetails,
-                routePlanStopCount: uiState.mapUiState.routeStops.count,
-                onRoutePlanClick: {
-                    viewModel.onEvent(event: MainUiEventsPlaceDetailsRoutePlanClicked())
-                },
-                onMapsNavigationClick: {
-                    viewModel.onEvent(event: MainUiEventsPlaceDetailsMapsNavigationClicked())
-                },
-                onDismissRequest: {
-                    viewModel.onEvent(event: MainUiEventsPlaceDetailsCloseClicked())
-                },
-                onHeightChange: { height in
-                    placeDetailsHeight = height
-                }
-            )
-            .presentationDetents([.height(placeDetailsHeight)])
-            .presentationDragIndicator(.visible)
-            .presentationBackgroundInteraction(.enabled)
-        } else {
-            EmptyView()
-        }
-    }
-
-    // The sheets the map layers open: layer settings and the tapped hiking trails
-    @ViewBuilder
-    private func layerSheet(for sheet: Sheet, uiState: MainUiState) -> some View {
-        switch onEnum(of: sheet) {
-        case .hikingLayerSettings:
-            hikingLayerSettingsSheet(uiState: uiState)
-        case .hikingTrails(let hikingTrails):
-            hikingTrailsSheet(hikingTrails)
-        default:
-            mapLabelScaleSheet(uiState: uiState)
-        }
-    }
-
-    func hikingLayerSettingsSheet(uiState: MainUiState) -> some View {
-        HikingLayerSettingsSheetView(
-            strings: strings,
-            settings: uiState.mapUiState.hikingLayerSettings,
-            onEvent: { event in viewModel.onEvent(event: event) },
-            onBack: { viewModel.onEvent(event: MapScaleUiEventsMapLabelScaleClicked()) },
-            onDismissRequest: { viewModel.onEvent(event: MainUiEventsSheetDismissed()) },
-            isFloating: layoutMode.isWide
-        )
-        .presentationDragIndicator(.hidden)
-    }
-
-    func openMapLabelScaleSheet() {
-        viewModel.onEvent(event: MapScaleUiEventsMapLabelScaleClicked.shared)
-        navigationPath = NavigationPath()
-    }
-
-    func openHikingLayerSettingsSheet() {
-        viewModel.onEvent(event: MapScaleUiEventsHikingLayerSettingsClicked.shared)
-        navigationPath = NavigationPath()
     }
 }

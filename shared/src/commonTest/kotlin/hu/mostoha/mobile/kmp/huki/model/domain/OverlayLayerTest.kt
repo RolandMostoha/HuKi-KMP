@@ -10,7 +10,7 @@ class OverlayLayerTest {
         testCases().forEach { testCase ->
             val actual = ScaledOverlay(
                 tileSize = testCase.overlay.raster?.scaledTileSize(testCase.tileScale),
-                tiles = testCase.overlay.raster?.scaledTiles(testCase.tileScale),
+                tiles = testCase.overlay.raster?.tiles,
                 sourceId = testCase.overlay.sourceId(testCase.tileScale),
             )
 
@@ -32,7 +32,6 @@ class OverlayLayerTest {
 
     companion object {
         private const val FREEMAP_2X = "https://outdoor.tiles.freemap.sk/o/hiking/{z}/{x}/{y}@2x"
-        private const val FREEMAP_4X = "https://outdoor.tiles.freemap.sk/o/hiking/{z}/{x}/{y}@4x"
 
         private fun testCases() =
             listOf(
@@ -44,7 +43,7 @@ class OverlayLayerTest {
                 TestCase(
                     overlay = OverlayLayer.FREEMAP_HIKING,
                     tileScale = MapTileScale.LARGE,
-                    result = ScaledOverlay(tileSize = 512, tiles = listOf(FREEMAP_4X), sourceId = "freemap-hiking-512"),
+                    result = ScaledOverlay(tileSize = 512, tiles = listOf(FREEMAP_2X), sourceId = "freemap-hiking-512"),
                 ),
                 TestCase(
                     overlay = OverlayLayer.TURISTAUTAK,

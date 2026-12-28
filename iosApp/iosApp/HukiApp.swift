@@ -19,7 +19,6 @@ struct HukiApp: App {
 
     init() {
         MapboxOptions.accessToken = Secrets.shared.MAPBOX_ACCESS_TOKEN
-        HttpServiceFactory.setHttpServiceInterceptorForInterceptor(TileHttpInterceptor())
         // Maestro launch arguments
         let args = ProcessInfo.processInfo.arguments
         if let index = args.firstIndex(of: "skipWhatsNew"), index + 1 < args.count {
@@ -46,7 +45,11 @@ struct HukiApp: App {
         doInitKoin(
             analyticsService: IosAnalyticsService(),
             crashlyticsService: IosCrashlyticsService(),
-            billingService: IosBillingService()
+            billingService: IosBillingService(),
+            mapboxOfflineService: IosMapboxOfflineService()
+        )
+        HttpServiceFactory.setHttpServiceInterceptorForInterceptor(
+            TileHttpInterceptor(storedTileIndex: KoinRepositoryProvider.shared.storedTileIndex)
         )
     }
 

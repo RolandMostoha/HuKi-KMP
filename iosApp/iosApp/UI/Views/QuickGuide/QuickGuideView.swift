@@ -6,8 +6,6 @@ enum QuickGuideRoute: Hashable {
 }
 
 struct QuickGuideView: View {
-    let onGpxGuideClicked: () -> Void
-
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @StateObject private var holder = ViewModelHolder(KoinViewModelProvider.shared.getQuickGuideViewModel)
@@ -24,7 +22,6 @@ struct QuickGuideView: View {
                 routePlannerSection
                 travelTimeSection
                 slopeSection
-                gpxSection
             }
             .padding(.bottom, 24)
             .readableWidth()
@@ -231,25 +228,10 @@ struct QuickGuideView: View {
             }
         }
     }
-
-    private var gpxSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            GuideSectionTitleView(text: strings.get(id: SharedRes.strings().quick_guide_gpx_section))
-            NavigationRowCardView(
-                systemImage: "point.bottomleft.forward.to.point.topright.scurvepath",
-                title: strings.get(id: SharedRes.strings().menu_item_gpx_guide),
-                subtitle: strings.get(id: SharedRes.strings().menu_item_gpx_guide_description),
-                onClick: onGpxGuideClicked
-            )
-            .accessibilityIdentifier(TestTags.shared.QUICK_GUIDE_GPX_GUIDE_ROW)
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 20)
-    }
 }
 
 #Preview {
     NavigationStack {
-        QuickGuideView(onGpxGuideClicked: {})
+        QuickGuideView()
     }
 }

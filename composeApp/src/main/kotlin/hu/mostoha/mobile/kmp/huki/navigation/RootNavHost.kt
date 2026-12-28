@@ -42,6 +42,7 @@ import hu.mostoha.mobile.kmp.huki.ui.features.main.MainScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.main.SidePanelList
 import hu.mostoha.mobile.kmp.huki.ui.features.main.isShortWindow
 import hu.mostoha.mobile.kmp.huki.ui.features.menu.MenuScreen
+import hu.mostoha.mobile.kmp.huki.ui.features.offlineareas.OfflineAreasScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.placehistory.PlaceHistoryScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.quickguide.QuickGuideScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.settings.SettingsScreen
@@ -62,6 +63,7 @@ private object Routes {
     const val SETTINGS = "settings"
     const val DESTINATIONS = "destinations"
     const val GPX_COLLECTION = "gpx_collection"
+    const val OFFLINE_AREAS = "offline_areas"
     const val GPX_GUIDE = "gpx_guide"
     const val TRAIL_SYMBOLS_GUIDE = "trail_symbols_guide"
     const val QUICK_GUIDE = "quick_guide"
@@ -76,6 +78,9 @@ private object Routes {
     const val EXTRA_OPEN_HIKING_LAYER_SETTINGS_KEY = "extra_open_hiking_layer_settings"
     const val EXTRA_GPX_URI_KEY = "extra_gpx_uri"
     const val EXTRA_REPLAN_GPX_URI_KEY = "extra_replan_gpx_uri"
+    const val EXTRA_OFFLINE_AREA_GPX_URI_KEY = "extra_offline_area_gpx_uri"
+    const val EXTRA_OFFLINE_AREA_MANUAL_KEY = "extra_offline_area_manual"
+    const val EXTRA_OPEN_OFFLINE_AREA_DRAW_KEY = "extra_open_offline_area_draw"
     const val EXTRA_PLACE_OSM_TYPE_KEY = "extra_place_osm_type"
     const val EXTRA_PLACE_OSM_ID_KEY = "extra_place_osm_id"
     const val EXTRA_DESTINATION_ID_KEY = "extra_destination_id"
@@ -106,6 +111,15 @@ fun RootNavHost(incomingLinkStore: IncomingLinkStore = koinInject()) {
                 .collectAsStateWithLifecycle()
             val replanGpxUri by entry.savedStateHandle
                 .getStateFlow<String?>(Routes.EXTRA_REPLAN_GPX_URI_KEY, null)
+                .collectAsStateWithLifecycle()
+            val openOfflineAreaGpxUri by entry.savedStateHandle
+                .getStateFlow<String?>(Routes.EXTRA_OFFLINE_AREA_GPX_URI_KEY, null)
+                .collectAsStateWithLifecycle()
+            val openManualOfflineArea by entry.savedStateHandle
+                .getStateFlow<Array<String>?>(Routes.EXTRA_OFFLINE_AREA_MANUAL_KEY, null)
+                .collectAsStateWithLifecycle()
+            val openOfflineAreaDraw by entry.savedStateHandle
+                .getStateFlow(Routes.EXTRA_OPEN_OFFLINE_AREA_DRAW_KEY, false)
                 .collectAsStateWithLifecycle()
             val openPlaceOsmType by entry.savedStateHandle
                 .getStateFlow<String?>(Routes.EXTRA_PLACE_OSM_TYPE_KEY, null)
@@ -149,10 +163,23 @@ fun RootNavHost(incomingLinkStore: IncomingLinkStore = koinInject()) {
                 onPlaceHistoryClicked = { navController.navigate(Routes.PLACE_HISTORY) },
                 onDestinationsClicked = { navController.navigate(Routes.DESTINATIONS) },
                 onGpxGuideClicked = { navController.navigate(Routes.GPX_GUIDE) },
+                onOfflineAreasClicked = { navController.navigate(Routes.OFFLINE_AREAS) },
                 openGpxUri = openGpxUri,
                 onOpenGpxConsumed = { entry.savedStateHandle[Routes.EXTRA_GPX_URI_KEY] = null },
                 replanGpxUri = replanGpxUri,
                 onReplanGpxConsumed = { entry.savedStateHandle[Routes.EXTRA_REPLAN_GPX_URI_KEY] = null },
+                openOfflineAreaGpxUri = openOfflineAreaGpxUri,
+                onOpenOfflineAreaConsumed = {
+                    entry.savedStateHandle[Routes.EXTRA_OFFLINE_AREA_GPX_URI_KEY] = null
+                },
+                openManualOfflineArea = openManualOfflineArea?.let { (name, reference) -> name to reference },
+                onOpenManualOfflineAreaConsumed = {
+                    entry.savedStateHandle[Routes.EXTRA_OFFLINE_AREA_MANUAL_KEY] = null
+                },
+                openOfflineAreaDraw = openOfflineAreaDraw,
+                onOpenOfflineAreaDrawConsumed = {
+                    entry.savedStateHandle[Routes.EXTRA_OPEN_OFFLINE_AREA_DRAW_KEY] = false
+                },
                 openPlace = openPlace,
                 onOpenPlaceConsumed = {
                     entry.savedStateHandle[Routes.EXTRA_PLACE_OSM_TYPE_KEY] = null
@@ -244,14 +271,21 @@ private fun NavGraphBuilder.menuPages(pages: NavController, root: NavController,
             onHikingLayerSettingsClicked = { root.openOnMap(Routes.EXTRA_OPEN_HIKING_LAYER_SETTINGS_KEY, true) },
         )
     }
+    composable(Routes.OFFLINE_AREAS) {
+        OfflineAreasScreen(
+            onBack = { pages.popBackStack() },
+            onOpenArea = { uri -> root.openOnMap(Routes.EXTRA_OFFLINE_AREA_GPX_URI_KEY, uri) },
+            onOpenManualArea = { name, reference ->
+                root.openOnMap(Routes.EXTRA_OFFLINE_AREA_MANUAL_KEY, arrayOf(name, reference))
+            },
+            onDrawArea = { root.openOnMap(Routes.EXTRA_OPEN_OFFLINE_AREA_DRAW_KEY, true) },
+        )
+    }
     composable(Routes.GPX_GUIDE) {
         GpxGuideScreen(onBack = { pages.popBackStack() })
     }
     composable(Routes.QUICK_GUIDE) {
-        QuickGuideScreen(
-            onBack = { pages.popBackStack() },
-            onGpxGuideClicked = { pages.navigate(Routes.GPX_GUIDE) },
-        )
+        QuickGuideScreen(onBack = { pages.popBackStack() })
     }
     composable(Routes.TRAIL_SYMBOLS_GUIDE) {
         TrailSymbolsGuideScreen(onBack = { pages.popBackStack() })
@@ -291,6 +325,7 @@ private fun NavGraphBuilder.menuPage(pages: NavController, root: NavController, 
                     pages.navigate(Routes.GPX_COLLECTION)
                 }
             },
+            onOfflineAreasClicked = { pages.navigate(Routes.OFFLINE_AREAS) },
             onGpxGuideClicked = { pages.navigate(Routes.GPX_GUIDE) },
             onTrailSymbolsGuideClicked = { pages.navigate(Routes.TRAIL_SYMBOLS_GUIDE) },
             onQuickGuideClicked = { pages.navigate(Routes.QUICK_GUIDE) },

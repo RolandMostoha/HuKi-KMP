@@ -22,9 +22,21 @@ appId: ${APP_ID}
     id: SETTINGS_MAP_LABEL_SCALE_ROW
 - assertVisible:
     id: MAP_LABEL_SCALE_SHEET
-- assertVisible:
-    id: MAP_TILE_SCALE_NORMAL
-    selected: true
+# Compose exposes the selected option as checked, SwiftUI as selected
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: MAP_TILE_SCALE_NORMAL
+          checked: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: MAP_TILE_SCALE_NORMAL
+          selected: true
 
 # Drag the slider to the maximum
 - runFlow:
@@ -41,8 +53,8 @@ appId: ${APP_ID}
       platform: iOS
     commands:
       - swipe:
-          start: "15%, 86%"
-          end: "90%, 86%"
+          start: "15%, 72%"
+          end: "90%, 72%"
 
 # Large trail and map tiles
 - tapOn:
@@ -69,6 +81,18 @@ appId: ${APP_ID}
     id: MENU_ROW_SETTINGS
 - tapOn:
     id: SETTINGS_MAP_LABEL_SCALE_ROW
-- assertVisible:
-    id: MAP_TILE_SCALE_LARGE
-    selected: true
+# Compose exposes the selected option as checked, SwiftUI as selected
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: MAP_TILE_SCALE_LARGE
+          checked: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: MAP_TILE_SCALE_LARGE
+          selected: true

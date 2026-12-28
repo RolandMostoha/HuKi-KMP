@@ -2,6 +2,7 @@ package hu.mostoha.mobile.kmp.huki.theme
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -38,7 +39,7 @@ object Dimens {
     val SectionSpacing = 18.dp
     val SectionHeaderSpacing = 8.dp
 
-    val GpxNavButtonPeek = 16.dp
+    val SheetButtonPeek = 16.dp
     val GpxDetailsJelSymbolSize = 20.dp
     val ButtonSmallMinHeight = 32.dp
 
@@ -100,6 +101,62 @@ object Dimens {
         bottom = 60.dp,
         end = 60.dp,
     )
+    val OfflineDownloadContentPaddingPortrait = PaddingValues(
+        top = 104.dp,
+        start = 48.dp,
+        bottom = 500.dp,
+        end = 48.dp,
+    )
+    val OfflineDownloadContentPaddingLandscape = PaddingValues(
+        top = 72.dp,
+        start = 48.dp,
+        bottom = 48.dp,
+        end = 48.dp,
+    )
+
+    /**
+     * Room above the measured sheet for the area size pill and a gap below the area.
+     */
+    val OfflineDownloadSheetCameraBottomOffset = 72.dp
+
+    val OfflineAreaDrawFramePaddingPortrait = PaddingValues(
+        top = 96.dp,
+        start = 24.dp,
+        bottom = 0.dp,
+        end = 24.dp,
+    )
+    val OfflineAreaDrawSizePillSpace = 56.dp
+    val OfflineAreaDrawFramePaddingLandscape = PaddingValues(
+        top = 72.dp,
+        start = 424.dp,
+        bottom = 56.dp,
+        end = 72.dp,
+    )
+
+    /**
+     * The region the offline area frame is centered in, also the camera padding while drawing: in portrait it ends
+     * above the size pill, on top of the [panelHeight] tall download panel.
+     */
+    fun offlineAreaDrawFramePadding(isLandscape: Boolean, panelHeight: Dp?): PaddingValues =
+        if (isLandscape) {
+            OfflineAreaDrawFramePaddingLandscape
+        } else {
+            PaddingValues(
+                top = OfflineAreaDrawFramePaddingPortrait.calculateTopPadding(),
+                start = OfflineAreaDrawFramePaddingPortrait.calculateLeftPadding(LayoutDirection.Ltr),
+                bottom = (panelHeight ?: 0.dp) + OfflineAreaDrawSizePillSpace,
+                end = OfflineAreaDrawFramePaddingPortrait.calculateRightPadding(LayoutDirection.Ltr),
+            )
+        }
+
+    val OfflineAreaDrawBarWidthLandscape = 376.dp
+    val OfflineAreaDrawBarMaxWidth = 560.dp
+    val OfflineAreaDrawFrameBorder = 2.5.dp
+    val OfflineAreaDrawHandleRadius = 11.dp
+    val OfflineAreaDrawHandleStroke = 3.dp
+    val OfflineAreaDrawHandleTouchSize = 48.dp
+    val OfflineAreaDrawEdgeHandleLength = 36.dp
+    val OfflineAreaDrawEdgeHandleThickness = 14.dp
     val PlaceDetailsContentPaddingPortrait = PaddingValues(
         top = 150.dp,
         start = 60.dp,
@@ -189,4 +246,12 @@ object Dimens {
             bottom = 60.dp,
             end = 60.dp,
         )
+    val OfflineDownloadDoneIconSize = 56.dp
+    val OfflineDownloadProgressLayerImageSize = 40.dp
+    val OfflineDownloadLayerImageSize = 48.dp
+    val OfflineDownloadTotalRowHeight = 32.dp
+    val OfflineDownloadOpeningHeight = 280.dp
+    val OfflineDownloadEstimateProgressSize = 16.dp
+    val OfflineDownloadEstimateProgressStroke = 2.dp
+    val OfflineAreaPillIconSize = 16.dp
 }

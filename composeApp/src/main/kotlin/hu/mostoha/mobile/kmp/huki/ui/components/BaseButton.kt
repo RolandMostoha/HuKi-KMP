@@ -26,7 +26,7 @@ import hu.mostoha.mobile.kmp.huki.theme.Dimens
 
 @Composable
 fun BaseButton(
-    @DrawableRes iconResId: Int,
+    @DrawableRes iconResId: Int?,
     text: String,
     colors: ButtonColors,
     onClick: () -> Unit,
@@ -44,12 +44,14 @@ fun BaseButton(
             colors = colors,
             contentPadding = PaddingValues(horizontal = Dimens.ExtraLarge, vertical = size.verticalPadding),
         ) {
-            Icon(
-                modifier = Modifier.size(size.iconSize),
-                imageVector = ImageVector.vectorResource(iconResId),
-                contentDescription = contentDescription,
-            )
-            Spacer(modifier = Modifier.width(size.iconSpacing))
+            if (iconResId != null) {
+                Icon(
+                    modifier = Modifier.size(size.iconSize),
+                    imageVector = ImageVector.vectorResource(iconResId),
+                    contentDescription = contentDescription,
+                )
+                Spacer(modifier = Modifier.width(size.iconSpacing))
+            }
             Text(
                 text = text,
                 style = size.textStyle().copy(fontWeight = FontWeight.SemiBold),

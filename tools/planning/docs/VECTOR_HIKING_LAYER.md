@@ -51,6 +51,8 @@ The hiking overlay is our own vector tileset built from OpenStreetMap, in the lo
   inverse LUT (`OutdoorsDarkImageGrading`, `jel-stack-dark:` ids) and the LUT passes pure ink colours through, so
   signs keep their colours. Lines opt out with `line-color-use-theme: none`. Casing: white, near-black on dark maps.
 - The tt tile cache is not cleared: Mapbox can only wipe the whole cache (offline loss); old tt tiles age out by LRU.
+- Offline: downloaded into its own Mapbox region through a one-source style (`HikingOfflineStyle`), 6 packs · 2 MB for
+  OKT-15 (22.6 km). Why a style and not the bare tileset: [OFFLINE_MAPS.md](../../docs/OFFLINE_MAPS.md#workarounds).
 
 - "Bike routes" (`HikingLayerSettings.showMtbRoutes`, on by default) is filters only. Off: no dashes, MTB-only ways
   have no line, highlight or tap, signs with nothing but `MTB_JELS` (`*mtb`, `shor`, `bfk`) are hidden. Stacks mixed with other
@@ -59,7 +61,6 @@ The hiking overlay is our own vector tileset built from OpenStreetMap, in the lo
 
 ## To do
 
-- 17. Offline: check the tileset in offline packs (tile pack cost, 750 pack limit).
 - 18. Monthly rebuild: local cron, then a GitHub Action (`schedule` + `workflow_dispatch`, token as repo secret):
   Geofabrik → build → `publish_mts.py --target prod`.
 - 19. Tappable trails: info window with every route of the tapped lines (`routes`), each once by `id`, highlight by

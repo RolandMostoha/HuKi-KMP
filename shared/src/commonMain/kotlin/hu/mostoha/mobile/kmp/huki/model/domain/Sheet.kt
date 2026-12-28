@@ -69,6 +69,23 @@ sealed class Sheet {
         val routes: List<TrailRoute>,
         val selectedRouteId: Long? = null,
     ) : Sheet()
+
+    /**
+     * The map is framed for a hand-drawn offline area: [name] is the place's it is drawn around.
+     * Its [highlight] replaces the frame once the download starts.
+     */
+    data class OfflineAreaDraw(
+        val name: String?,
+        val highlight: OfflineAreaHighlight? = null,
+    ) : Sheet()
+
+    /**
+     * Offline Download Modal Sheet is shown above the map, which highlights the area once it is traced.
+     */
+    data class OfflineDownload(
+        val source: OfflineDownloadSource,
+        val highlight: OfflineAreaHighlight? = null,
+    ) : Sheet()
 }
 
 fun Sheet.isStandard(): Boolean =
@@ -85,4 +102,5 @@ fun Sheet.isModal(): Boolean =
         this is Sheet.WhatsNew ||
         this is Sheet.Discover ||
         this is Sheet.MapLabelScale ||
-        this is Sheet.HikingLayerSettings
+        this is Sheet.HikingLayerSettings ||
+        this is Sheet.OfflineDownload

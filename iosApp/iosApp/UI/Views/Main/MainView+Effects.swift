@@ -19,12 +19,23 @@ extension MainView {
             if let url = URL(string: effect.url) {
                 UIApplication.shared.open(url)
             }
+        case .navigateToDestinations, .navigateToGpxGuide, .navigateToGpxCollection, .navigateToOfflineAreas:
+            navigate(for: effect)
+        }
+    }
+
+    private func navigate(for effect: MainUiEffects) {
+        switch onEnum(of: effect) {
         case .navigateToDestinations:
             openList(.destinations)
         case .navigateToGpxGuide:
             navigationPath.append(GpxGuideRoute.gpxGuide)
         case .navigateToGpxCollection:
             openList(.gpxCollection)
+        case .navigateToOfflineAreas:
+            navigationPath.append(OfflineAreasRoute.offlineAreas)
+        default:
+            break
         }
     }
 

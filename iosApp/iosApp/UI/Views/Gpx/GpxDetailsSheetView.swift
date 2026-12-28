@@ -11,6 +11,7 @@ struct GpxDetailsSheetView: View {
     let onNavigateToEnd: () -> Void
     let onShareClick: () -> Void
     let onReverseDirectionClick: () -> Void
+    let onOfflineDownloadClick: () -> Void
     let onDismissRequest: () -> Void
     /// Collapsed sheet height: everything down to the route visibility button plus a peek of the next one.
     var onCollapsedHeightChange: (CGFloat) -> Void = { _ in }
@@ -60,6 +61,12 @@ struct GpxDetailsSheetView: View {
                     } action: { maxY in
                         routeVisibilityButtonMaxY = maxY
                     }
+                    SecondaryButton(
+                        icon: .system("arrow.down.circle"),
+                        title: strings.get(id: SharedRes.strings().offline_download_button),
+                        action: onOfflineDownloadClick
+                    )
+                    .accessibilityIdentifier(TestTags.shared.GPX_DETAILS_OFFLINE_DOWNLOAD_BUTTON)
                     if gpxDetails.isReversible {
                         SecondaryButton(
                             icon: .system("arrow.left.arrow.right"),
@@ -114,7 +121,7 @@ struct GpxDetailsSheetView: View {
     }
 
     private var collapsedHeight: CGFloat {
-        min(routeVisibilityButtonMaxY + Dimens.gpxDetailsCollapsedPeek - sheetBottomInset, expandedHeight)
+        min(routeVisibilityButtonMaxY + Dimens.sheetCollapsedButtonPeek - sheetBottomInset, expandedHeight)
     }
 
     private var header: some View {

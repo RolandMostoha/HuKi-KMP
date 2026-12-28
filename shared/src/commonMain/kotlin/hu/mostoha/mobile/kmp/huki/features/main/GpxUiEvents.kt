@@ -15,11 +15,17 @@ sealed interface GpxUiEvents : MainUiEvents {
     data class GpxMapsNavigationClicked(val type: GpxMapsNavigationType) : GpxUiEvents
     data object GpxCloseClicked : GpxUiEvents
     data object GpxShareClicked : GpxUiEvents
+    data object GpxOfflineDownloadClicked : GpxUiEvents
     data class GpxFileSelected(
         val uri: String,
         val source: GpxSource = GpxSource.FILES,
     ) : GpxUiEvents
     data class GpxFileReopened(val uri: String) : GpxUiEvents
+
+    /**
+     * Opens the download sheet of the GPX file's offline area, without the track's details.
+     */
+    data class GpxOfflineAreaOpened(val uri: String) : GpxUiEvents
     data class RoutePlanGpxSaved(val uri: String) : GpxUiEvents
     data class GpxReplanRequested(val uri: String) : GpxUiEvents
     data object GpxRouteVisibilityToggled : GpxUiEvents
