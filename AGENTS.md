@@ -87,7 +87,7 @@ Chores is a checklist which should be checked for every "feature complete" code 
 
 ## Technology Stack
 - **MapBox**: Used for the map engine.
-  - Mapbox version for Android and iOS: `11.29.1`
+  - Mapbox version for Android and iOS: `11.35.6`
   - Always make sure the Mapbox API / SDK functions exist and available
   - Android: MapBox is used with Jetpack Compose
   - Android API reference: https://docs.mapbox.com/android/maps/api/latest/
