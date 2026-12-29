@@ -29,21 +29,23 @@ struct HikingVectorMapContent: MapContent {
         trailLine(id: Style.shared.CASING_LAYER_ID, color: Self.color(casingColor),
                   stops: Style.shared.CASING_WIDTH_STOPS)
         trailLine(id: Style.shared.LINE_LAYER_ID, color: lineColor, stops: Style.shared.TRAIL_WIDTH_STOPS)
-        LineLayer(id: Style.shared.MTB_DASH_LAYER_ID + idSuffix, source: Style.shared.SOURCE_ID)
-            .sourceLayer(Style.shared.TRAILS_SOURCE_LAYER)
-            .filter(Exp(.eq) { Exp(.get) { "mtb" }; true })
-            .lineColor(UIColor(argb: Style.shared.MTB_DASH_COLOR))
-            .lineColorUseTheme(.none)
-            .lineWidth(width(Style.shared.TRAIL_WIDTH_STOPS))
-            .lineDashArray([Style.shared.MTB_DASH_LENGTH, Style.shared.MTB_DASH_LENGTH])
-            .lineEmissiveStrength(MapLighting.shared.OVERLAY_EMISSIVE_STRENGTH)
-            .lineCap(.butt)
-            .lineJoin(.round)
-            .slot(slot)
+        if settings.showMtbRoutes {
+            LineLayer(id: Style.shared.MTB_DASH_LAYER_ID + idSuffix, source: Style.shared.SOURCE_ID)
+                .sourceLayer(Style.shared.TRAILS_SOURCE_LAYER)
+                .filter(Self.isMtb)
+                .lineColor(UIColor(argb: Style.shared.MTB_DASH_COLOR))
+                .lineColorUseTheme(.none)
+                .lineWidth(width(Style.shared.TRAIL_WIDTH_STOPS))
+                .lineDashArray([Style.shared.MTB_DASH_LENGTH, Style.shared.MTB_DASH_LENGTH])
+                .lineEmissiveStrength(MapLighting.shared.OVERLAY_EMISSIVE_STRENGTH)
+                .lineCap(.butt)
+                .lineJoin(.round)
+                .slot(slot)
+        }
         ForEvery(Array(Style.shared.ICON_FIRST_ZOOM...Style.shared.ICON_LAST_ZOOM), id: \.self) { zoom in
             SymbolLayer(id: Style.shared.ICONS_LAYER_ID_PREFIX + "\(zoom)" + idSuffix, source: Style.shared.SOURCE_ID)
                 .sourceLayer(Style.shared.ICONS_SOURCE_LAYER)
-                .filter(Exp(.eq) { Exp(.get) { "z" }; Double(zoom) })
+                .filter(iconFilter(zoom: zoom))
                 .minZoom(zoom == Style.shared.ICON_FIRST_ZOOM ? 0 : Double(zoom))
                 .maxZoom(Double(zoom == Style.shared.ICON_LAST_ZOOM ? Style.shared.ICON_LAST_ZOOM_MAX : zoom + 1))
                 .iconImage(iconImage)
@@ -60,7 +62,7 @@ struct HikingVectorMapContent: MapContent {
         // Nearly transparent: hit-testing skips fully transparent layers
         LineLayer(id: Style.shared.HIT_LAYER_ID + idSuffix, source: Style.shared.SOURCE_ID)
             .sourceLayer(Style.shared.TRAILS_SOURCE_LAYER)
-            .filter(Exp(.has) { Style.shared.ROUTES_PROPERTY })
+            .filter(hitFilter)
             .lineColor(.black)
             .lineWidth(Style.shared.HIT_WIDTH)
             .lineOpacity(Style.shared.HIT_OPACITY)
@@ -82,10 +84,10 @@ struct HikingVectorMapContent: MapContent {
                 Exp(.get) { Style.shared.ROUTE_IDS_PROPERTY }
             })
         }
-        return Exp(operator: .all, arguments: [
-            .expression(Exp(.has) { Style.shared.ROUTE_IDS_PROPERTY }),
-            .expression(Exp(operator: .any, arguments: tokens))
-        ])
+        let hasRouteIds = Exp(.has) { Style.shared.ROUTE_IDS_PROPERTY }
+        let isHighlighted = Exp(operator: .any, arguments: tokens)
+        guard !settings.showMtbRoutes else { return Exp(.all) { hasRouteIds; isHighlighted } }
+        return Exp(.all) { hasRouteIds; Exp(.not) { Self.isMtbOnly }; isHighlighted }
     }
 
     private var casingColor: Int64 {
@@ -110,11 +112,43 @@ struct HikingVectorMapContent: MapContent {
             : Exp(.get) { "stack" }
     }
 
+    private var hitFilter: Exp {
+        let hasRoutes = Exp(.has) { Style.shared.ROUTES_PROPERTY }
+        guard !settings.showMtbRoutes else { return hasRoutes }
+        return Exp(.all) { hasRoutes; Exp(.not) { Self.isMtbOnly } }
+    }
+
+    private func iconFilter(zoom: Int64) -> Exp {
+        let isZoom = Exp(.eq) { Exp(.get) { "z" }; Double(zoom) }
+        guard !settings.showMtbRoutes else { return isZoom }
+        return Exp(.all) { isZoom; Exp(.not) { Self.hasOnlyMtbJels } }
+    }
+
     // Hiking and MTB ways, horse-only ways show only their signs
+    private static let hasLine = Exp(.eq) { Exp(.get) { "line" }; true }
+    private static let isHiking = Exp(.eq) { Exp(.get) { "hiking" }; true }
+    private static let isMtb = Exp(.eq) { Exp(.get) { "mtb" }; true }
+    private static let isMtbOnly = Exp(.all) { isMtb; Exp(.not) { isHiking } }
+
+    // A `k;kmtb` list holds only MTB jels when their lengths, each with a separator, add up to the whole list
+    private static let hasOnlyMtbJels: Exp = {
+        let lengths = Style.shared.MTB_JELS.map { jel -> Exp.Argument in
+            .expression(Exp(.switchCase) {
+                Exp(.inExpression) { jel; Exp(.get) { "jel" } }
+                Double(jel.count + 1)
+                0.0
+            })
+        }
+        return Exp(.eq) {
+            Exp(operator: .sum, arguments: lengths)
+            Exp(.sum) { Exp(.length) { Exp(.get) { "jel" } }; 1.0 }
+        }
+    }()
+
     private func trailLine(id: String, color: Exp, stops: [KotlinPair<KotlinDouble, KotlinDouble>]) -> LineLayer {
         LineLayer(id: id + idSuffix, source: Style.shared.SOURCE_ID)
             .sourceLayer(Style.shared.TRAILS_SOURCE_LAYER)
-            .filter(Exp(.eq) { Exp(.get) { "line" }; true })
+            .filter(settings.showMtbRoutes ? Self.hasLine : Self.isHiking)
             .lineColor(color)
             .lineColorUseTheme(.none)
             .lineWidth(width(stops))

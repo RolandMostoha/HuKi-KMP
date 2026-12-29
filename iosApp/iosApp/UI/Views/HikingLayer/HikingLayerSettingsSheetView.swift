@@ -67,20 +67,43 @@ struct HikingLayerSettingsSheetView: View {
                 onCommitted: { onEvent(MapScaleUiEventsHikingSignScaleCommitted(factor: $0)) },
                 accessibilityIdentifier: TestTags.shared.MAP_HIKING_SIGN_SIZE_SLIDER
             )
-            Toggle(isOn: Binding(
-                get: { settings.colorByJel },
-                set: { onEvent(MapScaleUiEventsHikingColorByJelChanged(enabled: $0)) }
-            )) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(strings.get(id: SharedRes.strings().map_hiking_color_by_jel_title))
-                        .font(.headline)
-                    Text(strings.get(id: SharedRes.strings().map_hiking_color_by_jel_info))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .accessibilityIdentifier(TestTags.shared.MAP_HIKING_COLOR_BY_JEL_SWITCH)
+            HikingToggle(
+                title: strings.get(id: SharedRes.strings().map_hiking_color_by_jel_title),
+                info: strings.get(id: SharedRes.strings().map_hiking_color_by_jel_info),
+                isOn: settings.colorByJel,
+                onChanged: { onEvent(MapScaleUiEventsHikingColorByJelChanged(enabled: $0)) },
+                accessibilityIdentifier: TestTags.shared.MAP_HIKING_COLOR_BY_JEL_SWITCH
+            )
+            HikingToggle(
+                title: strings.get(id: SharedRes.strings().map_hiking_mtb_routes_title),
+                info: strings.get(id: SharedRes.strings().map_hiking_mtb_routes_info),
+                isOn: settings.showMtbRoutes,
+                onChanged: { onEvent(MapScaleUiEventsHikingMtbRoutesChanged(visible: $0)) },
+                accessibilityIdentifier: TestTags.shared.MAP_HIKING_MTB_ROUTES_SWITCH
+            )
         }
+    }
+}
+
+private struct HikingToggle: View {
+    let title: String
+    let info: String
+    let isOn: Bool
+    let onChanged: (Bool) -> Void
+    let accessibilityIdentifier: String
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { isOn }, set: { onChanged($0) })) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.headline)
+                Text(info)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityIdentifier(accessibilityIdentifier)
     }
 }
 
@@ -145,7 +168,12 @@ private struct HikingFactorSlider: View {
 #Preview {
     HikingLayerSettingsSheetView(
         strings: Strings(),
-        settings: HikingLayerSettings(lineWidthFactor: 1.5, signScaleFactor: 1.25, colorByJel: true),
+        settings: HikingLayerSettings(
+            lineWidthFactor: 1.5,
+            signScaleFactor: 1.25,
+            colorByJel: true,
+            showMtbRoutes: false
+        ),
         onEvent: { _ in },
         onBack: {},
         onDismissRequest: {}

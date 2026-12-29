@@ -9,6 +9,7 @@ data class HikingLayerSettings(
     val lineWidthFactor: Float,
     val signScaleFactor: Float,
     val colorByJel: Boolean,
+    val showMtbRoutes: Boolean,
 ) {
     val lineWidthPercent: Int
         get() = toPercent(lineWidthFactor)
@@ -22,7 +23,12 @@ data class HikingLayerSettings(
         const val FACTOR_STEP = 0.25f
         private const val PERCENT = 100
 
-        val DEFAULT = HikingLayerSettings(lineWidthFactor = 1f, signScaleFactor = 1f, colorByJel = false)
+        val DEFAULT = HikingLayerSettings(
+            lineWidthFactor = 1f,
+            signScaleFactor = 1f,
+            colorByJel = false,
+            showMtbRoutes = true,
+        )
 
         /**
          * Clamps a factor into [MIN_FACTOR]..[MAX_FACTOR], rounded to [FACTOR_STEP].

@@ -15,6 +15,7 @@ internal object SettingsPreferenceKeys {
     val HIKING_LINE_WIDTH_FACTOR = floatPreferencesKey("hiking_line_width_factor")
     val HIKING_SIGN_SCALE_FACTOR = floatPreferencesKey("hiking_sign_scale_factor")
     val HIKING_COLOR_BY_JEL = booleanPreferencesKey("hiking_color_by_jel")
+    val HIKING_SHOW_MTB_ROUTES = booleanPreferencesKey("hiking_show_mtb_routes")
     val GPX_DISTANCES_VISIBLE = booleanPreferencesKey("gpx_distances_visible")
     val GPX_SLOPE_COLORS_VISIBLE = booleanPreferencesKey("gpx_slope_colors_visible")
     val SHOW_ON_LOCK_SCREEN = booleanPreferencesKey("show_on_lock_screen")

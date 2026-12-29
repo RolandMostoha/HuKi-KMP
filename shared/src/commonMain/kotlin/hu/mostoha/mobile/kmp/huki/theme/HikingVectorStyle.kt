@@ -42,6 +42,11 @@ object HikingVectorStyle {
     const val MTB_DASH_LENGTH = 1.5
 
     /**
+     * Jels that only mark MTB routes: a sign with nothing else is hidden together with them.
+     */
+    val MTB_JELS = listOf("kmtb", "pmtb", "zmtb", "smtb", "shor", "bfk")
+
+    /**
      * Zoom to width stops, interpolated linearly.
      */
     val TRAIL_WIDTH_STOPS = listOf(5.0 to 1.0, 10.0 to 2.0, 14.0 to 4.0, 17.0 to 6.5)

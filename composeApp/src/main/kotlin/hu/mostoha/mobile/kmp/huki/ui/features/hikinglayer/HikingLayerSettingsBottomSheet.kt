@@ -106,29 +106,49 @@ private fun HikingLayerSettingsContent(
             onFactorCommitted = { onEvent(MapScaleUiEvents.HikingSignScaleCommitted(it)) },
             testTag = TestTags.MAP_HIKING_SIGN_SIZE_SLIDER,
         )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
-            modifier = Modifier
-                .fillMaxWidth()
-                .toggleable(
-                    value = settings.colorByJel,
-                    role = Role.Switch,
-                    onValueChange = { onEvent(MapScaleUiEvents.HikingColorByJelChanged(it)) },
-                )
-                .padding(start = Dimens.Small),
-        ) {
-            MapScaleSectionHeader(
-                title = mokoString(SharedRes.strings.map_hiking_color_by_jel_title),
-                info = mokoString(SharedRes.strings.map_hiking_color_by_jel_info),
-                modifier = Modifier.weight(1f),
-            )
-            Switch(
-                checked = settings.colorByJel,
-                onCheckedChange = null,
-                modifier = Modifier.testTagAsResourceId(TestTags.MAP_HIKING_COLOR_BY_JEL_SWITCH),
-            )
-        }
+        HikingSwitchRow(
+            title = mokoString(SharedRes.strings.map_hiking_color_by_jel_title),
+            info = mokoString(SharedRes.strings.map_hiking_color_by_jel_info),
+            checked = settings.colorByJel,
+            onCheckedChange = { onEvent(MapScaleUiEvents.HikingColorByJelChanged(it)) },
+            testTag = TestTags.MAP_HIKING_COLOR_BY_JEL_SWITCH,
+        )
+        HikingSwitchRow(
+            title = mokoString(SharedRes.strings.map_hiking_mtb_routes_title),
+            info = mokoString(SharedRes.strings.map_hiking_mtb_routes_info),
+            checked = settings.showMtbRoutes,
+            onCheckedChange = { onEvent(MapScaleUiEvents.HikingMtbRoutesChanged(it)) },
+            testTag = TestTags.MAP_HIKING_MTB_ROUTES_SWITCH,
+        )
+    }
+}
+
+@Composable
+private fun HikingSwitchRow(
+    title: String,
+    info: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    testTag: String,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(start = Dimens.Small, top = Dimens.ExtraSmall, bottom = Dimens.ExtraSmall),
+    ) {
+        MapScaleSectionHeader(
+            title = title,
+            info = info,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            modifier = Modifier.testTagAsResourceId(testTag),
+        )
     }
 }
 
@@ -189,7 +209,12 @@ private fun HikingFactorSlider(
 private fun HikingLayerSettingsContentPreview() {
     HuKiTheme {
         HikingLayerSettingsContent(
-            settings = HikingLayerSettings(lineWidthFactor = 1.5f, signScaleFactor = 1.25f, colorByJel = true),
+            settings = HikingLayerSettings(
+                lineWidthFactor = 1.5f,
+                signScaleFactor = 1.25f,
+                colorByJel = true,
+                showMtbRoutes = false,
+            ),
             onEvent = {},
             onBack = {},
             onDismissRequest = {},

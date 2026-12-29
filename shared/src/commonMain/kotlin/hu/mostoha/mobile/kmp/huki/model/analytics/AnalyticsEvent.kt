@@ -502,6 +502,10 @@ sealed interface AnalyticsEvent {
         override val name = if (enabled) "hiking_color_by_jel_on" else "hiking_color_by_jel_off"
     }
 
+    data class HikingMtbRoutesChanged(val visible: Boolean) : AnalyticsEvent {
+        override val name = if (visible) "hiking_mtb_routes_on" else "hiking_mtb_routes_off"
+    }
+
     data object HikingTrailClicked : AnalyticsEvent {
         override val name = "hiking_trail_clicked"
     }

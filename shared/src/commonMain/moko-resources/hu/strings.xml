@@ -300,7 +300,9 @@
     <string name="map_hiking_line_width_title">Útvonal vonalvastagsága</string>
     <string name="map_hiking_sign_size_title">Jelzések mérete</string>
     <string name="map_hiking_color_by_jel_title">Színezés a jelzés színe szerint</string>
-    <string name="map_hiking_color_by_jel_info">Az útvonal a turistajelzés színét kapja</string>
+    <string name="map_hiking_color_by_jel_info">A legmagasabb rendű turistajelzés színét kapja</string>
+    <string name="map_hiking_mtb_routes_title">Kerékpáros útvonalak</string>
+    <string name="map_hiking_mtb_routes_info">Kerékpáros útvonalak, zöld szaggatott vonallal</string>
     <string name="map_hiking_layer_a11y_back">Vissza</string>
     <string name="settings_section_gpx">GPX útvonalak</string>
     <string name="settings_gpx_distances_title">Állomások távolságai</string>

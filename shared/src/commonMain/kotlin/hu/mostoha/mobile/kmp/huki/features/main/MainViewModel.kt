@@ -384,6 +384,7 @@ class MainViewModel(
             is MapScaleUiEvents.HikingSignScaleChanged -> previewHikingLayer { it.copy(signScaleFactor = event.factor) }
             is MapScaleUiEvents.HikingSignScaleCommitted -> commitHikingSignScale(event.factor)
             is MapScaleUiEvents.HikingColorByJelChanged -> changeHikingColorByJel(event.enabled)
+            is MapScaleUiEvents.HikingMtbRoutesChanged -> changeHikingMtbRoutes(event.visible)
         }
     }
 
@@ -1410,6 +1411,11 @@ class MainViewModel(
     private fun changeHikingColorByJel(enabled: Boolean) {
         analyticsService.logEvent(AnalyticsEvent.HikingColorByJelChanged(enabled))
         saveHikingLayerSettings(uiState.value.mapUiState.hikingLayerSettings.copy(colorByJel = enabled))
+    }
+
+    private fun changeHikingMtbRoutes(visible: Boolean) {
+        analyticsService.logEvent(AnalyticsEvent.HikingMtbRoutesChanged(visible))
+        saveHikingLayerSettings(uiState.value.mapUiState.hikingLayerSettings.copy(showMtbRoutes = visible))
     }
 
     private fun saveHikingLayerSettings(settings: HikingLayerSettings) {

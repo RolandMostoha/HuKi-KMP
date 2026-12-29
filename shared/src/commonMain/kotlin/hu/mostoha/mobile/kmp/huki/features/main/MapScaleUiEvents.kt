@@ -13,4 +13,5 @@ sealed interface MapScaleUiEvents : MainUiEvents {
     data class HikingSignScaleChanged(val factor: Float) : MapScaleUiEvents
     data class HikingSignScaleCommitted(val factor: Float) : MapScaleUiEvents
     data class HikingColorByJelChanged(val enabled: Boolean) : MapScaleUiEvents
+    data class HikingMtbRoutesChanged(val visible: Boolean) : MapScaleUiEvents
 }

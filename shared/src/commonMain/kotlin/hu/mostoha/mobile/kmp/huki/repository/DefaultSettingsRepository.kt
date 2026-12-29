@@ -74,6 +74,7 @@ class DefaultSettingsRepository(private val dataStore: DataStore<Preferences>) :
             preferences[SettingsPreferenceKeys.HIKING_LINE_WIDTH_FACTOR] = hikingLayerSettings.lineWidthFactor
             preferences[SettingsPreferenceKeys.HIKING_SIGN_SCALE_FACTOR] = hikingLayerSettings.signScaleFactor
             preferences[SettingsPreferenceKeys.HIKING_COLOR_BY_JEL] = hikingLayerSettings.colorByJel
+            preferences[SettingsPreferenceKeys.HIKING_SHOW_MTB_ROUTES] = hikingLayerSettings.showMtbRoutes
         }
     }
 

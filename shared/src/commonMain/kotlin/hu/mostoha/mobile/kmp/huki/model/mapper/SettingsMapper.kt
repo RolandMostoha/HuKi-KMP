@@ -34,6 +34,8 @@ fun Preferences.toUserPreferences(): UserPreferences {
                 ?: UserPreferences.DEFAULTS.hikingLayerSettings.signScaleFactor,
             colorByJel = this[SettingsPreferenceKeys.HIKING_COLOR_BY_JEL]
                 ?: UserPreferences.DEFAULTS.hikingLayerSettings.colorByJel,
+            showMtbRoutes = this[SettingsPreferenceKeys.HIKING_SHOW_MTB_ROUTES]
+                ?: UserPreferences.DEFAULTS.hikingLayerSettings.showMtbRoutes,
         ),
         gpxDistancesVisible = this[SettingsPreferenceKeys.GPX_DISTANCES_VISIBLE]
             ?: UserPreferences.DEFAULTS.gpxDistancesVisible,

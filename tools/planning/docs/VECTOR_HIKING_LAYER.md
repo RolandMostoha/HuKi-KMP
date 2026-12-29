@@ -52,6 +52,11 @@ The hiking overlay is our own vector tileset built from OpenStreetMap, in the lo
   signs keep their colours. Lines opt out with `line-color-use-theme: none`. Casing: white, near-black on dark maps.
 - The tt tile cache is not cleared: Mapbox can only wipe the whole cache (offline loss); old tt tiles age out by LRU.
 
+- "Bike routes" (`HikingLayerSettings.showMtbRoutes`, on by default) is filters only. Off: no dashes, MTB-only ways
+  have no line, highlight or tap, signs with nothing but `MTB_JELS` (`*mtb`, `shor`, `bfk`) are hidden. Stacks mixed with other
+  jels keep their MTB sign, and the trail sheet of a shared way still lists its MTB routes. A new MTB-only jel in OSM
+  has to be added to `MTB_JELS`.
+
 ## To do
 
 - 17. Offline: check the tileset in offline packs (tile pack cost, 750 pack limit).

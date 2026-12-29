@@ -1582,6 +1582,22 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `When HikingMtbRoutesChanged - Then visibility is saved and logged`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MapScaleUiEvents.HikingMtbRoutesChanged(visible = false))
+            advanceUntilIdle()
+
+            val expected = HikingLayerSettings.DEFAULT.copy(showMtbRoutes = false)
+            viewModel.uiState.value.mapUiState.hikingLayerSettings shouldBe expected
+            verifySuspend { settingsRepository.setHikingLayerSettings(expected) }
+            analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.HikingMtbRoutesChanged(visible = false))
+        }
+    }
+
+    @Test
     fun `When BaseLayerSelected - Then base layer is saved`() {
         runTest {
             val viewModel = createViewModel(grantedPermission = true)
