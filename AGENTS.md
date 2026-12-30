@@ -408,6 +408,7 @@ val [actual] = operation(X)
 - `ios_toggle_dark_mode.sh` — toggle the booted simulator's appearance between Dark and Light mode. Use for: "toggle dark mode (iOS)".
 - `ios_toggle_demo_mode.sh` — toggle a clean "demo" status bar (9:41, full Wi-Fi/cellular, 100% battery) on the booted simulator via `simctl status_bar`. Use for: "demo mode (iOS)", clean status bar for App Store screenshots.
 - `ios_trigger_state_restoration.sh [simulator-udid]` — background the running app (opens Settings), terminate it like the OS would, then relaunch it so the saved session is restored. Use for: "trigger state restoration (iOS)", "simulate process death (iOS)".
+- `ios_airplane_mode.sh on [minutes] | off` — switch real airplane mode on a USB-connected, unlocked physical iPhone through a small UI test runner (`tools/ios_airplane_runner`). It goes back online by itself after `[minutes]` (default 10). Use for: "airplane mode (iOS)", offline QA on an iPhone.
 - `ios_run_on_device.sh [device-name]` — build, install and launch the app on a connected physical iPhone via `xcodebuild` + `devicectl`
 
 ### Android

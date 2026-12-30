@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion="2700" version="1.7">
+  <BuildAction><BuildActionEntries><BuildActionEntry buildForTesting="YES" buildForRunning="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A10000000000000000000006" BuildableName="AirplaneUITests.xctest" BlueprintName="AirplaneUITests" ReferencedContainer="container:AirplaneRunner.xcodeproj"/></BuildActionEntry></BuildActionEntries></BuildAction>
+  <TestAction buildConfiguration="Debug"><Testables><TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A10000000000000000000006" BuildableName="AirplaneUITests.xctest" BlueprintName="AirplaneUITests" ReferencedContainer="container:AirplaneRunner.xcodeproj"/></TestableReference></Testables></TestAction>
+</Scheme>
