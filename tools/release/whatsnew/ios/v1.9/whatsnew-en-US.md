@@ -1,0 +1,5 @@
+- Offline mode: downloadable map areas
+- Download along a GPX route or a drawn area
+- Manage your offline areas in one place
+- New guide: Offline Mode
+- Bike routes can be hidden on the hiking layer

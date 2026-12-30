@@ -1,9 +1,11 @@
 HuKi features:
 • Interactive hiking map with the Hungarian trail markings
 • Location tracking, GPS-based navigation
-• Map layers: Nature, Urban and Satellite
+• Map layers: Outdoors, Standard and Satellite
+• European hiking trails on the Freemap layer
 • Search for Places and Destinations
 • GPX route import, storage and loading
+• Offline mode: download the map along a GPX route or of a hand-drawn area
 • Hungary's landscapes on the map (e.g. Bükk, Mátra, Balaton), with 400+ destinations
 • Destination categories, e.g. scenic railways and educational trails with built-in GPX routes
 • Blue Trails: National Blue Trail (OKT), Rockenbauer Pál South Transdanubian Blue Trail (RPDDK) and Great Plain Blue Trail (AKT) on the map, divided into sections

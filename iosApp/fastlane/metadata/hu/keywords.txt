@@ -1,1 +1,1 @@
-túra,túrázás,térkép,gpx,útvonal,turistajelzés,hegy,kirándulás,navigáció,természetjárás,kéktúra
+túra,túrázás,offline,gpx,térkép,útvonal,turistajelzés,kirándulás,navigáció,természetjárás,kéktúra

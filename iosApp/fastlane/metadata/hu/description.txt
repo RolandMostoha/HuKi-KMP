@@ -1,9 +1,11 @@
 HuKi funkciói:
 • Interaktív túratérkép a magyar turistajelzésekkel
 • Helymeghatározás, GPS alapú navigáció
-• Térképrétegek: Természet, Városi és Műhold
+• Térképrétegek: Természet, Általános és Műhold
+• Európai túraútvonalak a Freemap rétegen
 • Helység- és kirándulóhely kereső
 • GPX útvonal importálás, tárolás és betöltés
+• Offline mód: GPX útvonal mentén vagy kézzel rajzolt terület térképének letöltése
 • Magyarország tájai a térképen (pl. Bükk, Mátra, Balaton), több mint 400 kirándulóhellyel
 • Kirándulóhely kategóriák, pl. kisvasutak és tanösvények beépített GPX útvonallal
 • Kéktúra útvonalak: Országos Kéktúra (OKT), Rockenbauer Pál Dél-dunántúli Kéktúra (RPDDK) és Alföldi Kéktúra (AKT) a térképen, szakaszokra bontva

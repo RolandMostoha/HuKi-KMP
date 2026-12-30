@@ -1,0 +1,5 @@
+- Offline mód: letölthető térképterületek
+- Letöltés GPX útvonal mentén vagy rajzolt területre
+- Offline területek kezelése egy helyen
+- Új útmutató: Offline mód
+- Kerékpáros útvonalak kikapcsolhatóak a túrarétegen
