@@ -133,6 +133,11 @@ class AnalyticsEventTest {
                     mapOf("screen_name" to "gpx_guide"),
                 ),
                 TestCase(
+                    AnalyticsEvent.ScreenView(Screen.OFFLINE_GUIDE),
+                    "screen_view",
+                    mapOf("screen_name" to "offline_guide"),
+                ),
+                TestCase(
                     AnalyticsEvent.ScreenView(Screen.PLACE_HISTORY),
                     "screen_view",
                     mapOf("screen_name" to "place_history"),

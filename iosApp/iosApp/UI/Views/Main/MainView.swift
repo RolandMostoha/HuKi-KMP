@@ -345,6 +345,7 @@ private extension MainView {
             onGpxCollectionClicked: { navigationPath.append(GpxCollectionRoute.gpxCollection) },
             onOfflineAreasClicked: { navigationPath.append(OfflineAreasRoute.offlineAreas) },
             onGpxGuideClicked: { navigationPath.append(GpxGuideRoute.gpxGuide) },
+            onOfflineGuideClicked: { navigationPath.append(OfflineGuideRoute.offlineGuide) },
             onTrailSymbolsGuideClicked: { navigationPath.append(TrailSymbolsGuideRoute.trailSymbolsGuide) },
             onQuickGuideClicked: { navigationPath.append(QuickGuideRoute.quickGuide) },
             onPlaceHistoryClicked: { navigationPath.append(PlaceHistoryRoute.placeHistory) },

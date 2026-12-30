@@ -10,4 +10,5 @@ sealed interface OfflineAreasUiEffects : UiEffect {
         val sourceReference: String,
     ) : OfflineAreasUiEffects
     data object DrawArea : OfflineAreasUiEffects
+    data object NavigateToOfflineGuide : OfflineAreasUiEffects
 }

@@ -137,6 +137,16 @@ extension MenuView {
                     testTag: TestTags.shared.MENU_ROW_GPX_GUIDE,
                     action: { viewModel.onEvent(event: MenuUiEventsGpxGuideClicked.shared) }
                 )
+                divider
+                MenuItemView(
+                    icon: tintedIcon(SharedRes.images().ic_no_internet.toUIImage()!, color: onSecondary),
+                    title: strings.get(id: SharedRes.strings().menu_item_offline_guide),
+                    description: strings.get(id: SharedRes.strings().menu_item_offline_guide_description),
+                    iconBackgroundColor: secondary,
+                    accessibilityLabel: strings.get(id: SharedRes.strings().menu_a11y_open_offline_guide),
+                    testTag: TestTags.shared.MENU_ROW_OFFLINE_GUIDE,
+                    action: { viewModel.onEvent(event: MenuUiEventsOfflineGuideClicked.shared) }
+                )
             }
             .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .padding(.horizontal, 16)

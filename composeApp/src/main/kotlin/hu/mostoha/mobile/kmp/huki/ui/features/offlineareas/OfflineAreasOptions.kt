@@ -1,8 +1,10 @@
 package hu.mostoha.mobile.kmp.huki.ui.features.offlineareas
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,9 +27,24 @@ import hu.mostoha.mobile.kmp.huki.util.mokoString
 import hu.mostoha.mobile.kmp.huki.util.testTagAsResourceId
 
 @Composable
+fun NewOfflineAreaFab(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FloatingActionButton(
+        onClick = onClick,
+        modifier = modifier.testTag(TestTags.OFFLINE_AREAS_OPTION_NEW_AREA),
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+    ) {
+        Icon(
+            imageVector = ImageVector.vectorResource(R.drawable.ic_add),
+            contentDescription = mokoString(SharedRes.strings.offline_areas_option_new_area),
+        )
+    }
+}
+
+@Composable
 fun OfflineAreasOptionsMenu(
     canDeleteAll: Boolean,
-    onNewAreaClick: () -> Unit,
+    onGuideClick: () -> Unit,
     onDeleteAllClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -44,13 +61,13 @@ fun OfflineAreasOptionsMenu(
         }
         HuKiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             HuKiDropdownMenuItem(
-                iconRes = R.drawable.ic_add,
-                title = mokoString(SharedRes.strings.offline_areas_option_new_area),
+                iconRes = R.drawable.ic_help,
+                title = mokoString(SharedRes.strings.offline_areas_option_guide),
                 onClick = {
                     isExpanded = false
-                    onNewAreaClick()
+                    onGuideClick()
                 },
-                modifier = Modifier.testTagAsResourceId(TestTags.OFFLINE_AREAS_OPTION_NEW_AREA),
+                modifier = Modifier.testTagAsResourceId(TestTags.OFFLINE_AREAS_OPTION_GUIDE),
             )
             if (canDeleteAll) {
                 HuKiDropdownMenuItem(
@@ -79,6 +96,14 @@ fun OfflineAreasDeleteAllDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
         onDismiss = onDismiss,
         confirmTestTag = TestTags.OFFLINE_AREAS_DELETE_ALL_DIALOG_CONFIRM_BUTTON,
     )
+}
+
+@Preview
+@Composable
+private fun NewOfflineAreaFabPreview() {
+    HuKiTheme {
+        NewOfflineAreaFab(onClick = {})
+    }
 }
 
 @Preview

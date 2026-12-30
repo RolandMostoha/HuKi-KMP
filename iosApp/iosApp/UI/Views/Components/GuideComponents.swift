@@ -23,7 +23,10 @@ struct GuideSectionView<Content: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             GuideSectionTitleView(text: title)
             VStack(spacing: 0, content: content)
-                .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(
+                    Color(.secondarySystemGroupedBackground),
+                    in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                )
         }
         .padding(.horizontal, 16)
         .padding(.top, 20)
@@ -78,6 +81,36 @@ struct GuideStepBadgeView: View {
     }
 }
 
+struct GuideChecklistView: View {
+    let title: String
+    let systemImage: String
+    let tint: SwiftUI.Color
+    let items: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(title)
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(tint)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(items, id: \.self) { item in
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Image(systemName: systemImage)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(tint)
+                        .frame(width: 20)
+                        .accessibilityHidden(true)
+                    Text(item)
+                        .font(.subheadline)
+                        .foregroundStyle(.primary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+    }
+}
+
 struct GuideStepDividerView: View {
     var leadingInset: CGFloat = 50
 
@@ -99,6 +132,13 @@ struct GuideStepDividerView: View {
                 title: "Open the file with HuKi",
                 message: "Tap the GPX file, choose Share, then pick HuKi.",
                 leading: { GuideStepBadgeView(number: 2) }
+            )
+            GuideStepDividerView(leadingInset: 14)
+            GuideChecklistView(
+                title: "Works",
+                systemImage: "checkmark",
+                tint: .green,
+                items: ["Planned routes", "Search history"]
             )
         }
     }

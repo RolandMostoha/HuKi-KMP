@@ -9,6 +9,7 @@ struct OfflineAreasView: View {
     let onOpenArea: (String) -> Void
     let onOpenManualArea: (_ name: String, _ sourceReference: String) -> Void
     let onDrawArea: () -> Void
+    let onOpenGuide: () -> Void
 
     @StateObject private var holder = ViewModelHolder(KoinViewModelProvider.shared.getOfflineAreasViewModel)
     private var viewModel: OfflineAreasViewModel { holder.viewModel }
@@ -34,6 +35,10 @@ struct OfflineAreasView: View {
             .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { backButton }
+                ToolbarItem(placement: .topBarTrailing) { newAreaButton }
+                if #available(iOS 26, *) {
+                    ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                }
                 ToolbarItem(placement: .topBarTrailing) { optionsMenu(canDeleteAll: uiState.canDeleteAll) }
             }
             .task {
@@ -140,14 +145,29 @@ struct OfflineAreasView: View {
         .accessibilityIdentifier(TestTags.shared.OFFLINE_AREAS_BACK_BUTTON)
     }
 
+    private var newAreaButton: some View {
+        Button {
+            viewModel.onEvent(event: OfflineAreasUiEventsAddClicked.shared)
+        } label: {
+            Label(strings.get(id: SharedRes.strings().offline_areas_option_new_area), systemImage: "plus")
+                .fontWeight(.semibold)
+                .foregroundStyle(.primary)
+        }
+        .labelStyle(.iconOnly)
+        .accessibilityIdentifier(TestTags.shared.OFFLINE_AREAS_OPTION_NEW_AREA)
+    }
+
     private func optionsMenu(canDeleteAll: Bool) -> some View {
         Menu {
             Button {
-                viewModel.onEvent(event: OfflineAreasUiEventsAddClicked.shared)
+                viewModel.onEvent(event: OfflineAreasUiEventsGuideClicked.shared)
             } label: {
-                Label(strings.get(id: SharedRes.strings().offline_areas_option_new_area), systemImage: "plus")
+                Label(
+                    strings.get(id: SharedRes.strings().offline_areas_option_guide),
+                    systemImage: "questionmark.circle"
+                )
             }
-            .accessibilityIdentifier(TestTags.shared.OFFLINE_AREAS_OPTION_NEW_AREA)
+            .accessibilityIdentifier(TestTags.shared.OFFLINE_AREAS_OPTION_GUIDE)
             if canDeleteAll {
                 Button(role: .destructive) {
                     viewModel.onEvent(event: OfflineAreasUiEventsDeleteAllClicked.shared)
@@ -175,6 +195,8 @@ struct OfflineAreasView: View {
             onOpenManualArea(effect.name, effect.sourceReference)
         case .drawArea:
             onDrawArea()
+        case .navigateToOfflineGuide:
+            onOpenGuide()
         }
     }
 }
@@ -247,18 +269,27 @@ struct OfflineAreasContentView: View {
     }
 
     private var emptyView: some View {
-        InfoView(
-            strings: strings,
-            infoViewData: InfoViewData(
-                infoViewType: .success,
-                icon: SharedRes.images().ic_no_internet,
-                title: SharedRes.strings().offline_areas_empty_title,
-                message: SharedRes.strings().offline_areas_empty_message
+        VStack(spacing: 16) {
+            InfoView(
+                strings: strings,
+                infoViewData: InfoViewData(
+                    infoViewType: .success,
+                    icon: SharedRes.images().ic_no_internet,
+                    title: SharedRes.strings().offline_areas_empty_title,
+                    message: SharedRes.strings().offline_areas_empty_message
+                )
             )
-        )
+            .accessibilityIdentifier(TestTags.shared.OFFLINE_AREAS_EMPTY_VIEW)
+            Button(strings.get(id: SharedRes.strings().offline_areas_empty_guide)) {
+                onEvent(OfflineAreasUiEventsGuideClicked.shared)
+            }
+            .font(.body.weight(.semibold))
+            .tint(Color(SharedRes.colors().primary.getUIColor()))
+            .frame(minHeight: 44)
+            .accessibilityIdentifier(TestTags.shared.OFFLINE_AREAS_EMPTY_GUIDE_BUTTON)
+        }
         .padding(.horizontal, 16)
         .padding(.top, 48)
-        .accessibilityIdentifier(TestTags.shared.OFFLINE_AREAS_EMPTY_VIEW)
     }
 
     private var areaCount: String {

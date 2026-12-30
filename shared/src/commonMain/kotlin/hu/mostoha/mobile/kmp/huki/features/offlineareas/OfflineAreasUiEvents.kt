@@ -4,6 +4,7 @@ sealed interface OfflineAreasUiEvents {
     data object ScreenViewed : OfflineAreasUiEvents
     data object BackClicked : OfflineAreasUiEvents
     data object AddClicked : OfflineAreasUiEvents
+    data object GuideClicked : OfflineAreasUiEvents
     data class OpenClicked(val area: OfflineAreaItem) : OfflineAreasUiEvents
     data class DeleteClicked(val area: OfflineAreaItem) : OfflineAreasUiEvents
     data object DeleteConfirmed : OfflineAreasUiEvents

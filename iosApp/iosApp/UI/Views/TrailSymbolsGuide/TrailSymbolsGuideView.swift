@@ -76,7 +76,10 @@ struct TrailSymbolsGuideView: View {
                     symbolRow(symbol)
                 }
             }
-            .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(
+                Color(.secondarySystemGroupedBackground),
+                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+            )
         }
         .padding(.horizontal, 16)
     }

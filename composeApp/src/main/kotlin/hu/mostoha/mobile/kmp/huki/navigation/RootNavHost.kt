@@ -43,6 +43,7 @@ import hu.mostoha.mobile.kmp.huki.ui.features.main.SidePanelList
 import hu.mostoha.mobile.kmp.huki.ui.features.main.isShortWindow
 import hu.mostoha.mobile.kmp.huki.ui.features.menu.MenuScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.offlineareas.OfflineAreasScreen
+import hu.mostoha.mobile.kmp.huki.ui.features.offlineguide.OfflineGuideScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.placehistory.PlaceHistoryScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.quickguide.QuickGuideScreen
 import hu.mostoha.mobile.kmp.huki.ui.features.settings.SettingsScreen
@@ -65,6 +66,7 @@ private object Routes {
     const val GPX_COLLECTION = "gpx_collection"
     const val OFFLINE_AREAS = "offline_areas"
     const val GPX_GUIDE = "gpx_guide"
+    const val OFFLINE_GUIDE = "offline_guide"
     const val TRAIL_SYMBOLS_GUIDE = "trail_symbols_guide"
     const val QUICK_GUIDE = "quick_guide"
     const val PLACE_HISTORY = "place_history"
@@ -279,6 +281,22 @@ private fun NavGraphBuilder.menuPages(pages: NavController, root: NavController,
                 root.openOnMap(Routes.EXTRA_OFFLINE_AREA_MANUAL_KEY, arrayOf(name, reference))
             },
             onDrawArea = { root.openOnMap(Routes.EXTRA_OPEN_OFFLINE_AREA_DRAW_KEY, true) },
+            onOpenGuide = { pages.navigate(Routes.OFFLINE_GUIDE) },
+        )
+    }
+    composable(Routes.OFFLINE_GUIDE) {
+        // Wide windows show the collection in the side panel, behind the pages
+        val opensCollectionInPanel = isInSheet || usesSidePanel()
+        OfflineGuideScreen(
+            onBack = { pages.popBackStack() },
+            onGpxCollectionClicked = { pages.openGpxCollection(root, isInPanel = opensCollectionInPanel) },
+            onOfflineAreasClicked = {
+                if (pages.previousBackStackEntry?.destination?.route == Routes.OFFLINE_AREAS) {
+                    pages.popBackStack()
+                } else {
+                    pages.navigate(Routes.OFFLINE_AREAS)
+                }
+            },
         )
     }
     composable(Routes.GPX_GUIDE) {
@@ -309,6 +327,14 @@ private fun NavController.openOnMap(key: String, value: Any) {
     popBackStack<Main>(inclusive = false)
 }
 
+private fun NavController.openGpxCollection(root: NavController, isInPanel: Boolean) {
+    if (isInPanel) {
+        root.openOnMap(Routes.EXTRA_OPEN_PANEL_LIST_KEY, SidePanelList.GPX_COLLECTION.name)
+    } else {
+        navigate(Routes.GPX_COLLECTION)
+    }
+}
+
 private fun NavGraphBuilder.menuPage(pages: NavController, root: NavController, isInSheet: Boolean) {
     composable(Routes.MENU) {
         MenuScreen(
@@ -318,15 +344,10 @@ private fun NavGraphBuilder.menuPage(pages: NavController, root: NavController, 
             onRoutePlannerClicked = { root.openOnMap(Routes.EXTRA_OPEN_ROUTE_PLANNER_KEY, true) },
             onRoundTripWizardClicked = { root.openOnMap(Routes.EXTRA_OPEN_ROUND_TRIP_WIZARD_KEY, true) },
             onDiscoverClicked = { root.openOnMap(Routes.EXTRA_OPEN_DISCOVER_KEY, true) },
-            onGpxCollectionClicked = {
-                if (isInSheet) {
-                    root.openOnMap(Routes.EXTRA_OPEN_PANEL_LIST_KEY, SidePanelList.GPX_COLLECTION.name)
-                } else {
-                    pages.navigate(Routes.GPX_COLLECTION)
-                }
-            },
+            onGpxCollectionClicked = { pages.openGpxCollection(root, isInPanel = isInSheet) },
             onOfflineAreasClicked = { pages.navigate(Routes.OFFLINE_AREAS) },
             onGpxGuideClicked = { pages.navigate(Routes.GPX_GUIDE) },
+            onOfflineGuideClicked = { pages.navigate(Routes.OFFLINE_GUIDE) },
             onTrailSymbolsGuideClicked = { pages.navigate(Routes.TRAIL_SYMBOLS_GUIDE) },
             onQuickGuideClicked = { pages.navigate(Routes.QUICK_GUIDE) },
             onPlaceHistoryClicked = {

@@ -193,6 +193,20 @@ class OfflineAreasViewModelTest {
     }
 
     @Test
+    fun `Given the areas screen - When guide clicked - Then the offline guide opens`() {
+        runTest {
+            val viewModel = createViewModel(FakeOfflineRepository(emptyList(), STORAGE))
+
+            viewModel.uiEffects.test {
+                viewModel.onEvent(OfflineAreasUiEvents.GuideClicked)
+                testDispatcher.scheduler.runCurrent()
+
+                awaitItem() shouldBe OfflineAreasUiEffects.NavigateToOfflineGuide
+            }
+        }
+    }
+
+    @Test
     fun `Given a pending delete - When delete confirmed - Then the area is deleted and gone from the list`() {
         runTest {
             val repository = FakeOfflineRepository(listOf(GPX_AREA), STORAGE)

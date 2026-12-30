@@ -51,6 +51,7 @@ class MenuViewModel(
             MenuUiEvents.GpxCollectionClicked -> sendEffect(MenuUiEffects.NavigateToGpxCollection)
             MenuUiEvents.OfflineAreasClicked -> sendEffect(MenuUiEffects.NavigateToOfflineAreas)
             MenuUiEvents.GpxGuideClicked -> sendEffect(MenuUiEffects.NavigateToGpxGuide)
+            MenuUiEvents.OfflineGuideClicked -> sendEffect(MenuUiEffects.NavigateToOfflineGuide)
             MenuUiEvents.TrailSymbolsGuideClicked -> sendEffect(MenuUiEffects.NavigateToTrailSymbolsGuide)
             MenuUiEvents.QuickGuideClicked -> sendEffect(MenuUiEffects.NavigateToQuickGuide)
             MenuUiEvents.EmailClicked -> openEmail()

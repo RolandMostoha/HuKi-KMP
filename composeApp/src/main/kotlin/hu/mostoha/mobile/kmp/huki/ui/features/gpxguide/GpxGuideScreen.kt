@@ -1,17 +1,12 @@
 package hu.mostoha.mobile.kmp.huki.ui.features.gpxguide
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,17 +16,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.features.gpxguide.GpxGuideUiEvents
@@ -39,6 +30,7 @@ import hu.mostoha.mobile.kmp.huki.features.gpxguide.GpxGuideViewModel
 import hu.mostoha.mobile.kmp.huki.model.domain.HikeRecommendation
 import hu.mostoha.mobile.kmp.huki.theme.Dimens
 import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
+import hu.mostoha.mobile.kmp.huki.ui.components.GuideIntroCard
 import hu.mostoha.mobile.kmp.huki.ui.components.GuideSection
 import hu.mostoha.mobile.kmp.huki.ui.components.GuideStep
 import hu.mostoha.mobile.kmp.huki.ui.components.GuideStepBadge
@@ -46,7 +38,6 @@ import hu.mostoha.mobile.kmp.huki.ui.components.GuideStepDivider
 import hu.mostoha.mobile.kmp.huki.ui.components.HikeRecommendationCard
 import hu.mostoha.mobile.kmp.huki.ui.components.ScreenViewEffect
 import hu.mostoha.mobile.kmp.huki.util.TestTags
-import hu.mostoha.mobile.kmp.huki.util.mokoColor
 import hu.mostoha.mobile.kmp.huki.util.mokoString
 import hu.mostoha.mobile.kmp.huki.util.openUrl
 import org.koin.compose.viewmodel.koinViewModel
@@ -101,62 +92,13 @@ private fun GpxGuideContent(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 .padding(innerPadding)
                 .padding(top = Dimens.Small, bottom = Dimens.ExtraLarge),
         ) {
-            WhatIsCard()
+            GuideIntroCard(
+                iconResId = SharedRes.images.ic_gpx.drawableResId,
+                title = mokoString(SharedRes.strings.gpx_guide_what_title),
+                message = mokoString(SharedRes.strings.gpx_guide_what_message),
+            )
             StepsSection(onOpenUrl = { context.openUrl(it) })
         }
-    }
-}
-
-@Composable
-private fun WhatIsCard(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .padding(horizontal = Dimens.Large)
-            .clip(RoundedCornerShape(Dimens.Large))
-            .background(MaterialTheme.colorScheme.background)
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                shape = RoundedCornerShape(Dimens.Large),
-            )
-            .padding(Dimens.MediumLarge),
-        verticalArrangement = Arrangement.spacedBy(Dimens.Small),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconChip()
-            Text(
-                text = mokoString(SharedRes.strings.gpx_guide_what_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        Text(
-            text = mokoString(SharedRes.strings.gpx_guide_what_message),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun IconChip() {
-    Box(
-        modifier = Modifier
-            .size(38.dp)
-            .clip(RoundedCornerShape(11.dp))
-            .background(mokoColor(SharedRes.colors.primary).copy(alpha = 0.1f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = ImageVector.vectorResource(SharedRes.images.ic_gpx.drawableResId),
-            contentDescription = null,
-            tint = mokoColor(SharedRes.colors.primary),
-            modifier = Modifier.size(Dimens.IconSmall),
-        )
     }
 }
 

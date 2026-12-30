@@ -61,6 +61,7 @@ class OfflineAreasViewModel(
             OfflineAreasUiEvents.ScreenViewed -> analyticsService.logScreenView(Screen.OFFLINE_AREAS)
             OfflineAreasUiEvents.BackClicked -> sendEffect(OfflineAreasUiEffects.NavigateBack)
             OfflineAreasUiEvents.AddClicked -> sendEffect(OfflineAreasUiEffects.DrawArea)
+            OfflineAreasUiEvents.GuideClicked -> sendEffect(OfflineAreasUiEffects.NavigateToOfflineGuide)
             is OfflineAreasUiEvents.OpenClicked -> openArea(event.area)
             is OfflineAreasUiEvents.DeleteClicked -> _uiState.update { it.copy(pendingDelete = event.area) }
             OfflineAreasUiEvents.DeleteDismissed -> _uiState.update { it.copy(pendingDelete = null) }

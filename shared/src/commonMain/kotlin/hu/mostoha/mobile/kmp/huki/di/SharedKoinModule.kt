@@ -20,6 +20,7 @@ import hu.mostoha.mobile.kmp.huki.features.menu.MenuViewModel
 import hu.mostoha.mobile.kmp.huki.features.offlineareadraw.OfflineAreaDrawViewModel
 import hu.mostoha.mobile.kmp.huki.features.offlineareas.OfflineAreasViewModel
 import hu.mostoha.mobile.kmp.huki.features.offlinedownload.OfflineDownloadViewModel
+import hu.mostoha.mobile.kmp.huki.features.offlineguide.OfflineGuideViewModel
 import hu.mostoha.mobile.kmp.huki.features.placefinder.PlaceFinderViewModel
 import hu.mostoha.mobile.kmp.huki.features.placehistory.PlaceHistoryViewModel
 import hu.mostoha.mobile.kmp.huki.features.quickguide.QuickGuideViewModel
@@ -228,6 +229,7 @@ val viewModelModule = module {
     viewModelOf(::OfflineAreasViewModel)
     viewModelOf(::OfflineAreaDrawViewModel)
     viewModelOf(::GpxGuideViewModel)
+    viewModelOf(::OfflineGuideViewModel)
     viewModelOf(::TrailSymbolsGuideViewModel)
     viewModelOf(::QuickGuideViewModel)
     viewModelOf(::LocationIqViewModel)

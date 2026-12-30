@@ -19,9 +19,31 @@ extension MainView {
                 onDrawArea: {
                     viewModel.onEvent(event: OfflineAreaUiEventsOfflineAreaDrawClicked.shared)
                     navigationPath = NavigationPath()
-                }
+                },
+                onOpenGuide: { navigationPath.append(OfflineGuideRoute.offlineGuideFromOfflineAreas) }
             )
         }
+        .navigationDestination(for: OfflineGuideRoute.self) { route in
+            OfflineGuideView(
+                onGpxCollectionClicked: openGpxCollectionFromPage,
+                onOfflineAreasClicked: { openOfflineAreas(from: route, path: &navigationPath) }
+            )
+        }
+    }
+
+    func openOfflineAreas(from route: OfflineGuideRoute, path: inout NavigationPath) {
+        switch route {
+        case .offlineGuide: path.append(OfflineAreasRoute.offlineAreas)
+        case .offlineGuideFromOfflineAreas: path.removeLast()
+        }
+    }
+
+    private func openGpxCollectionFromPage() {
+        // The side panel is behind the pages
+        if layoutMode.usesSidePanel {
+            navigationPath = NavigationPath()
+        }
+        openList(.gpxCollection)
     }
 }
 

@@ -21,6 +21,7 @@ import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,6 +67,7 @@ fun OfflineAreasScreen(
     onOpenArea: (gpxFileUri: String) -> Unit,
     onOpenManualArea: (name: String, sourceReference: String) -> Unit,
     onDrawArea: () -> Unit,
+    onOpenGuide: () -> Unit,
     isClosable: Boolean = false,
     viewModel: OfflineAreasViewModel = koinViewModel(),
 ) {
@@ -79,6 +81,7 @@ fun OfflineAreasScreen(
         onOpenArea = onOpenArea,
         onOpenManualArea = onOpenManualArea,
         onDrawArea = onDrawArea,
+        onOpenGuide = onOpenGuide,
         isClosable = isClosable,
     )
 }
@@ -93,6 +96,7 @@ private fun OfflineAreasContent(
     onOpenArea: (String) -> Unit,
     onOpenManualArea: (String, String) -> Unit,
     onDrawArea: () -> Unit,
+    onOpenGuide: () -> Unit,
     isClosable: Boolean = false,
 ) {
     LaunchedEffect(uiEffects) {
@@ -102,6 +106,7 @@ private fun OfflineAreasContent(
                 is OfflineAreasUiEffects.OpenArea -> onOpenArea(effect.gpxFileUri)
                 is OfflineAreasUiEffects.OpenManualArea -> onOpenManualArea(effect.name, effect.sourceReference)
                 OfflineAreasUiEffects.DrawArea -> onDrawArea()
+                OfflineAreasUiEffects.NavigateToOfflineGuide -> onOpenGuide()
             }
         }
     }
@@ -127,7 +132,7 @@ private fun OfflineAreasContent(
                 actions = {
                     OfflineAreasOptionsMenu(
                         canDeleteAll = uiState.canDeleteAll,
-                        onNewAreaClick = { onEvent(OfflineAreasUiEvents.AddClicked) },
+                        onGuideClick = { onEvent(OfflineAreasUiEvents.GuideClicked) },
                         onDeleteAllClick = { onEvent(OfflineAreasUiEvents.DeleteAllClicked) },
                     )
                 },
@@ -137,6 +142,9 @@ private fun OfflineAreasContent(
                 ),
                 scrollBehavior = scrollBehavior,
             )
+        },
+        floatingActionButton = {
+            NewOfflineAreaFab(onClick = { onEvent(OfflineAreasUiEvents.AddClicked) })
         },
     ) { innerPadding ->
         val layoutDirection = LocalLayoutDirection.current
@@ -152,7 +160,7 @@ private fun OfflineAreasContent(
                 start = Dimens.Large,
                 end = Dimens.Large,
                 top = Dimens.Small,
-                bottom = innerPadding.calculateBottomPadding() + Dimens.ExtraLarge,
+                bottom = innerPadding.calculateBottomPadding() + FabClearance,
             ),
             verticalArrangement = Arrangement.spacedBy(Dimens.Small),
         ) {
@@ -169,7 +177,9 @@ private fun OfflineAreasContent(
                 ) { state ->
                     when (state) {
                         ContentState.LOADING -> OfflineAreasLoadingView()
-                        ContentState.EMPTY -> OfflineAreasEmptyView()
+                        ContentState.EMPTY -> OfflineAreasEmptyView(
+                            onGuideClick = { onEvent(OfflineAreasUiEvents.GuideClicked) },
+                        )
                         ContentState.LIST -> OfflineAreasList(areas = uiState.areas, onEvent = onEvent)
                     }
                 }
@@ -204,6 +214,8 @@ private fun OfflineAreasContent(
         )
     }
 }
+
+private val FabClearance = 88.dp
 
 private enum class ContentState { LOADING, EMPTY, LIST }
 
@@ -270,19 +282,35 @@ private fun OfflineAreasLoadingView() {
 }
 
 @Composable
-private fun OfflineAreasEmptyView() {
-    InfoView(
-        infoViewData = InfoViewData(
-            infoViewType = InfoViewType.INFO,
-            icon = SharedRes.images.ic_no_internet,
-            title = SharedRes.strings.offline_areas_empty_title,
-            message = SharedRes.strings.offline_areas_empty_message,
-        ),
+private fun OfflineAreasEmptyView(onGuideClick: () -> Unit) {
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = Dimens.Huge)
-            .testTag(TestTags.OFFLINE_AREAS_EMPTY_VIEW),
-    )
+            .padding(top = Dimens.Huge),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
+    ) {
+        InfoView(
+            infoViewData = InfoViewData(
+                infoViewType = InfoViewType.INFO,
+                icon = SharedRes.images.ic_no_internet,
+                title = SharedRes.strings.offline_areas_empty_title,
+                message = SharedRes.strings.offline_areas_empty_message,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag(TestTags.OFFLINE_AREAS_EMPTY_VIEW),
+        )
+        TextButton(
+            onClick = onGuideClick,
+            modifier = Modifier.testTag(TestTags.OFFLINE_AREAS_EMPTY_GUIDE_BUTTON),
+        ) {
+            Text(
+                text = mokoString(SharedRes.strings.offline_areas_empty_guide),
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
 }
 
 @Composable
@@ -360,6 +388,7 @@ private fun OfflineAreasContentPreview() {
             onOpenArea = {},
             onOpenManualArea = { _, _ -> },
             onDrawArea = {},
+            onOpenGuide = {},
         )
     }
 }
@@ -376,6 +405,7 @@ private fun OfflineAreasEmptyPreview() {
             onOpenArea = {},
             onOpenManualArea = { _, _ -> },
             onDrawArea = {},
+            onOpenGuide = {},
         )
     }
 }
@@ -392,6 +422,7 @@ private fun OfflineAreasLoadingPreview() {
             onOpenArea = {},
             onOpenManualArea = { _, _ -> },
             onDrawArea = {},
+            onOpenGuide = {},
         )
     }
 }

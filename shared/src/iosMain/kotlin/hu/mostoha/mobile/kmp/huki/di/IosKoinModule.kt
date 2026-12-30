@@ -27,6 +27,7 @@ import hu.mostoha.mobile.kmp.huki.features.menu.MenuViewModel
 import hu.mostoha.mobile.kmp.huki.features.offlineareadraw.OfflineAreaDrawViewModel
 import hu.mostoha.mobile.kmp.huki.features.offlineareas.OfflineAreasViewModel
 import hu.mostoha.mobile.kmp.huki.features.offlinedownload.OfflineDownloadViewModel
+import hu.mostoha.mobile.kmp.huki.features.offlineguide.OfflineGuideViewModel
 import hu.mostoha.mobile.kmp.huki.features.placefinder.PlaceFinderViewModel
 import hu.mostoha.mobile.kmp.huki.features.placehistory.PlaceHistoryViewModel
 import hu.mostoha.mobile.kmp.huki.features.quickguide.QuickGuideViewModel
@@ -134,6 +135,7 @@ object KoinViewModelProvider : KoinComponent {
     fun getOfflineAreasViewModel(owner: IosViewModelStoreOwner): OfflineAreasViewModel = owner.resolve()
     fun getOfflineAreaDrawViewModel(owner: IosViewModelStoreOwner): OfflineAreaDrawViewModel = owner.resolve()
     fun getGpxGuideViewModel(owner: IosViewModelStoreOwner): GpxGuideViewModel = owner.resolve()
+    fun getOfflineGuideViewModel(owner: IosViewModelStoreOwner): OfflineGuideViewModel = owner.resolve()
     fun getTrailSymbolsGuideViewModel(owner: IosViewModelStoreOwner): TrailSymbolsGuideViewModel = owner.resolve()
     fun getQuickGuideViewModel(owner: IosViewModelStoreOwner): QuickGuideViewModel = owner.resolve()
     fun getLocationIqViewModel(owner: IosViewModelStoreOwner): LocationIqViewModel = owner.resolve()
