@@ -76,7 +76,5 @@ iosApp/fastlane/metadata/review_information/demo_password.txt
 __pycache__/
 *.pyc
 
-# Raw screenshot captures and AppMockUp design sources live in Google Drive
+# Raw screenshot captures live in Google Drive
 tools/screenshots/raw/
-tools/screenshots/appmockup/
-*.mockup

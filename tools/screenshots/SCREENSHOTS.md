@@ -74,8 +74,9 @@ bar (`FeatureFlags.DEBUG_CAMERA_PANEL_ENABLED`) and moves the camera to a typed 
 - iPhone Duo (fastlane ≥ 2.241.1): closed 1398x2034 and open 2853x2007 (or 2007x2853) both go into the one
   `APP_IPHONE_DUO` set, 10 screenshots at most, ordered by filename: `iPhoneDuo_store_screenshot_1` is the closed
   screen, 2–6 the open one.
-- The AppMockUp `.mockup` design sources that produce those PNGs and the raw captures live in Google Drive
-  (`HuKi/App Store Screenshots <yyyy> <MM>/`), not in git: they are gitignored.
+- The AppMockUp `.mockup` design sources that produce those PNGs live in `tools/screenshots/appmockup/`. Commit them only
+  with a finished screenshot set: every saved version adds its full size (9–20 MB) to the repo.
+- The raw captures live in Google Drive (`HuKi/App Store Screenshots <yyyy> <MM>/`), not in git: they are gitignored.
 - Android tablet: `composeApp/fastlane/metadata/android/<locale>/images/tenInchScreenshots/` (`1_en-US.png` …),
   uploaded with the listing like `phoneScreenshots/`.
 - Android foldable: `composeApp/fastlane/metadata/android/<locale>/images/foldableScreenshots/`, in store order, like the
