@@ -117,12 +117,22 @@ appId: ${APP_ID}
     visible:
       id: GPX_COLLECTION_RENAME_SHEET
     timeout: 5000
+# At the end of the field: eraseText only deletes what is before the cursor
 - tapOn:
     id: GPX_COLLECTION_RENAME_NAME
+    point: "95%,50%"
 - eraseText
 - inputText: "Maestro renamed"
 - tapOn:
     id: GPX_COLLECTION_RENAME_DONE
+# The keyboard can push the sheet up during the tap, which then misses the button
+- runFlow:
+    when:
+      visible:
+        id: GPX_COLLECTION_RENAME_SHEET
+    commands:
+      - tapOn:
+          id: GPX_COLLECTION_RENAME_DONE
 - extendedWaitUntil:
     visible: "Maestro renamed.gpx"
     timeout: 5000

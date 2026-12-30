@@ -19,6 +19,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.GpxFileDay
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxFileHeader
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxFileItem
 import hu.mostoha.mobile.kmp.huki.model.domain.GpxOrigin
+import hu.mostoha.mobile.kmp.huki.repository.FakeOfflineRepository
 import hu.mostoha.mobile.kmp.huki.repository.GpxRepository
 import hu.mostoha.mobile.kmp.huki.service.FakeAnalyticsService
 import hu.mostoha.mobile.kmp.huki.service.FakeCrashlyticsService
@@ -46,6 +47,7 @@ class GpxCollectionViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val gpxRepository = mock<GpxRepository>()
+    private val offlineRepository = FakeOfflineRepository()
     private val analyticsService = FakeAnalyticsService()
     private val crashlyticsService = FakeCrashlyticsService()
 
@@ -65,7 +67,13 @@ class GpxCollectionViewModelTest {
     }
 
     private fun createViewModel(): GpxCollectionViewModel {
-        val viewModel = GpxCollectionViewModel(gpxRepository, analyticsService, crashlyticsService, clock)
+        val viewModel = GpxCollectionViewModel(
+            gpxRepository,
+            offlineRepository,
+            analyticsService,
+            crashlyticsService,
+            clock,
+        )
         testDispatcher.scheduler.runCurrent()
         return viewModel
     }
@@ -314,6 +322,7 @@ class GpxCollectionViewModelTest {
             val uiState = viewModel.uiState.value
             uiState.pendingRename shouldBe null
             uiState.sections.single().items.single().file shouldBe renamed
+            offlineRepository.followedRenames shouldBe listOf("uri/today.gpx" to "uri/Pilis tour.gpx")
         }
     }
 

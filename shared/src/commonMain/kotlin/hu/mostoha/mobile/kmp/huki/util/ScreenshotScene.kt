@@ -5,6 +5,7 @@ import dev.icerock.moko.resources.desc.Resource
 import dev.icerock.moko.resources.desc.StringDesc
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.features.map.LandscapesGrouping
+import hu.mostoha.mobile.kmp.huki.features.offlineareadraw.OfflineAreaFrame
 import hu.mostoha.mobile.kmp.huki.features.routeplanner.RoutePlannerUiState
 import hu.mostoha.mobile.kmp.huki.model.domain.CameraPosition
 import hu.mostoha.mobile.kmp.huki.model.domain.CameraTarget
@@ -21,6 +22,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlannerWaypoint
  * Store screenshot scenes, opened in debug builds by the [AppLaunchConfig.ARG_SCREENSHOT_SCENE] launch argument.
  * The camera fits [bounds], so a scene frames the same area on phones, tablets and both screens of a foldable.
  * [compactBounds], when set, replaces it in the bottom sheet layout, whose sheet padding leaves a small map.
+ * [offlineAreaFrame], when set, opens the offline area drawing with this frame.
  */
 enum class ScreenshotScene(
     val id: Int,
@@ -31,6 +33,7 @@ enum class ScreenshotScene(
     val landscapes: FeatureSession.Landscapes? = null,
     val showsSheetInSidePanel: Boolean = false,
     val cameraPadding: ContentPadding? = null,
+    val offlineAreaFrame: OfflineAreaFrame? = null,
 ) {
     DANUBE_BEND(
         id = 1,
@@ -93,6 +96,20 @@ enum class ScreenshotScene(
             isSheetVisible = false,
         ),
         showsSheetInSidePanel = true,
+    ),
+    OFFLINE_MAPS(
+        id = 6,
+        bounds = CameraTarget.Bounds(
+            locations = listOf(Location(46.77571, 17.45727), Location(46.82702, 17.53222)),
+        ),
+        cameraPadding = ContentPadding.MAP_OFFLINE_AREA_DRAW,
+        // The largest frame fills the camera's padded region, so the drawn area is the scene's bounds
+        offlineAreaFrame = OfflineAreaFrame(
+            left = OfflineAreaFrame.MAX_EDGE,
+            top = OfflineAreaFrame.MAX_EDGE,
+            right = OfflineAreaFrame.MAX_EDGE,
+            bottom = OfflineAreaFrame.MAX_EDGE,
+        ),
     ),
     ;
 

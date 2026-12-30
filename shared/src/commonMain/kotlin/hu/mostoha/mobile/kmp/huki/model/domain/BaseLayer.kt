@@ -10,24 +10,28 @@ enum class BaseLayer(
     val provider: String,
     val hasDarkVariant: Boolean,
     val rasterBaseMap: RasterBaseMap? = null,
+    val mapboxStyleUri: String? = null,
 ) {
     OUTDOORS(
         title = SharedRes.strings.layers_base_outdoors_title,
         image = SharedRes.images.ic_layers_outdoors,
         provider = "Mapbox",
         hasDarkVariant = true,
+        mapboxStyleUri = "mapbox://styles/mapbox/outdoors-v12",
     ),
     CITY(
         title = SharedRes.strings.layers_base_city_title,
         image = SharedRes.images.ic_layers_streets,
         provider = "Mapbox",
         hasDarkVariant = true,
+        mapboxStyleUri = "mapbox://styles/mapbox/standard",
     ),
     SATELLITE(
         title = SharedRes.strings.layers_base_satellite_title,
         image = SharedRes.images.ic_layers_satellite,
         provider = "Mapbox",
         hasDarkVariant = true,
+        mapboxStyleUri = "mapbox://styles/mapbox/standard-satellite",
     ),
     TUHU(
         title = SharedRes.strings.layers_base_tuhu_title,
@@ -56,4 +60,7 @@ enum class BaseLayer(
      * Whether the map renders dark, a light-only layer stays light in dark mode.
      */
     fun isDarkMap(isDarkMode: Boolean): Boolean = isDarkMode && hasDarkVariant
+
+    val offlinePolicy: OfflinePolicy
+        get() = rasterBaseMap?.offlinePolicy ?: OfflinePolicy.MAPBOX_TILESTORE
 }

@@ -11,7 +11,9 @@ struct MenuView: View {
     let onRoundTripWizardClicked: () -> Void
     let onDiscoverClicked: () -> Void
     let onGpxCollectionClicked: () -> Void
+    let onOfflineAreasClicked: () -> Void
     let onGpxGuideClicked: () -> Void
+    let onOfflineGuideClicked: () -> Void
     let onTrailSymbolsGuideClicked: () -> Void
     let onQuickGuideClicked: () -> Void
     let onPlaceHistoryClicked: () -> Void
@@ -159,6 +161,8 @@ private extension MenuView {
         case .navigateToDiscover: return onDiscoverClicked
         case .navigateToPlaceHistory: return onPlaceHistoryClicked
         case .navigateToGpxCollection: return onGpxCollectionClicked
+        case .navigateToOfflineAreas: return onOfflineAreasClicked
+        case .navigateToOfflineGuide: return onOfflineGuideClicked
         default: return nil
         }
     }

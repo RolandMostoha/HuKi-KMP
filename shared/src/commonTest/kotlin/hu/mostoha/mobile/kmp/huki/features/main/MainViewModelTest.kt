@@ -50,6 +50,10 @@ import hu.mostoha.mobile.kmp.huki.model.domain.MapPoi
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MyLocationStatus
 import hu.mostoha.mobile.kmp.huki.model.domain.NonGpxFileException
+import hu.mostoha.mobile.kmp.huki.model.domain.OfflineAreaBounds
+import hu.mostoha.mobile.kmp.huki.model.domain.OfflineAreaKind
+import hu.mostoha.mobile.kmp.huki.model.domain.OfflineAreaStatus
+import hu.mostoha.mobile.kmp.huki.model.domain.OfflineDownloadSource
 import hu.mostoha.mobile.kmp.huki.model.domain.OsmType
 import hu.mostoha.mobile.kmp.huki.model.domain.Place
 import hu.mostoha.mobile.kmp.huki.model.domain.PlaceCategory
@@ -69,6 +73,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.WaypointType
 import hu.mostoha.mobile.kmp.huki.model.domain.toLocations
 import hu.mostoha.mobile.kmp.huki.model.mapper.toCurrentWhatsNew
 import hu.mostoha.mobile.kmp.huki.model.mapper.toGpxWaypoints
+import hu.mostoha.mobile.kmp.huki.model.mapper.toOfflineDownloadSource
 import hu.mostoha.mobile.kmp.huki.model.mapper.toPlace
 import hu.mostoha.mobile.kmp.huki.model.mapper.withDistanceFrom
 import hu.mostoha.mobile.kmp.huki.model.network.LocationIqPlace
@@ -79,8 +84,11 @@ import hu.mostoha.mobile.kmp.huki.repository.DefaultMapCameraStore
 import hu.mostoha.mobile.kmp.huki.repository.DestinationRepository
 import hu.mostoha.mobile.kmp.huki.repository.FakeLandscapeRepository
 import hu.mostoha.mobile.kmp.huki.repository.FakeLocationLinkResolver
+import hu.mostoha.mobile.kmp.huki.repository.FakeOfflineDownloadManager
 import hu.mostoha.mobile.kmp.huki.repository.FakeOktRepository
+import hu.mostoha.mobile.kmp.huki.repository.FakeStoredTileIndex
 import hu.mostoha.mobile.kmp.huki.repository.FakeSupporterRepository
+import hu.mostoha.mobile.kmp.huki.repository.FakeUnfinishedOfflineDownloads
 import hu.mostoha.mobile.kmp.huki.repository.GeocodingRepository
 import hu.mostoha.mobile.kmp.huki.repository.GpxRepository
 import hu.mostoha.mobile.kmp.huki.repository.LocationLinkResult
@@ -98,6 +106,7 @@ import hu.mostoha.mobile.kmp.huki.util.OverviewCameraTransition
 import hu.mostoha.mobile.kmp.huki.util.RoutePlanConstants
 import hu.mostoha.mobile.kmp.huki.util.distanceBetween
 import hu.mostoha.mobile.kmp.huki.util.formatter.DistanceFormatter
+import hu.mostoha.mobile.kmp.huki.util.manualOfflineSourceReference
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotBeEmpty
@@ -111,8 +120,10 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.maplibre.spatialk.units.extensions.kilometers
@@ -122,6 +133,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModelTest {
@@ -130,6 +142,19 @@ class MainViewModelTest {
         const val TRAIL_ROUTES_JSON =
             """[{"id":1,"jel":"k","name":"Kéktúra","ref":"OKT","network":"nwn","route":"hiking","km":22.1},""" +
                 """{"id":2,"jel":"z+","name":"Z+","network":"lwn","route":"hiking","km":4.3}]"""
+        val UNFINISHED_BANNER_DELAY = 3.seconds
+        val UNFINISHED_AREAS = listOf(
+            FakeOfflineDownloadManager.area("area-1", "gpx/pilis.gpx", emptyList(), OfflineAreaStatus.INCOMPLETE),
+        )
+        val UNFINISHED_BANNER = UnfinishedDownloadsBanner(areaIds = listOf("area-1"))
+        val DRAWN_AREA_BOUNDS = OfflineAreaBounds(south = 47.7, west = 18.9, north = 47.75, east = 18.95)
+        val UNFINISHED_DRAWN_AREA = FakeOfflineDownloadManager.area(
+            id = "drawn",
+            sourceReference = manualOfflineSourceReference(DRAWN_AREA_BOUNDS),
+            layers = emptyList(),
+            status = OfflineAreaStatus.INCOMPLETE,
+            kind = OfflineAreaKind.MANUAL,
+        )
 
         /**
          * A fresh start flies in from the Hungary overview, a zoom change long enough for the max duration.
@@ -205,6 +230,7 @@ class MainViewModelTest {
     }
     private val analyticsService = FakeAnalyticsService()
     private val supporterRepository = FakeSupporterRepository()
+    private val unfinishedOfflineDownloads = FakeUnfinishedOfflineDownloads()
     private val crashlyticsService = FakeCrashlyticsService()
     private val incomingLinkStore = DefaultIncomingLinkStore()
     private val locationLinkResolver = FakeLocationLinkResolver()
@@ -446,6 +472,8 @@ class MainViewModelTest {
             incomingLinkStore = incomingLinkStore,
             locationLinkResolver = locationLinkResolver,
             supporterRepository = supporterRepository,
+            storedTileIndex = FakeStoredTileIndex(),
+            unfinishedOfflineDownloads = unfinishedOfflineDownloads,
             analyticsService = analyticsService,
             crashlyticsService = crashlyticsService,
             defaultDispatcher = testDispatcher,
@@ -2654,6 +2682,99 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `Given loaded GPX - When GpxOfflineDownloadClicked - Then the track closes and the download sheet highlights its area`() {
+        runTest {
+            everySuspend { gpxRepository.readGpxFile(any()) } returns TEST_GPX_DETAILS
+            val viewModel = createViewModel(grantedPermission = true)
+            viewModel.onEvent(GpxUiEvents.GpxFileSelected("uri"))
+            advanceUntilIdle()
+
+            viewModel.onEvent(GpxUiEvents.GpxOfflineDownloadClicked)
+            advanceUntilIdle()
+
+            with(viewModel.uiState.value) {
+                mapUiState.gpxDetails shouldBe null
+                val sheet = sheet.shouldBeInstanceOf<Sheet.OfflineDownload>()
+                sheet.source shouldBe TEST_GPX_DETAILS.toOfflineDownloadSource()
+                sheet.highlight.shouldNotBeNull().bounds.shouldNotBeEmpty()
+            }
+        }
+    }
+
+    @Test
+    fun `Given an offline area of a GPX - When GpxOfflineAreaOpened - Then the download sheet highlights its area without the track`() {
+        runTest {
+            everySuspend { gpxRepository.readGpxFile(any()) } returns TEST_GPX_DETAILS
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.onEvent(GpxUiEvents.GpxOfflineAreaOpened("uri"))
+            advanceUntilIdle()
+
+            with(viewModel.uiState.value) {
+                mapUiState.gpxDetails shouldBe null
+                isGpxLoading shouldBe false
+                val sheet = sheet.shouldBeInstanceOf<Sheet.OfflineDownload>()
+                sheet.source shouldBe TEST_GPX_DETAILS.toOfflineDownloadSource()
+                sheet.highlight.shouldNotBeNull().bounds.shouldNotBeEmpty()
+            }
+        }
+    }
+
+    @Test
+    fun `Given the drawing - When its layout changes - Then the camera pads the drawing again`() {
+        runTest {
+            val viewModel = createViewModel(grantedPermission = true)
+            viewModel.onEvent(OfflineAreaUiEvents.OfflineAreaDrawClicked)
+            advanceUntilIdle()
+
+            viewModel.mapUiEffects.test {
+                cancelAndIgnoreRemainingEvents()
+            }
+            viewModel.mapUiEffects.test {
+                viewModel.onEvent(OfflineAreaUiEvents.OfflineAreaDrawLayoutChanged)
+                advanceUntilIdle()
+
+                val effect = expectMostRecentItem().shouldBeInstanceOf<MapUiEffects.UpdateCamera>()
+                effect.contentPadding shouldBe ContentPadding.MAP_OFFLINE_AREA_DRAW
+            }
+        }
+    }
+
+    @Test
+    fun `Given GPX without a single point - When GpxOfflineDownloadClicked - Then the sheet opens without a highlight`() {
+        runTest {
+            val emptyGpx = TEST_GPX_DETAILS.copy(locations = emptyList(), waypoints = emptyList())
+            everySuspend { gpxRepository.readGpxFile(any()) } returns emptyGpx
+            val viewModel = createViewModel(grantedPermission = true)
+            viewModel.onEvent(GpxUiEvents.GpxFileSelected("uri"))
+            advanceUntilIdle()
+
+            viewModel.onEvent(GpxUiEvents.GpxOfflineDownloadClicked)
+            advanceUntilIdle()
+
+            viewModel.uiState.value.sheet.shouldBeInstanceOf<Sheet.OfflineDownload>().highlight shouldBe null
+        }
+    }
+
+    @Test
+    fun `Given the offline download sheet - When SheetDismissed - Then its highlight is gone with it`() {
+        runTest {
+            everySuspend { gpxRepository.readGpxFile(any()) } returns TEST_GPX_DETAILS
+            val viewModel = createViewModel(grantedPermission = true)
+            viewModel.onEvent(GpxUiEvents.GpxFileSelected("uri"))
+            advanceUntilIdle()
+            viewModel.onEvent(GpxUiEvents.GpxOfflineDownloadClicked)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MainUiEvents.SheetDismissed)
+            advanceUntilIdle()
+
+            viewModel.uiState.value.sheet shouldBe null
+        }
+    }
+
+    @Test
     fun `Given loaded GPX - When GpxMapsNavigationClicked START - Then effect is OpenMapsNavigation to start`() {
         runTest {
             val startLocation = Location(47.0, 19.0, 300.0)
@@ -3517,6 +3638,170 @@ class MainViewModelTest {
             advanceUntilIdle()
 
             analyticsService.loggedEvents shouldBe listOf(AnalyticsEvent.GpxOverviewClicked)
+        }
+    }
+
+    @Test
+    fun `Given unfinished offline areas - When the launch settles - Then the banner offers them`() {
+        runTest {
+            unfinishedOfflineDownloads.unoffered = UNFINISHED_AREAS
+
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceTimeBy(UNFINISHED_BANNER_DELAY)
+            runCurrent()
+
+            viewModel.uiState.value.unfinishedDownloads shouldBe UNFINISHED_BANNER
+        }
+    }
+
+    @Test
+    fun `Given unfinished downloads banner - When nothing is tapped - Then it hides by itself`() {
+        runTest {
+            unfinishedOfflineDownloads.unoffered = UNFINISHED_AREAS
+
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceUntilIdle()
+
+            viewModel.uiState.value.unfinishedDownloads shouldBe null
+        }
+    }
+
+    @Test
+    fun `Given unfinished downloads banner - When continue - Then the areas are shown paused and the banner hides`() {
+        runTest {
+            unfinishedOfflineDownloads.unoffered = UNFINISHED_AREAS
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceTimeBy(UNFINISHED_BANNER_DELAY)
+            runCurrent()
+
+            viewModel.onEvent(OfflineAreaUiEvents.UnfinishedDownloadsContinueClicked)
+            runCurrent()
+
+            unfinishedOfflineDownloads.shownPaused shouldBe listOf(UNFINISHED_BANNER.areaIds)
+            viewModel.uiState.value.unfinishedDownloads shouldBe null
+        }
+    }
+
+    @Test
+    fun `Given one unfinished drawn area - When continue - Then its download sheet opens`() {
+        runTest {
+            unfinishedOfflineDownloads.unoffered = listOf(UNFINISHED_DRAWN_AREA)
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceTimeBy(UNFINISHED_BANNER_DELAY)
+            runCurrent()
+
+            viewModel.onEvent(OfflineAreaUiEvents.UnfinishedDownloadsContinueClicked)
+            advanceUntilIdle()
+
+            unfinishedOfflineDownloads.shownPaused shouldBe listOf(listOf(UNFINISHED_DRAWN_AREA.id))
+            val sheet = viewModel.uiState.value.sheet.shouldBeInstanceOf<Sheet.OfflineDownload>()
+            sheet.source shouldBe OfflineDownloadSource.Manual(UNFINISHED_DRAWN_AREA.name, DRAWN_AREA_BOUNDS)
+        }
+    }
+
+    @Test
+    fun `Given one unfinished GPX area - When continue - Then its download sheet opens`() {
+        runTest {
+            everySuspend { gpxRepository.readGpxFile("uri") } returns TEST_GPX_DETAILS
+            unfinishedOfflineDownloads.unoffered = UNFINISHED_AREAS
+            unfinishedOfflineDownloads.gpxFileUri = "uri"
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceTimeBy(UNFINISHED_BANNER_DELAY)
+            runCurrent()
+
+            viewModel.onEvent(OfflineAreaUiEvents.UnfinishedDownloadsContinueClicked)
+            advanceUntilIdle()
+
+            val sheet = viewModel.uiState.value.sheet.shouldBeInstanceOf<Sheet.OfflineDownload>()
+            sheet.source shouldBe TEST_GPX_DETAILS.toOfflineDownloadSource()
+        }
+    }
+
+    @Test
+    fun `Given an unfinished area whose GPX file is gone - When continue - Then Offline areas opens`() {
+        runTest {
+            unfinishedOfflineDownloads.unoffered = UNFINISHED_AREAS
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceTimeBy(UNFINISHED_BANNER_DELAY)
+            runCurrent()
+
+            viewModel.mainUiEffects.test {
+                viewModel.onEvent(OfflineAreaUiEvents.UnfinishedDownloadsContinueClicked)
+
+                awaitItem() shouldBe MainUiEffects.NavigateToOfflineAreas
+            }
+            viewModel.uiState.value.sheet shouldBe null
+        }
+    }
+
+    @Test
+    fun `Given several unfinished areas - When continue - Then all are shown paused and Offline areas opens`() {
+        runTest {
+            unfinishedOfflineDownloads.unoffered = UNFINISHED_AREAS + UNFINISHED_DRAWN_AREA
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceTimeBy(UNFINISHED_BANNER_DELAY)
+            runCurrent()
+
+            viewModel.mainUiEffects.test {
+                viewModel.onEvent(OfflineAreaUiEvents.UnfinishedDownloadsContinueClicked)
+
+                awaitItem() shouldBe MainUiEffects.NavigateToOfflineAreas
+            }
+            unfinishedOfflineDownloads.shownPaused shouldBe listOf(listOf("area-1", UNFINISHED_DRAWN_AREA.id))
+            viewModel.uiState.value.sheet shouldBe null
+        }
+    }
+
+    @Test
+    fun `Given an open GPX - When continue with one drawn area - Then the GPX stays and Offline areas opens`() {
+        runTest {
+            everySuspend { gpxRepository.readGpxFile(any()) } returns TEST_GPX_DETAILS
+            unfinishedOfflineDownloads.unoffered = listOf(UNFINISHED_DRAWN_AREA)
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceTimeBy(UNFINISHED_BANNER_DELAY)
+            runCurrent()
+            viewModel.onEvent(GpxUiEvents.GpxFileReopened("uri"))
+            runCurrent()
+
+            viewModel.mainUiEffects.test {
+                viewModel.onEvent(OfflineAreaUiEvents.UnfinishedDownloadsContinueClicked)
+
+                awaitItem() shouldBe MainUiEffects.NavigateToOfflineAreas
+            }
+            viewModel.uiState.value.mapUiState.gpxDetails shouldBe TEST_GPX_DETAILS
+        }
+    }
+
+    @Test
+    fun `Given whats new shown - When it closes - Then the unfinished downloads banner follows`() {
+        runTest {
+            everySuspend { whatsNewRepository.shouldShowWhatsNew() } returns true
+            every { whatsNewRepository.currentWhatsNew } returns WhatsNewContent.toCurrentWhatsNew()
+            unfinishedOfflineDownloads.unoffered = UNFINISHED_AREAS
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceTimeBy(UNFINISHED_BANNER_DELAY)
+            runCurrent()
+            viewModel.uiState.value.unfinishedDownloads shouldBe null
+
+            viewModel.onEvent(MainUiEvents.SheetDismissed)
+            runCurrent()
+
+            viewModel.uiState.value.unfinishedDownloads shouldBe UNFINISHED_BANNER
+        }
+    }
+
+    @Test
+    fun `Given app launched from a location link - When the launch settles - Then no unfinished downloads banner`() {
+        runTest {
+            locationLinkResolver.result = LocationLinkResult.Coordinates(TEST_LONG_TAP_LOCATION)
+            incomingLinkStore.push(IncomingLink.Text(TEST_GEO_LINK))
+            unfinishedOfflineDownloads.unoffered = UNFINISHED_AREAS
+
+            val viewModel = createViewModel(grantedPermission = true)
+            advanceTimeBy(UNFINISHED_BANNER_DELAY)
+            runCurrent()
+
+            viewModel.uiState.value.unfinishedDownloads shouldBe null
         }
     }
 

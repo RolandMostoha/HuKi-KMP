@@ -74,7 +74,9 @@ fun MenuScreen(
     onRoundTripWizardClicked: () -> Unit,
     onDiscoverClicked: () -> Unit,
     onGpxCollectionClicked: () -> Unit,
+    onOfflineAreasClicked: () -> Unit,
     onGpxGuideClicked: () -> Unit,
+    onOfflineGuideClicked: () -> Unit,
     onTrailSymbolsGuideClicked: () -> Unit,
     onQuickGuideClicked: () -> Unit,
     onPlaceHistoryClicked: () -> Unit,
@@ -96,7 +98,9 @@ fun MenuScreen(
         onRoundTripWizardClicked = onRoundTripWizardClicked,
         onDiscoverClicked = onDiscoverClicked,
         onGpxCollectionClicked = onGpxCollectionClicked,
+        onOfflineAreasClicked = onOfflineAreasClicked,
         onGpxGuideClicked = onGpxGuideClicked,
+        onOfflineGuideClicked = onOfflineGuideClicked,
         onTrailSymbolsGuideClicked = onTrailSymbolsGuideClicked,
         onQuickGuideClicked = onQuickGuideClicked,
         onPlaceHistoryClicked = onPlaceHistoryClicked,
@@ -117,7 +121,9 @@ private fun MenuContent(
     onRoundTripWizardClicked: () -> Unit,
     onDiscoverClicked: () -> Unit,
     onGpxCollectionClicked: () -> Unit,
+    onOfflineAreasClicked: () -> Unit,
     onGpxGuideClicked: () -> Unit,
+    onOfflineGuideClicked: () -> Unit,
     onTrailSymbolsGuideClicked: () -> Unit,
     onQuickGuideClicked: () -> Unit,
     onPlaceHistoryClicked: () -> Unit,
@@ -136,7 +142,9 @@ private fun MenuContent(
                 MenuUiEffects.NavigateToDiscover -> onDiscoverClicked()
                 MenuUiEffects.NavigateToPlaceHistory -> onPlaceHistoryClicked()
                 MenuUiEffects.NavigateToGpxCollection -> onGpxCollectionClicked()
+                MenuUiEffects.NavigateToOfflineAreas -> onOfflineAreasClicked()
                 MenuUiEffects.NavigateToGpxGuide -> onGpxGuideClicked()
+                MenuUiEffects.NavigateToOfflineGuide -> onOfflineGuideClicked()
                 MenuUiEffects.NavigateToTrailSymbolsGuide -> onTrailSymbolsGuideClicked()
                 MenuUiEffects.NavigateToQuickGuide -> onQuickGuideClicked()
                 MenuUiEffects.NavigateToLicences -> onLicencesClicked()
@@ -279,6 +287,21 @@ private fun MenuContent(
                 }
                 MenuRowDivider()
                 MenuRow(
+                    title = mokoString(SharedRes.strings.menu_item_offline_areas),
+                    valueText = null,
+                    contentDescription = mokoString(SharedRes.strings.menu_a11y_open_offline_areas),
+                    testTag = TestTags.MENU_ROW_OFFLINE_AREAS,
+                    onClick = { onEvent(MenuUiEvents.OfflineAreasClicked) },
+                    description = mokoString(SharedRes.strings.menu_item_offline_areas_description),
+                    iconBackgroundColor = mokoColor(SharedRes.colors.primary),
+                ) {
+                    TintedRowIcon(
+                        drawableResId = R.drawable.ic_download_for_offline,
+                        tint = mokoColor(SharedRes.colors.onPrimary),
+                    )
+                }
+                MenuRowDivider()
+                MenuRow(
                     title = mokoString(SharedRes.strings.menu_item_place_history),
                     valueText = null,
                     contentDescription = mokoString(SharedRes.strings.menu_a11y_open_place_history),
@@ -336,6 +359,21 @@ private fun MenuContent(
                 ) {
                     TintedRowIcon(
                         drawableResId = SharedRes.images.ic_gpx.drawableResId,
+                        tint = mokoColor(SharedRes.colors.onSecondary),
+                    )
+                }
+                MenuRowDivider()
+                MenuRow(
+                    title = mokoString(SharedRes.strings.menu_item_offline_guide),
+                    valueText = null,
+                    contentDescription = mokoString(SharedRes.strings.menu_a11y_open_offline_guide),
+                    testTag = TestTags.MENU_ROW_OFFLINE_GUIDE,
+                    onClick = { onEvent(MenuUiEvents.OfflineGuideClicked) },
+                    description = mokoString(SharedRes.strings.menu_item_offline_guide_description),
+                    iconBackgroundColor = mokoColor(SharedRes.colors.secondary),
+                ) {
+                    TintedRowIcon(
+                        drawableResId = SharedRes.images.ic_no_internet.drawableResId,
                         tint = mokoColor(SharedRes.colors.onSecondary),
                     )
                 }
@@ -579,7 +617,9 @@ private fun MenuContentPreview() {
             onRoundTripWizardClicked = {},
             onDiscoverClicked = {},
             onGpxCollectionClicked = {},
+            onOfflineAreasClicked = {},
             onGpxGuideClicked = {},
+            onOfflineGuideClicked = {},
             onTrailSymbolsGuideClicked = {},
             onQuickGuideClicked = {},
             onPlaceHistoryClicked = {},
@@ -603,7 +643,9 @@ private fun MenuContentSupporterPreview() {
             onRoundTripWizardClicked = {},
             onDiscoverClicked = {},
             onGpxCollectionClicked = {},
+            onOfflineAreasClicked = {},
             onGpxGuideClicked = {},
+            onOfflineGuideClicked = {},
             onTrailSymbolsGuideClicked = {},
             onQuickGuideClicked = {},
             onPlaceHistoryClicked = {},

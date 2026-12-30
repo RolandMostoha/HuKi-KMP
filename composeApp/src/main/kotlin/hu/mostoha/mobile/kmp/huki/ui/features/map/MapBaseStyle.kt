@@ -41,6 +41,8 @@ fun MapBaseStyle(
     hikingLayerSettings: HikingLayerSettings,
     hikingTrails: HikingTrailsLayerState,
     onPoiClick: (MapPoi) -> Boolean,
+    offlineOverlayTileUrls: Map<String, String> = emptyMap(),
+    offlineBaseMapTileUrl: String? = null,
 ) {
     // Read inside the remembered overlay content, so a setting change updates the layers instead of re-adding them
     val hikingSettings by rememberUpdatedState(hikingLayerSettings)
@@ -48,7 +50,16 @@ fun MapBaseStyle(
     val currentOnPoiClick by rememberUpdatedState(onPoiClick)
     val lightPreset = if (isDarkMode) LightPresetValue.NIGHT else LightPresetValue.DAY
     val overlaySlotContent: MapSlotContent? = if (overlays.isNotEmpty()) {
-        { OverlayTileLayers(overlays, tileScale, hikingSettings, trails, isDarkMap = isDarkMode) }
+        {
+            OverlayTileLayers(
+                overlays,
+                tileScale,
+                hikingSettings,
+                trails,
+                isDarkMap = isDarkMode,
+                offlineTileUrls = offlineOverlayTileUrls,
+            )
+        }
     } else {
         null
     }
@@ -67,7 +78,7 @@ fun MapBaseStyle(
 
             GenericStyle(
                 style = Style.OUTDOORS,
-                layerPositionedContent = remember(overlays, tileScale, isDarkMode) {
+                layerPositionedContent = remember(overlays, tileScale, isDarkMode, offlineOverlayTileUrls) {
                     layerPositionedContent {
                         if (overlays.isNotEmpty()) {
                             belowLayer(MapConstants.OUTDOORS_HIKING_LAYER_BELOW_ID) {
@@ -78,6 +89,7 @@ fun MapBaseStyle(
                                     trails,
                                     isDarkMap = isDarkMode,
                                     isDarkOutdoors = isDarkMode,
+                                    offlineTileUrls = offlineOverlayTileUrls,
                                 )
                             }
                         }
@@ -115,13 +127,25 @@ fun MapBaseStyle(
             val tileSize = rasterBaseMap.tileSize(tileScale)
             GenericStyle(
                 style = RasterBaseMap.STYLE_JSON,
-                layerPositionedContent = remember(rasterBaseMap, overlays, tileScale) {
+                layerPositionedContent = remember(
+                    rasterBaseMap,
+                    overlays,
+                    tileScale,
+                    offlineOverlayTileUrls,
+                    offlineBaseMapTileUrl,
+                ) {
                     layerPositionedContent {
                         aboveLayer(RasterBaseMap.BACKGROUND_LAYER_ID) {
                             // Re-added with the overlays, or a new overlay lands under the raster tiles
-                            key(rasterBaseMap, overlays) {
-                                RasterBaseMapLayer(rasterBaseMap, tileSize)
-                                OverlayTileLayers(overlays, tileScale, hikingSettings, trails)
+                            key(rasterBaseMap, overlays, offlineOverlayTileUrls, offlineBaseMapTileUrl) {
+                                RasterBaseMapLayer(rasterBaseMap, tileSize, offlineBaseMapTileUrl)
+                                OverlayTileLayers(
+                                    overlays,
+                                    tileScale,
+                                    hikingSettings,
+                                    trails,
+                                    offlineTileUrls = offlineOverlayTileUrls,
+                                )
                             }
                         }
                     }

@@ -20,6 +20,7 @@ sealed interface MainUiEffects : UiEffect {
     data object NavigateToDestinations : MainUiEffects
     data object NavigateToGpxGuide : MainUiEffects
     data object NavigateToGpxCollection : MainUiEffects
+    data object NavigateToOfflineAreas : MainUiEffects
     data class ShareGpxFile(
         val fileUri: String,
         val fileName: String,

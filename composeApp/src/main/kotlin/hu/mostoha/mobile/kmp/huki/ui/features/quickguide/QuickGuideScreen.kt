@@ -51,11 +51,9 @@ import hu.mostoha.mobile.kmp.huki.theme.SlopeLegend
 import hu.mostoha.mobile.kmp.huki.theme.SlopeLegendRow
 import hu.mostoha.mobile.kmp.huki.ui.components.ButtonSize
 import hu.mostoha.mobile.kmp.huki.ui.components.GuideSection
-import hu.mostoha.mobile.kmp.huki.ui.components.GuideSectionTitle
 import hu.mostoha.mobile.kmp.huki.ui.components.GuideStep
 import hu.mostoha.mobile.kmp.huki.ui.components.GuideStepBadge
 import hu.mostoha.mobile.kmp.huki.ui.components.GuideStepDivider
-import hu.mostoha.mobile.kmp.huki.ui.components.NavigationRowCard
 import hu.mostoha.mobile.kmp.huki.ui.components.PrimaryButton
 import hu.mostoha.mobile.kmp.huki.ui.components.ScreenViewEffect
 import hu.mostoha.mobile.kmp.huki.ui.components.StatChip
@@ -67,18 +65,17 @@ import hu.mostoha.mobile.kmp.huki.util.mokoString
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun QuickGuideScreen(onBack: () -> Unit, onGpxGuideClicked: () -> Unit, modifier: Modifier = Modifier) {
+fun QuickGuideScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<QuickGuideViewModel>()
     ScreenViewEffect { viewModel.onEvent(QuickGuideUiEvents.ScreenViewed) }
     QuickGuideContent(
         onBack = onBack,
-        onGpxGuideClicked = onGpxGuideClicked,
         modifier = modifier,
     )
 }
 
 @Composable
-private fun QuickGuideContent(onBack: () -> Unit, onGpxGuideClicked: () -> Unit, modifier: Modifier = Modifier) {
+private fun QuickGuideContent(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val screenColor = MaterialTheme.colorScheme.surfaceVariant
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
@@ -120,7 +117,6 @@ private fun QuickGuideContent(onBack: () -> Unit, onGpxGuideClicked: () -> Unit,
             RoutePlannerSection()
             TravelTimeSection()
             SlopeSection()
-            GpxSection(onGpxGuideClicked = onGpxGuideClicked)
         }
     }
 }
@@ -368,26 +364,6 @@ private fun SlopeLegendTableRow(row: SlopeLegendRow, color: Color) {
     }
 }
 
-@Composable
-private fun GpxSection(onGpxGuideClicked: () -> Unit) {
-    Column(
-        modifier = Modifier.padding(top = Dimens.ExtraLarge),
-        verticalArrangement = Arrangement.spacedBy(Dimens.Small),
-    ) {
-        GuideSectionTitle(
-            text = mokoString(SharedRes.strings.quick_guide_gpx_section),
-            modifier = Modifier.padding(horizontal = Dimens.Large),
-        )
-        NavigationRowCard(
-            iconResId = SharedRes.images.ic_gpx.drawableResId,
-            title = mokoString(SharedRes.strings.menu_item_gpx_guide),
-            subtitle = mokoString(SharedRes.strings.menu_item_gpx_guide_description),
-            onClick = onGpxGuideClicked,
-            modifier = Modifier.testTag(TestTags.QUICK_GUIDE_GPX_GUIDE_ROW),
-        )
-    }
-}
-
 private const val MY_LOCATION_DIVIDER_INDENT = 87
 private const val ROUTE_PLAN_EXAMPLE_STOP_COUNT = 3
 private const val SLOPE_BAR_HEIGHT = 12
@@ -398,7 +374,7 @@ private const val SLOPE_LEVEL_COLUMN_WIDTH = 72
 @Composable
 private fun QuickGuideScreenPreview() {
     HuKiTheme {
-        QuickGuideContent(onBack = {}, onGpxGuideClicked = {})
+        QuickGuideContent(onBack = {})
     }
 }
 
@@ -406,7 +382,7 @@ private fun QuickGuideScreenPreview() {
 @Composable
 private fun QuickGuideScreenDarkPreview() {
     HuKiTheme {
-        QuickGuideContent(onBack = {}, onGpxGuideClicked = {})
+        QuickGuideContent(onBack = {})
     }
 }
 
@@ -414,6 +390,6 @@ private fun QuickGuideScreenDarkPreview() {
 @Composable
 private fun QuickGuideScreenLandscapePreview() {
     HuKiTheme {
-        QuickGuideContent(onBack = {}, onGpxGuideClicked = {})
+        QuickGuideContent(onBack = {})
     }
 }

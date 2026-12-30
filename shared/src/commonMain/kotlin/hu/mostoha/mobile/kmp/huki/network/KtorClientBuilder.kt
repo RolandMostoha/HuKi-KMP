@@ -1,5 +1,7 @@
 package hu.mostoha.mobile.kmp.huki.network
 
+import hu.mostoha.mobile.kmp.huki.debug.TileProbeRecorder
+import hu.mostoha.mobile.kmp.huki.debug.tileProbePlugin
 import hu.mostoha.mobile.kmp.huki.util.isDebugBuild
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
@@ -36,4 +38,17 @@ fun createHttpClient(engine: HttpClientEngine): HttpClient =
                 },
             )
         }
+    }
+
+/**
+ * For bulk tile downloads: no logging (thousands of binary bodies) and no JSON.
+ */
+fun createTileHttpClient(engine: HttpClientEngine, probeRecorder: TileProbeRecorder): HttpClient =
+    HttpClient(engine) {
+        install(HttpTimeout) {
+            requestTimeoutMillis = REQUEST_TIMEOUT.inWholeMilliseconds
+            connectTimeoutMillis = CONNECT_TIMEOUT.inWholeMilliseconds
+            socketTimeoutMillis = SOCKET_TIMEOUT.inWholeMilliseconds
+        }
+        if (isDebugBuild) install(tileProbePlugin(probeRecorder))
     }

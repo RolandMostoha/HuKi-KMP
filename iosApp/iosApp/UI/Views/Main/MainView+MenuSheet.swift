@@ -36,7 +36,7 @@ extension MainView {
                     )
                 }
                 .navigationDestination(for: QuickGuideRoute.self) { _ in
-                    QuickGuideView(onGpxGuideClicked: { menuSheet.path.append(GpxGuideRoute.gpxGuide) })
+                    QuickGuideView()
                 }
                 .navigationDestination(for: GpxGuideRoute.self) { _ in
                     GpxGuideView()
@@ -53,9 +53,40 @@ extension MainView {
                 .navigationDestination(for: SupportRoute.self) { _ in
                     SupportView()
                 }
+                .navigationDestination(for: OfflineAreasRoute.self) { _ in
+                    menuSheetOfflineAreas
+                }
+                .navigationDestination(for: OfflineGuideRoute.self) { route in
+                    OfflineGuideView(
+                        onGpxCollectionClicked: { closeMenuSheet { openList(.gpxCollection) } },
+                        onOfflineAreasClicked: { openOfflineAreas(from: route, path: &menuSheet.path) }
+                    )
+                }
         }
         .frame(idealWidth: Dimens.menuSheetSize.width, idealHeight: Dimens.menuSheetSize.height)
         .presentationSizing(.form.fitted(horizontal: true, vertical: true))
+    }
+
+    private var menuSheetOfflineAreas: some View {
+        OfflineAreasView(
+            onOpenArea: { uri in
+                closeMenuSheet { viewModel.onEvent(event: GpxUiEventsGpxOfflineAreaOpened(uri: uri)) }
+            },
+            onOpenManualArea: { name, sourceReference in
+                closeMenuSheet {
+                    viewModel.onEvent(event: OfflineAreaUiEventsManualOfflineAreaOpened(
+                        name: name,
+                        sourceReference: sourceReference
+                    ))
+                }
+            },
+            onDrawArea: {
+                closeMenuSheet {
+                    viewModel.onEvent(event: OfflineAreaUiEventsOfflineAreaDrawClicked.shared)
+                }
+            },
+            onOpenGuide: { menuSheet.path.append(OfflineGuideRoute.offlineGuideFromOfflineAreas) }
+        )
     }
 
     func onMenuSheetDismissed() {
@@ -75,7 +106,9 @@ extension MainView {
             },
             onDiscoverClicked: { closeMenuSheet { viewModel.onEvent(event: MainUiEventsDiscoverClicked.shared) } },
             onGpxCollectionClicked: { closeMenuSheet { openList(.gpxCollection) } },
+            onOfflineAreasClicked: { menuSheet.path.append(OfflineAreasRoute.offlineAreas) },
             onGpxGuideClicked: { menuSheet.path.append(GpxGuideRoute.gpxGuide) },
+            onOfflineGuideClicked: { menuSheet.path.append(OfflineGuideRoute.offlineGuide) },
             onTrailSymbolsGuideClicked: { menuSheet.path.append(TrailSymbolsGuideRoute.trailSymbolsGuide) },
             onQuickGuideClicked: { menuSheet.path.append(QuickGuideRoute.quickGuide) },
             onPlaceHistoryClicked: { closeMenuSheet { openList(.placeHistory) } },

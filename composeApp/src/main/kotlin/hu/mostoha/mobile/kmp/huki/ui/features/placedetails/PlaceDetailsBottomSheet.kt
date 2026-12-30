@@ -30,11 +30,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import hu.mostoha.mobile.android.huki.R
 import hu.mostoha.mobile.huki.shared.SharedRes
 import hu.mostoha.mobile.kmp.huki.model.domain.Location
@@ -64,9 +67,12 @@ fun PlaceDetailsBottomSheet(
     routePlanStopCount: Int,
     onRoutePlanClick: () -> Unit,
     onMapsNavigationClick: () -> Unit,
+    onOfflineAreaClick: () -> Unit,
     onCloseClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onCollapsedHeightMeasured: (Dp) -> Unit = {},
 ) {
+    val density = LocalDensity.current
     val navBarInset = sheetBottomInset()
     Card(
         modifier = modifier
@@ -87,25 +93,22 @@ fun PlaceDetailsBottomSheet(
         Column(
             modifier = Modifier.padding(top = Dimens.Small),
         ) {
-            DragHandle(
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                verticalPadding = Dimens.SmallMedium,
-            )
-            PlaceDetailsHeader(
-                placeDetails = placeDetails,
-                onCloseClick = onCloseClick,
-            )
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        start = Dimens.ExtraLarge,
-                        top = Dimens.Large,
-                        end = Dimens.ExtraLarge,
-                        bottom = navBarInset + Dimens.Large,
-                    ),
-                verticalArrangement = Arrangement.spacedBy(Dimens.SmallMedium),
+                modifier = Modifier.onGloballyPositioned {
+                    onCollapsedHeightMeasured(
+                        with(density) { it.size.height.toDp() } + navBarInset +
+                            Dimens.Small + Dimens.SmallMedium + Dimens.SheetButtonPeek,
+                    )
+                },
             ) {
+                DragHandle(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    verticalPadding = Dimens.SmallMedium,
+                )
+                PlaceDetailsHeader(
+                    placeDetails = placeDetails,
+                    onCloseClick = onCloseClick,
+                )
                 PrimaryButton(
                     iconResId = R.drawable.ic_route,
                     text = if (routePlanStopCount > 1) {
@@ -116,7 +119,8 @@ fun PlaceDetailsBottomSheet(
                     onClick = onRoutePlanClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag(TestTags.PLACE_DETAILS_ROUTE_PLAN_BUTTON),
+                        .testTag(TestTags.PLACE_DETAILS_ROUTE_PLAN_BUTTON)
+                        .padding(start = Dimens.ExtraLarge, top = Dimens.Large, end = Dimens.ExtraLarge),
                 )
                 SecondaryButton(
                     iconResId = SharedRes.images.ic_maps_navigation.drawableResId,
@@ -124,9 +128,24 @@ fun PlaceDetailsBottomSheet(
                     onClick = onMapsNavigationClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag(TestTags.PLACE_DETAILS_MAPS_NAVIGATION_BUTTON),
+                        .testTag(TestTags.PLACE_DETAILS_MAPS_NAVIGATION_BUTTON)
+                        .padding(start = Dimens.ExtraLarge, top = Dimens.SmallMedium, end = Dimens.ExtraLarge),
                 )
             }
+            SecondaryButton(
+                iconResId = R.drawable.ic_download,
+                text = mokoString(SharedRes.strings.offline_download_button),
+                onClick = onOfflineAreaClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(TestTags.PLACE_DETAILS_OFFLINE_AREA_BUTTON)
+                    .padding(
+                        start = Dimens.ExtraLarge,
+                        top = Dimens.SmallMedium,
+                        end = Dimens.ExtraLarge,
+                        bottom = navBarInset + Dimens.Large,
+                    ),
+            )
         }
     }
 }
@@ -317,6 +336,7 @@ private fun PlaceDetailsBottomSheetLoadingPreview() {
             routePlanStopCount = 1,
             onRoutePlanClick = {},
             onMapsNavigationClick = {},
+            onOfflineAreaClick = {},
             onCloseClick = {},
         )
     }
@@ -334,6 +354,7 @@ private fun PlaceDetailsBottomSheetUnresolvedPreview() {
             routePlanStopCount = 1,
             onRoutePlanClick = {},
             onMapsNavigationClick = {},
+            onOfflineAreaClick = {},
             onCloseClick = {},
         )
     }
@@ -359,6 +380,7 @@ private fun PlaceDetailsBottomSheetLoadedPreview() {
             routePlanStopCount = 1,
             onRoutePlanClick = {},
             onMapsNavigationClick = {},
+            onOfflineAreaClick = {},
             onCloseClick = {},
         )
     }

@@ -14,21 +14,29 @@ import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.OverlayLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.RasterOverlay
 import hu.mostoha.mobile.kmp.huki.theme.MapLighting
+import hu.mostoha.mobile.kmp.huki.util.OFFLINE_MAX_OVERSCALE_FACTOR_FOR_PARENT_TILES
+import hu.mostoha.mobile.kmp.huki.util.offlineRasterMaxZoom
 
 @Composable
 @MapboxMapComposable
-fun OverlayTileLayer(overlay: OverlayLayer, raster: RasterOverlay, tileScale: MapTileScale) {
-    val sourceId = overlay.sourceId(tileScale)
+fun OverlayTileLayer(
+    raster: RasterOverlay,
+    tileScale: MapTileScale,
+    tiles: List<String>,
+    sourceId: String,
+    maxZoom: Long = raster.maxZoom,
+    parentTilesOverscaleFactor: Long = raster.maxOverscaleFactorForParentTiles,
+) {
     key(sourceId) {
         RasterLayer(
             layerId = sourceId,
             sourceState = rememberRasterSourceState(sourceId = sourceId) {
                 tileSize = LongValue(raster.scaledTileSize(tileScale))
-                tiles = StringListValue(raster.scaledTiles(tileScale))
+                this.tiles = StringListValue(tiles)
                 minZoom = LongValue(raster.minZoom)
-                maxZoom = LongValue(raster.maxZoom)
+                this.maxZoom = LongValue(maxZoom)
                 prefetchZoomDelta = LongValue(raster.prefetchZoomDelta)
-                maxOverscaleFactorForParentTiles = LongValue(raster.maxOverscaleFactorForParentTiles)
+                maxOverscaleFactorForParentTiles = LongValue(parentTilesOverscaleFactor)
                 raster.attribution?.let { attribution = StringValue(it) }
             },
         ) {
@@ -46,16 +54,30 @@ fun OverlayTileLayers(
     hikingTrails: HikingTrailsLayerState,
     isDarkMap: Boolean = false,
     isDarkOutdoors: Boolean = false,
+    offlineTileUrls: Map<String, String> = emptyMap(),
 ) {
     // A layer added later is placed at the anchor, not after its siblings, so all are re-added to keep the order
-    key(overlays) {
+    key(overlays, offlineTileUrls) {
         overlays.forEach { overlay ->
             val raster = overlay.raster
             if (raster != null) {
-                OverlayTileLayer(overlay, raster, tileScale)
+                val sourceId = overlay.sourceId(tileScale)
+                OverlayTileLayer(raster, tileScale, raster.tiles, sourceId)
+                offlineTileUrls[sourceId]?.let { url ->
+                    OverlayTileLayer(
+                        raster = raster,
+                        tileScale = tileScale,
+                        tiles = listOf(url),
+                        sourceId = sourceId + OFFLINE_SOURCE_SUFFIX,
+                        maxZoom = offlineRasterMaxZoom(raster.maxZoom),
+                        parentTilesOverscaleFactor = OFFLINE_MAX_OVERSCALE_FACTOR_FOR_PARENT_TILES,
+                    )
+                }
             } else {
                 HikingVectorLayer(hikingLayerSettings, isDarkMap, isDarkOutdoors, hikingTrails)
             }
         }
     }
 }
+
+const val OFFLINE_SOURCE_SUFFIX = "-offline"

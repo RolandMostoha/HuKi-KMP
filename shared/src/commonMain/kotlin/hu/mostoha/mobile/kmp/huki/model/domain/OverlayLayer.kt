@@ -1,5 +1,6 @@
 package hu.mostoha.mobile.kmp.huki.model.domain
 
+import hu.mostoha.mobile.kmp.huki.util.HikingOfflineStyle
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 
@@ -10,18 +11,23 @@ enum class OverlayLayer(
      * Tiles of a raster overlay, `null` for one drawn from a vector tileset.
      */
     val raster: RasterOverlay? = null,
+    /**
+     * The style whose style pack and tiles make a vector overlay available offline, `null` for a raster one.
+     */
+    val offlineStyleUri: String? = null,
 ) {
     TURISTAUTAK(
         layerId = "turistautak",
         provider = "HuKi-Tiles",
+        offlineStyleUri = HikingOfflineStyle.URL,
     ),
     FREEMAP_HIKING(
         layerId = "freemap-hiking",
         provider = "freemap.sk",
         raster = RasterOverlay(
-            // 512 px tiles drawn at double scale, so trails stay the same size but sharp on high-density screens
+            // 512 px tiles drawn at double scale, so trails stay the same size but sharp on high-density screens. The
+            // server's 4x tiles look barely sharper and take twice the graphics memory
             tiles = listOf("https://outdoor.tiles.freemap.sk/o/hiking/{z}/{x}/{y}@2x"),
-            largeTiles = listOf("https://outdoor.tiles.freemap.sk/o/hiking/{z}/{x}/{y}@4x"),
             tileSize = 256,
             // Empty tiles below zoom 9
             minZoom = 9,
@@ -47,6 +53,9 @@ enum class OverlayLayer(
     ),
     ;
 
+    val offlinePolicy: OfflinePolicy
+        get() = raster?.offlinePolicy ?: OfflinePolicy.MAPBOX_TILESTORE
+
     /**
      * A source's tile size can't change, so every scale of a raster overlay gets its own source and layer.
      */
@@ -60,10 +69,6 @@ enum class OverlayLayer(
 
 data class RasterOverlay(
     val tiles: List<String>,
-    /**
-     * Sharper tiles for [MapTileScale.LARGE], `null` stretches [tiles].
-     */
-    val largeTiles: List<String>? = null,
     val tileSize: Long,
     val minZoom: Long,
     val maxZoom: Long,
@@ -83,15 +88,7 @@ data class RasterOverlay(
      * Listed in the Mapbox attribution dialog, which opens HTML links.
      */
     val attribution: String? = null,
+    val offlinePolicy: OfflinePolicy = OfflinePolicy.ALLOWED,
 ) {
     fun scaledTileSize(tileScale: MapTileScale): Long = tileSize * tileScale.factor
-
-    fun scaledTiles(tileScale: MapTileScale): List<String> =
-        if (tileScale == MapTileScale.NORMAL) tiles else largeTiles ?: tiles
-
-    /**
-     * Every tile URL the overlay can request, at any scale.
-     */
-    val allTiles: List<String>
-        get() = tiles + largeTiles.orEmpty()
 }

@@ -68,6 +68,7 @@ struct GpxGuideView: View {
         }
         .padding(14)
         .background(
+            Color(.secondarySystemGroupedBackground),
             in: RoundedRectangle(cornerRadius: 16, style: .continuous)
         )
         .padding(.horizontal, 16)

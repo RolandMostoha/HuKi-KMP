@@ -28,27 +28,7 @@ appId: ${APP_ID}
 - runFlow:
     when:
       platform: iOS
-    commands:
-      - runFlow:
-          when:
-            # New simulator -> Recents is open -> we need to go to Browse
-            notVisible:
-              id: "BackButton"
-          commands:
-            # The Files picker is a separate process and can be slow
-            - extendedWaitUntil:
-                visible: "Browse"
-            - tapOn: "Browse"
-      - runFlow:
-          when:
-            # The picker reopens where it was left, which can be the Browse root
-            notVisible:
-              id: "gpx_test_with_comments, gpx"
-          commands:
-            - tapOn: "On My iPhone"
-            - tapOn: "HuKi"
-      - tapOn:
-          id: "gpx_test_with_comments, gpx"
+    file: maestro_flow_pick_gpx_file_ios.yaml
 
 # Wait until the GPX Details state is reached (file name shown in the sheet)
 - extendedWaitUntil:

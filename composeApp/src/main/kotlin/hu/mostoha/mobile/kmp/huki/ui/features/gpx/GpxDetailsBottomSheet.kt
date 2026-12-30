@@ -63,6 +63,7 @@ fun GpxDetailsBottomSheet(
     onNavigateToEnd: () -> Unit,
     onShareClick: () -> Unit,
     onReverseDirectionClick: () -> Unit,
+    onOfflineDownloadClick: () -> Unit,
     onCloseClick: () -> Unit,
     modifier: Modifier = Modifier,
     onCollapsedHeightMeasured: (Dp) -> Unit = {},
@@ -92,7 +93,7 @@ fun GpxDetailsBottomSheet(
                     .onGloballyPositioned {
                         onCollapsedHeightMeasured(
                             with(density) { it.size.height.toDp() } + navBarInset +
-                                Dimens.Small + Dimens.Small + Dimens.GpxNavButtonPeek,
+                                Dimens.Small + Dimens.Medium + Dimens.SheetButtonPeek,
                         )
                     },
             ) {
@@ -215,6 +216,14 @@ fun GpxDetailsBottomSheet(
                     ),
                 verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
             ) {
+                SecondaryButton(
+                    iconResId = R.drawable.ic_download,
+                    text = mokoString(SharedRes.strings.offline_download_button),
+                    onClick = onOfflineDownloadClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(TestTags.GPX_DETAILS_OFFLINE_DOWNLOAD_BUTTON),
+                )
                 if (gpxDetails.isReversible) {
                     SecondaryButton(
                         iconResId = R.drawable.ic_swap_horiz,
@@ -298,6 +307,7 @@ private fun GpxDetailsBottomSheetPreviewContent(isRouteVisible: Boolean) {
             onNavigateToEnd = {},
             onShareClick = {},
             onReverseDirectionClick = {},
+            onOfflineDownloadClick = {},
             onCloseClick = {},
         )
     }

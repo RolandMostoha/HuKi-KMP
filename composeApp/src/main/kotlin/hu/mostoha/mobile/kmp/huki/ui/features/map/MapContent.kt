@@ -40,6 +40,7 @@ import com.mapbox.android.gestures.RotateGestureDetector
 import com.mapbox.android.gestures.ShoveGestureDetector
 import com.mapbox.android.gestures.StandardScaleGestureDetector
 import com.mapbox.geojson.Point
+import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.ImageHolder
 import com.mapbox.maps.MapView
 import com.mapbox.maps.extension.compose.MapEffect
@@ -50,6 +51,7 @@ import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportS
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 import com.mapbox.maps.extension.compose.ornaments.compass.MapCompassScope
+import com.mapbox.maps.extension.compose.ornaments.scalebar.MapScaleBarScope
 import com.mapbox.maps.extension.compose.rememberMapState
 import com.mapbox.maps.extension.compose.style.BooleanValue
 import com.mapbox.maps.extension.compose.style.sources.GeoJSONData
@@ -83,6 +85,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.BaseLayer
 import hu.mostoha.mobile.kmp.huki.model.domain.CameraTarget
 import hu.mostoha.mobile.kmp.huki.model.domain.ContentPadding
 import hu.mostoha.mobile.kmp.huki.model.domain.MapPoi
+import hu.mostoha.mobile.kmp.huki.model.domain.OfflineAreaHighlight
 import hu.mostoha.mobile.kmp.huki.model.mapper.MarkerIcons
 import hu.mostoha.mobile.kmp.huki.model.mapper.WaypointMarkerOrder
 import hu.mostoha.mobile.kmp.huki.model.mapper.followLocation
@@ -116,7 +119,10 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
+import kotlin.time.Duration.Companion.seconds
 
 private const val SCALE_BAR_RATIO_PORTRAIT = 0.5f
 private const val ROUTE_PLANNER_SETTLE_FRAMES = 2
@@ -136,6 +142,10 @@ private val COMPASS_LANDSCAPE_TOP_PADDING = 52.dp
 private const val DIRECTION_LAYER_SUFFIX = "_direction"
 private const val SLOPE_LAYER_SUFFIX = "_slope"
 
+/**
+ * The sheet opens after the previous one slides out: over a second on the GPX sheet.
+ */
+private val SHEET_MEASURE_TIMEOUT = 3.seconds
 @Composable
 fun MapContent(
     mapUiState: MapUiState,
@@ -144,8 +154,11 @@ fun MapContent(
     modifier: Modifier = Modifier,
     routePlannerBottomInset: Dp? = null,
     listSheetHeight: Dp? = null,
+    offlineDownloadSheetHeight: Dp? = null,
     sidePanelInset: Dp = 0.dp,
     altitude: Int? = null,
+    offlineAreaHighlight: OfflineAreaHighlight? = null,
+    zoomOutRequests: MapZoomOutRequests? = null,
 ) {
     val density = LocalDensity.current
     val isLandscape by rememberUpdatedState(
@@ -165,6 +178,7 @@ fun MapContent(
     val currentRoutePlannerInset by rememberUpdatedState(routePlannerBottomInset)
     val isRoutePlanPending by rememberUpdatedState(mapUiState.isRoutePlanPending)
     val currentListSheetHeight by rememberUpdatedState(listSheetHeight)
+    val currentOfflineDownloadSheetHeight by rememberUpdatedState(offlineDownloadSheetHeight)
     val currentSidePanelInset by rememberUpdatedState(sidePanelInset)
 
     LaunchedEffect(mapUiState.rotationEnabled) {
@@ -178,6 +192,8 @@ fun MapContent(
             .collect { onEvent(MainUiEvents.MapCameraChanged(it.toCameraPosition())) }
     }
 
+    ZoomOutRequestsEffect(zoomOutRequests, mapViewportState)
+
     LaunchedEffect(mapUiEffects) {
         styleLoaded.await()
         mapUiEffects.collect { effect ->
@@ -187,12 +203,13 @@ fun MapContent(
                 // The planner camera waits for its sheet to settle, see RefitOnRoutePlannerResize
                 if (currentRoutePlannerInset != null) return@collect
             }
+            val sheetHeight = cameraSheetHeight(effect, { currentOfflineDownloadSheetHeight }, currentListSheetHeight)
             mapViewportState.handleMapEffect(
                 effect,
                 density,
                 isLandscape,
                 currentRoutePlannerInset,
-                currentListSheetHeight,
+                sheetHeight,
                 currentSidePanelInset,
             )
         }
@@ -230,6 +247,8 @@ fun MapContent(
                         onTrailClick = { routesJson -> onHikingTrailClick(routesJson, mapUiState, onEvent) },
                     ),
                     onPoiClick = { poi -> onPoiClick(poi, mapUiState, onEvent) },
+                    offlineOverlayTileUrls = mapUiState.offlineOverlayTileUrls,
+                    offlineBaseMapTileUrl = mapUiState.offlineBaseMapTileUrl,
                 )
             },
             mapViewportState = mapViewportState,
@@ -243,17 +262,7 @@ fun MapContent(
                 true
             },
             scaleBar = {
-                ScaleBar(
-                    modifier = Modifier
-                        .testTag(TestTags.MAIN_SCALE_BAR)
-                        .padding(horizontal = Dimens.Large),
-                    contentPadding = insetPadding,
-                    height = 3.dp,
-                    borderWidth = 1.dp,
-                    textSize = 10.sp,
-                    distanceUnits = DistanceUnits.METRIC,
-                    ratio = if (isLandscape) SCALE_BAR_RATIO_LANDSCAPE else SCALE_BAR_RATIO_PORTRAIT,
-                )
+                HuKiScaleBar(isLandscape = isLandscape, contentPadding = insetPadding)
             },
             compass = {
                 HuKiCompass(
@@ -338,6 +347,7 @@ fun MapContent(
                 mapUiState.landscapes?.let { landscapes ->
                     LandscapesLayer(landscapes = landscapes, onEvent = onEvent)
                 }
+                offlineAreaHighlight?.let { OfflineAreaHighlightLayer(highlight = it) }
                 mapUiState.okt?.let { okt ->
                     OktLayer(okt = okt, onEvent = onEvent)
                 }
@@ -415,6 +425,16 @@ private class RoutePlannerFit {
 
 private fun Dp?.isCloseTo(other: Dp): Boolean =
     this != null && abs(value - other.value) < RoutePlannerInsetTolerance.value
+
+@Composable
+private fun ZoomOutRequestsEffect(zoomOutRequests: MapZoomOutRequests?, mapViewportState: MapViewportState) {
+    LaunchedEffect(zoomOutRequests) {
+        zoomOutRequests?.collect { levels ->
+            val zoom = mapViewportState.cameraState?.zoom ?: return@collect
+            mapViewportState.setCameraOptions(CameraOptions.Builder().zoom(zoom - levels).build())
+        }
+    }
+}
 
 @Composable
 private fun RefitOnRoutePlannerResize(
@@ -509,6 +529,28 @@ private fun MapView.addUserMoveListener(onMoved: () -> Unit) {
             override fun onShoveEnd(detector: ShoveGestureDetector) = Unit
         },
     )
+}
+
+/**
+ * The sheet height the camera leaves room for. The offline download and drawing cameras wait until their sheet is
+ * measured: one move, not one under a guessed height and then a correction.
+ */
+private suspend fun cameraSheetHeight(
+    effect: MapUiEffects,
+    offlineDownloadSheetHeight: () -> Dp?,
+    listSheetHeight: Dp?,
+): Dp? {
+    val waitsForSheet = effect is MapUiEffects.UpdateCamera &&
+        (
+            effect.contentPadding == ContentPadding.MAP_OFFLINE_DOWNLOAD ||
+                effect.contentPadding == ContentPadding.MAP_OFFLINE_AREA_DRAW
+            )
+    if (!waitsForSheet) {
+        return listSheetHeight
+    }
+    return withTimeoutOrNull(SHEET_MEASURE_TIMEOUT) {
+        snapshotFlow(offlineDownloadSheetHeight).first { it != null }
+    }
 }
 
 private fun MapViewportState.handleMapEffect(
@@ -648,5 +690,20 @@ private fun MapContentPreview() {
         mapUiState = MapUiState(),
         mapUiEffects = emptyFlow(),
         onEvent = {},
+    )
+}
+
+@Composable
+private fun MapScaleBarScope.HuKiScaleBar(isLandscape: Boolean, contentPadding: PaddingValues) {
+    ScaleBar(
+        modifier = Modifier
+            .testTag(TestTags.MAIN_SCALE_BAR)
+            .padding(horizontal = Dimens.Large),
+        contentPadding = contentPadding,
+        height = 3.dp,
+        borderWidth = 1.dp,
+        textSize = 10.sp,
+        distanceUnits = DistanceUnits.METRIC,
+        ratio = if (isLandscape) SCALE_BAR_RATIO_LANDSCAPE else SCALE_BAR_RATIO_PORTRAIT,
     )
 }

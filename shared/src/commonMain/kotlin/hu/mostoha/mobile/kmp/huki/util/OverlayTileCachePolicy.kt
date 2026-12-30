@@ -15,7 +15,7 @@ object OverlayTileCachePolicy {
     private val urlPrefixes: List<Pair<String, Duration>> =
         OverlayLayer.entries.mapNotNull { it.raster }.flatMap { raster ->
             val cacheMaxAge = raster.cacheMaxAge ?: return@flatMap emptyList()
-            raster.allTiles.map { it.substringBefore("{") to cacheMaxAge }
+            raster.tiles.map { it.substringBefore("{") to cacheMaxAge }
         }
 
     /**

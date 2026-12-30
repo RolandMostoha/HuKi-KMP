@@ -141,6 +141,7 @@ kotlin {
             implementation(libs.google.play.services.location)
             implementation(libs.koin.android)
             implementation(libs.koin.compose)
+            implementation(libs.androidx.lifecycle.process)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.mapbox.android)
         }

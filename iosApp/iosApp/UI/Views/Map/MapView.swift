@@ -28,10 +28,11 @@ struct MapView: View {
     var listSheetHeight: CGFloat = Dimens.oktDetentMinHeight
     /// Width the side panel covers past the leading safe area, 0 without a panel.
     var sidePanelInset: CGFloat = 0
+    var zoomOutController: MapZoomOutController?
 
     @Environment(\.colorScheme) private var colorScheme
 
-    private var isDarkMode: Bool { colorScheme == .dark }
+    var isDarkMode: Bool { colorScheme == .dark }
     private let viewportObserver = ViewportObserver()
     let strings = Strings()
 
@@ -42,6 +43,7 @@ struct MapView: View {
     @State private var isDebugCameraPanelVisible = false
     @State private var isDraggingRoutePlanMarker = false
     @State private var lastRoutePlannerCamera: MapUiEffectsUpdateCamera?
+    @State private var lastOfflineAreaDrawCamera: MapUiEffectsUpdateCamera?
     @State var hiddenBaseLabelLayerIds: [String]?
 
     @State var routePlannerMapInset = Dimens.routePlannerDetentHeight
@@ -65,20 +67,17 @@ struct MapView: View {
             ZStack(alignment: .topTrailing) {
                 Map(viewport: $viewport) {
                     BaseLayerMapContent(baseLayer: uiState.mapUiState.baseLayer, isDarkMode: isDarkMode,
-                                        tileScale: uiState.mapUiState.tileScale)
+                                        tileScale: uiState.mapUiState.tileScale,
+                                        offlineTileUrl: uiState.mapUiState.offlineBaseMapTileUrl)
                     mapInteractions
                     if let landscapes = uiState.mapUiState.landscapes {
                         LandscapesMapContent(strings: strings, landscapes: landscapes,
                                              isDarkMode: mapColorScheme == .dark, onEvent: onLandscapesEvent)
                     }
-                    OverlaysMapContent(baseLayer: uiState.mapUiState.baseLayer,
-                                       overlays: uiState.mapUiState.visibleOverlays,
-                                       tileScale: uiState.mapUiState.tileScale,
-                                       isDarkMode: isDarkMode,
-                                       hikingLayerSettings: uiState.mapUiState.hikingLayerSettings,
-                                       highlightedTrailRouteIds: uiState.mapUiState.highlightedTrailRouteIds
-                                           .map(\.int64Value),
-                                       onHikingTrailClicked: { handleHikingTrailTap(routesJson: $0) })
+                    overlaysMapContent
+                    if let highlight = offlineAreaHighlight {
+                        OfflineAreaHighlightMapContent(highlight: highlight, colorScheme: mapColorScheme)
+                    }
                     if let okt = uiState.mapUiState.okt {
                         OktMapContent(
                             strings: strings,
@@ -194,6 +193,7 @@ struct MapView: View {
                         cameraBearing = newBearing
                     }
                 }
+                .task(id: proxy.map != nil) { zoomOutController?.map = proxy.map }
                 .task(id: proxy.map != nil) {
                     guard let map = proxy.map else { return }
                     let cameraChanges = AsyncStream<CameraState> { continuation in
@@ -248,7 +248,7 @@ struct MapView: View {
                 }
                 .onChange(of: routePlannerSheetHeight, initial: true) { routePlannerMapInset = $1 }
                 .task(id: uiState.mapUiState.selectedRoutePlanStop == nil) { await refitAfterStopSelection() }
-                .onChange(of: listSheetHeight, initial: true) { listSheetMapInset = $1 }
+                .onChange(of: listSheetHeight, initial: true) { listSheetHeightChanged(from: $0, to: $1) }
                 // An idle map only places a new view annotation on its next frame, so the pin would wait for a pan
                 .onChange(of: placeMarkerLocations) { proxy.map?.triggerRepaint() }
                 .onChange(of: routePlannerDetent) {
@@ -346,6 +346,7 @@ extension MapView {
         if effect.contentPadding == .mapRoutePlanner {
             lastRoutePlannerCamera = effect
         }
+        lastOfflineAreaDrawCamera = effect.contentPadding == .mapOfflineAreaDraw ? effect : nil
         let targetPadding = cameraPadding(for: effect)
         let duration = Double(effect.durationMs) / 1000
         let animation: ViewportAnimation = targetPadding == appliedCameraPadding
@@ -378,6 +379,20 @@ extension MapView {
         guard uiState.mapUiState.routePlan != nil,
               let effect = lastRoutePlannerCamera else { return }
         routePlannerMapInset = inset ?? routePlannerSheetHeight
+        updateCamera(effect)
+    }
+}
+
+extension MapView {
+    var offlineAreaHighlight: OfflineAreaHighlight? {
+        (uiState.sheet as? Sheet.OfflineDownload)?.highlight ?? (uiState.sheet as? Sheet.OfflineAreaDraw)?.highlight
+    }
+
+    // The drawing panel is measured after the camera moved to the area: its frame is centered above the panel
+    fileprivate func listSheetHeightChanged(from oldHeight: CGFloat, to height: CGFloat) {
+        listSheetMapInset = height
+        guard oldHeight == 0, height > 0, uiState.sheet is Sheet.OfflineAreaDraw,
+              let effect = lastOfflineAreaDrawCamera else { return }
         updateCamera(effect)
     }
 }

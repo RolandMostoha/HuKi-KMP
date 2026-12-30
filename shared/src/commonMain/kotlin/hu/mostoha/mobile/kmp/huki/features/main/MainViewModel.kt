@@ -47,6 +47,10 @@ import hu.mostoha.mobile.kmp.huki.model.domain.MapPoi
 import hu.mostoha.mobile.kmp.huki.model.domain.MapTileScale
 import hu.mostoha.mobile.kmp.huki.model.domain.MyLocationStatus
 import hu.mostoha.mobile.kmp.huki.model.domain.NonGpxFileException
+import hu.mostoha.mobile.kmp.huki.model.domain.OfflineArea
+import hu.mostoha.mobile.kmp.huki.model.domain.OfflineAreaBounds
+import hu.mostoha.mobile.kmp.huki.model.domain.OfflineAreaKind
+import hu.mostoha.mobile.kmp.huki.model.domain.OfflineDownloadSource
 import hu.mostoha.mobile.kmp.huki.model.domain.OktInfoWindowData
 import hu.mostoha.mobile.kmp.huki.model.domain.OktLine
 import hu.mostoha.mobile.kmp.huki.model.domain.OktMarker
@@ -72,6 +76,8 @@ import hu.mostoha.mobile.kmp.huki.model.mapper.toInfoWindowTitle
 import hu.mostoha.mobile.kmp.huki.model.mapper.toLayer
 import hu.mostoha.mobile.kmp.huki.model.mapper.toMainSession
 import hu.mostoha.mobile.kmp.huki.model.mapper.toMyLocationMode
+import hu.mostoha.mobile.kmp.huki.model.mapper.toOfflineAreaHighlight
+import hu.mostoha.mobile.kmp.huki.model.mapper.toOfflineDownloadSource
 import hu.mostoha.mobile.kmp.huki.model.mapper.toOktLine
 import hu.mostoha.mobile.kmp.huki.model.mapper.toOktMarkers
 import hu.mostoha.mobile.kmp.huki.model.mapper.toOktSectionItem
@@ -100,7 +106,9 @@ import hu.mostoha.mobile.kmp.huki.repository.MapCameraStore
 import hu.mostoha.mobile.kmp.huki.repository.OktRepository
 import hu.mostoha.mobile.kmp.huki.repository.PlaceHistoryRepository
 import hu.mostoha.mobile.kmp.huki.repository.SettingsRepository
+import hu.mostoha.mobile.kmp.huki.repository.StoredTileIndex
 import hu.mostoha.mobile.kmp.huki.repository.SupporterRepository
+import hu.mostoha.mobile.kmp.huki.repository.UnfinishedOfflineDownloads
 import hu.mostoha.mobile.kmp.huki.repository.WhatsNewRepository
 import hu.mostoha.mobile.kmp.huki.repository.supporterAnimal
 import hu.mostoha.mobile.kmp.huki.service.AnalyticsService
@@ -110,6 +118,7 @@ import hu.mostoha.mobile.kmp.huki.service.locations
 import hu.mostoha.mobile.kmp.huki.service.locationsWithLastKnown
 import hu.mostoha.mobile.kmp.huki.util.AppLaunchConfig
 import hu.mostoha.mobile.kmp.huki.util.DistanceInfoWindowConfig
+import hu.mostoha.mobile.kmp.huki.util.FeatureFlags
 import hu.mostoha.mobile.kmp.huki.util.GpxDistanceTracker
 import hu.mostoha.mobile.kmp.huki.util.LocationLinkParser
 import hu.mostoha.mobile.kmp.huki.util.MapConstants.HUNGARY_BOUNDING_BOX
@@ -119,14 +128,17 @@ import hu.mostoha.mobile.kmp.huki.util.OverviewCameraAnimation
 import hu.mostoha.mobile.kmp.huki.util.OverviewCameraTransition
 import hu.mostoha.mobile.kmp.huki.util.RoutePlanConstants
 import hu.mostoha.mobile.kmp.huki.util.TrackPosition
+import hu.mostoha.mobile.kmp.huki.util.corridorOutline
 import hu.mostoha.mobile.kmp.huki.util.distanceBetween
 import hu.mostoha.mobile.kmp.huki.util.encodeSession
 import hu.mostoha.mobile.kmp.huki.util.formatter.DistanceFormatter
 import hu.mostoha.mobile.kmp.huki.util.formatter.TravelTimeFormatter
+import hu.mostoha.mobile.kmp.huki.util.manualOfflineAreaBounds
 import hu.mostoha.mobile.kmp.huki.util.nearestIndexTo
 import hu.mostoha.mobile.kmp.huki.util.registerMainSession
 import hu.mostoha.mobile.kmp.huki.util.restoreMainSession
 import hu.mostoha.mobile.kmp.huki.util.reversed
+import hu.mostoha.mobile.kmp.huki.util.toCorridorOutline
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -179,6 +191,8 @@ class MainViewModel(
     private val incomingLinkStore: IncomingLinkStore,
     private val locationLinkResolver: LocationLinkResolver,
     private val supporterRepository: SupporterRepository,
+    private val storedTileIndex: StoredTileIndex,
+    private val unfinishedOfflineDownloads: UnfinishedOfflineDownloads,
     private val analyticsService: AnalyticsService,
     private val crashlyticsService: CrashlyticsService,
     private val defaultDispatcher: CoroutineDispatcher,
@@ -196,6 +210,7 @@ class MainViewModel(
     private val selectedWaypoint = MutableStateFlow<GpxWaypoint?>(null)
 
     private var placeDetailsJob: Job? = null
+    private var offlineAreaDrawLockJob: Job? = null
     private var framedRouteStopLocations: List<Location> = emptyList()
     private val routePlannerSession = MutableStateFlow<RoutePlannerSession?>(null)
 
@@ -239,6 +254,7 @@ class MainViewModel(
     private var oktLocationJob: Job? = null
     private val gpxReverseMutex = Mutex()
     private var oktUserPosition: TrackPosition? = null
+    private var unfinishedDownloadsHideJob: Job? = null
 
     init {
         initLogging()
@@ -248,11 +264,13 @@ class MainViewModel(
         initDistanceMonitoring()
         initMyLocationMonitoring()
         initWhatsNew(restoredSession, hasLaunchLink)
+        initUnfinishedDownloads(hasLaunchLink)
         initLaunchArgGpx()
         observeSettings(restoredSession)
         observeSheetViews()
         observeIncomingLinks()
         observeSupporter()
+        observeOfflineTiles()
     }
 
     fun sessionSnapshot(): String =
@@ -260,6 +278,7 @@ class MainViewModel(
             .toMainSession(mapCameraStore.cameraPosition, cameraPadding, routePlannerSession.value)
             .encodeSession()
 
+    @Suppress("LongMethod")
     fun onEvent(event: MainUiEvents) {
         logEventChanges(event)
         when (event) {
@@ -287,6 +306,7 @@ class MainViewModel(
             MainUiEvents.HikeRecommendationsGpxGuideClicked -> openGpxGuide()
             is OktUiEvents -> onOktEvent(event)
             is LandscapesUiEvents -> onLandscapesEvent(event)
+            is OfflineAreaUiEvents -> onOfflineAreaEvent(event)
             // Map events
             is MainUiEvents.MapCameraChanged -> mapCameraStore.update(event.cameraPosition)
             MainUiEvents.MapMovedByUser -> lastCameraFit = null
@@ -358,8 +378,10 @@ class MainViewModel(
             is GpxUiEvents.GpxMapsNavigationClicked -> openMapsNavigation(event.type)
             GpxUiEvents.GpxCloseClicked -> closeGpx()
             GpxUiEvents.GpxShareClicked -> shareGpx()
+            GpxUiEvents.GpxOfflineDownloadClicked -> openGpxOfflineDownload()
             is GpxUiEvents.GpxFileSelected -> importGpx(event.uri, AnalyticsEvent.GpxImported(event.source))
             is GpxUiEvents.GpxFileReopened -> importGpx(event.uri, AnalyticsEvent.HistoryGpxSelected)
+            is GpxUiEvents.GpxOfflineAreaOpened -> openGpxOfflineArea(event.uri)
             is GpxUiEvents.RoutePlanGpxSaved -> importGpx(event.uri, analyticsEvent = null)
             is GpxUiEvents.GpxReplanRequested -> replanGpx(event.uri)
             GpxUiEvents.GpxRouteVisibilityToggled -> toggleGpxRouteVisibility()
@@ -385,6 +407,19 @@ class MainViewModel(
             is MapScaleUiEvents.HikingSignScaleCommitted -> commitHikingSignScale(event.factor)
             is MapScaleUiEvents.HikingColorByJelChanged -> changeHikingColorByJel(event.enabled)
             is MapScaleUiEvents.HikingMtbRoutesChanged -> changeHikingMtbRoutes(event.visible)
+        }
+    }
+
+    private fun onOfflineAreaEvent(event: OfflineAreaUiEvents) {
+        when (event) {
+            OfflineAreaUiEvents.PlaceDetailsOfflineAreaClicked -> openOfflineAreaDraw(fromPlace = true)
+            OfflineAreaUiEvents.OfflineAreaDrawClicked -> openOfflineAreaDraw(fromPlace = false)
+            is OfflineAreaUiEvents.OfflineAreaDrawDownloadStarted -> lockOfflineAreaDraw(event.bounds)
+            OfflineAreaUiEvents.OfflineAreaDrawLayoutChanged -> reframeOfflineAreaDraw()
+            OfflineAreaUiEvents.OfflineAreaDrawClosed -> hideSheet()
+            is OfflineAreaUiEvents.ManualOfflineAreaOpened -> openManualOfflineArea(event.name, event.sourceReference)
+            OfflineAreaUiEvents.UnfinishedDownloadsContinueClicked -> openUnfinishedDownloads()
+            OfflineAreaUiEvents.UnfinishedDownloadsDismissed -> hideUnfinishedDownloads()
         }
     }
 
@@ -620,6 +655,8 @@ class MainViewModel(
                     sendEffect(MainUiEffects.RoutePlannerLocationPicked(location))
                 }
             }
+            // The map is moved under the frame: a long press while doing so mustn't end the drawing
+            is Sheet.OfflineAreaDraw -> Unit
             else -> showPlaceDetails(location)
         }
     }
@@ -1081,6 +1118,55 @@ class MainViewModel(
         viewModelScope.launch { whatsNewRepository.markCurrentWhatsNewSeen() }
     }
 
+    /**
+     * Offered once the launch settled, never over What's New or a launch link's place.
+     */
+    private fun initUnfinishedDownloads(hasLaunchLink: Boolean) {
+        if (hasLaunchLink) return
+        viewModelScope.launch {
+            delay(UNFINISHED_DOWNLOADS_DELAY)
+            _uiState.first { it.sheet !is Sheet.WhatsNew }
+            val areas = unfinishedOfflineDownloads.takeUnoffered()
+            val banner = when {
+                areas.isNotEmpty() -> UnfinishedDownloadsBanner(
+                    areaIds = areas.map(OfflineArea::id),
+                )
+                FeatureFlags.DEBUG_ALWAYS_SHOW_UNFINISHED_DOWNLOADS -> UnfinishedDownloadsBanner(
+                    areaIds = emptyList(),
+                    isSticky = true,
+                )
+                else -> return@launch
+            }
+            _uiState.update { it.copy(unfinishedDownloads = banner) }
+            if (banner.isSticky) return@launch
+            unfinishedDownloadsHideJob = viewModelScope.launch {
+                delay(UNFINISHED_DOWNLOADS_VISIBLE)
+                hideUnfinishedDownloads()
+            }
+        }
+    }
+
+    private fun openUnfinishedDownloads() {
+        val banner = _uiState.value.unfinishedDownloads ?: return
+        hideUnfinishedDownloads()
+        viewModelScope.launch {
+            val area = unfinishedOfflineDownloads.showPaused(banner.areaIds).singleOrNull()
+            val gpxFileUri = area?.let { unfinishedOfflineDownloads.gpxFileUri(it) }
+            when {
+                // Opening an area closes what the map shows, e.g. a restored route plan
+                area == null || _uiState.value.isFeatureOpen -> sendEffect(MainUiEffects.NavigateToOfflineAreas)
+                area.kind == OfflineAreaKind.MANUAL -> openManualOfflineArea(area.name, area.sourceReference)
+                gpxFileUri != null -> openGpxOfflineArea(gpxFileUri)
+                else -> sendEffect(MainUiEffects.NavigateToOfflineAreas)
+            }
+        }
+    }
+
+    private fun hideUnfinishedDownloads() {
+        unfinishedDownloadsHideJob?.cancel()
+        _uiState.update { it.copy(unfinishedDownloads = null) }
+    }
+
     private fun observeIncomingLinks() {
         viewModelScope.launch {
             // A newer link wins over one still waiting for its short link redirect
@@ -1262,6 +1348,12 @@ class MainViewModel(
     private fun observeSupporter() {
         supporterRepository.supporterAnimal
             .onEach { animal -> _uiState.update { it.copy(supporterAnimal = animal) } }
+            .launchIn(viewModelScope)
+    }
+
+    private fun observeOfflineTiles() {
+        storedTileIndex.tileUrlTemplates
+            .onEach { urls -> _uiState.update { it.copy(mapUiState = it.mapUiState.copy(offlineTileUrls = urls)) } }
             .launchIn(viewModelScope)
     }
 
@@ -1542,6 +1634,148 @@ class MainViewModel(
         analyticsService.logEvent(AnalyticsEvent.GpxShared(GpxShareSource.DETAILS))
         viewModelScope.launch {
             sendEffect(MainUiEffects.ShareGpxFile(fileUri = gpxDetails.fileUri, fileName = gpxDetails.fileName))
+        }
+    }
+
+    /**
+     * The track closes: the download sheet takes its place, the map highlights the area to download.
+     */
+    private fun openGpxOfflineDownload() {
+        val gpxDetails = _uiState.value.mapUiState.gpxDetails ?: return
+        selectedWaypoint.value = null
+        cancelPlaceDetailsLoad()
+        val sheet = Sheet.OfflineDownload(gpxDetails.toOfflineDownloadSource())
+        _uiState.update { uiState ->
+            uiState.copy(
+                mapUiState = uiState.mapUiState.withoutGpx().copy(placeDetails = null),
+                sheet = sheet,
+            )
+        }
+        highlightOfflineArea(sheet)
+    }
+
+    /**
+     * Whatever the map shows closes: the download sheet opens on the highlighted area, as it does from the track.
+     */
+    private fun openGpxOfflineArea(uri: String) {
+        cancelPlaceDetailsLoad()
+        viewModelScope.launch {
+            _uiState.update { it.copy(isGpxLoading = true, alert = null) }
+            runCatching { gpxRepository.readGpxFile(uri) }
+                .onSuccess { gpxDetails ->
+                    selectedWaypoint.value = null
+                    cancelOktJobs()
+                    cancelLandscapesJob()
+                    oktTrail = null
+                    val sheet = Sheet.OfflineDownload(gpxDetails.toOfflineDownloadSource())
+                    _uiState.update { uiState ->
+                        uiState.copy(
+                            mapUiState = uiState.mapUiState.withoutGpx().withoutLandscapes().withoutRoutePlan().copy(
+                                placeDetails = null,
+                                routeStops = emptyList(),
+                                okt = null,
+                            ),
+                            sheet = sheet,
+                            isGpxLoading = false,
+                        )
+                    }
+                    highlightOfflineArea(sheet)
+                }
+                .onFailure(::onGpxImportFailed)
+        }
+    }
+
+    /**
+     * Whatever the map shows closes, the camera frames a square of the drawing's default size around the place or the
+     * map's center.
+     */
+    private fun openOfflineAreaDraw(fromPlace: Boolean) {
+        val placeDetails = _uiState.value.mapUiState.placeDetails.takeIf { fromPlace }
+        analyticsService.logEvent(
+            if (fromPlace) AnalyticsEvent.OfflineAreaDrawFromPlace else AnalyticsEvent.OfflineAreaDrawFromList,
+        )
+        val center = placeDetails?.location ?: mapCameraStore.cameraPosition.location
+        val name = (placeDetails as? PlaceDetails.PlaceLoaded)?.place?.name
+        clearMapFeatures(sheet = Sheet.OfflineAreaDraw(name))
+        viewModelScope.launch {
+            sendEffect(
+                MapUiEffects.UpdateCamera(
+                    target = CameraTarget.Center(center, zoom = OFFLINE_AREA_DRAW_ZOOM),
+                    bearing = 0.0,
+                    pitch = 0.0,
+                    contentPadding = ContentPadding.MAP_OFFLINE_AREA_DRAW,
+                ),
+            )
+        }
+    }
+
+    /**
+     * The downloading area stays on the map where the frame was: the map is free to move again.
+     */
+    private fun lockOfflineAreaDraw(bounds: OfflineAreaBounds) {
+        val sheet = _uiState.value.sheet as? Sheet.OfflineAreaDraw ?: return
+        analyticsService.logEvent(AnalyticsEvent.OfflineAreaDrawDownloadStarted)
+        offlineAreaDrawLockJob = viewModelScope.launch {
+            val highlight = withContext(defaultDispatcher) { bounds.toCorridorOutline().toOfflineAreaHighlight() }
+            _uiState.update { if (it.sheet == sheet) it.copy(sheet = sheet.copy(highlight = highlight)) else it }
+        }
+    }
+
+    private fun reframeOfflineAreaDraw() {
+        if (_uiState.value.sheet !is Sheet.OfflineAreaDraw) return
+        val camera = mapCameraStore.cameraPosition
+        viewModelScope.launch {
+            sendEffect(
+                MapUiEffects.UpdateCamera(
+                    target = CameraTarget.Center(camera.location, zoom = camera.zoom),
+                    bearing = 0.0,
+                    pitch = 0.0,
+                    contentPadding = ContentPadding.MAP_OFFLINE_AREA_DRAW,
+                ),
+            )
+        }
+    }
+
+    private fun openManualOfflineArea(name: String, sourceReference: String) {
+        val bounds = manualOfflineAreaBounds(sourceReference) ?: return
+        val sheet = Sheet.OfflineDownload(OfflineDownloadSource.Manual(name, bounds))
+        clearMapFeatures(sheet)
+        highlightOfflineArea(sheet)
+    }
+
+    private fun clearMapFeatures(sheet: Sheet) {
+        selectedWaypoint.value = null
+        cancelPlaceDetailsLoad()
+        cancelOktJobs()
+        cancelLandscapesJob()
+        oktTrail = null
+        _uiState.update { uiState ->
+            uiState.copy(
+                mapUiState = uiState.mapUiState.withoutGpx().withoutLandscapes().withoutRoutePlan().copy(
+                    placeDetails = null,
+                    routeStops = emptyList(),
+                    okt = null,
+                ),
+                sheet = sheet,
+                routePlannerHint = null,
+                alert = null,
+            )
+        }
+    }
+
+    private fun highlightOfflineArea(sheet: Sheet.OfflineDownload) {
+        viewModelScope.launch {
+            val highlight = withContext(defaultDispatcher) {
+                val outline = when (val source = sheet.source) {
+                    is OfflineDownloadSource.Gpx -> corridorOutline(source.path, OfflineArea.GPX_CORRIDOR_RADIUS)
+                    is OfflineDownloadSource.Manual -> source.bounds.toCorridorOutline()
+                }
+                // A GPX file can have a track without a single point
+                if (outline.outerRings.isEmpty()) null else outline.toOfflineAreaHighlight()
+            }
+            if (_uiState.value.sheet != sheet || highlight == null) return@launch
+            _uiState.update { it.copy(sheet = sheet.copy(highlight = highlight)) }
+            fitCameraTo(highlight.bounds, ContentPadding.MAP_OFFLINE_DOWNLOAD)
         }
     }
 
@@ -2193,6 +2427,7 @@ class MainViewModel(
                 uiState.first { it.mapUiState.landscapes != null }
                 showSheet(Sheet.Landscapes)
             }
+            if (scene.offlineAreaFrame != null) showSheet(Sheet.OfflineAreaDraw(name = null))
             sendEffect(
                 MapUiEffects.UpdateCamera(
                     target = scene.boundsFor(usesSidePanel),
@@ -2250,6 +2485,13 @@ class MainViewModel(
         val OKT_USER_POSITION_MIN_MOVE = 50.meters
         const val LANDSCAPES_SINGLE_DESTINATION_ZOOM = 11.0
         const val GPX_LAYER_MENU_FILE_LIMIT = 3
+        val UNFINISHED_DOWNLOADS_DELAY = 2.seconds
+        val UNFINISHED_DOWNLOADS_VISIBLE = 10.seconds
+
+        /**
+         * The drawing's default square covers about 50 km² on a phone.
+         */
+        const val OFFLINE_AREA_DRAW_ZOOM = 11.3
     }
 }
 

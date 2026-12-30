@@ -15,6 +15,7 @@ class RasterBaseMap(
      * Listed in the Mapbox attribution dialog, which opens HTML links.
      */
     val attribution: String,
+    val offlinePolicy: OfflinePolicy = OfflinePolicy.ALLOWED,
 ) {
     fun tileSize(tileScale: MapTileScale): Long = BASE_TILE_SIZE.toLong() * tileScale.factor
 
@@ -61,6 +62,8 @@ class RasterBaseMap(
             minZoom = 0L,
             maxZoom = 19L,
             attribution = "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors</a>",
+            // The OSMF tile usage policy forbids bulk downloads and offline prefetching
+            offlinePolicy = OfflinePolicy.PROHIBITED,
         )
 
         val OPEN_TOPO = RasterBaseMap(

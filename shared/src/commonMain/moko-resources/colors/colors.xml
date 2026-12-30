@@ -44,6 +44,14 @@
         <light>#ffffff</light>
         <dark>#0E0A0F</dark>
     </color>
+    <color name="offlineAreaOutline">
+        <light>#ffffff</light>
+        <dark>#E6E1E5</dark>
+    </color>
+    <color name="onOfflineAreaOutline">
+        <light>#136313</light>
+        <dark>#136313</dark>
+    </color>
     <color name="mapStrokeContrast">
         <light>#1A1A1A</light>
         <dark>#ffffff</dark>

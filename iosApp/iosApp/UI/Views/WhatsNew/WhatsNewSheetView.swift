@@ -89,16 +89,7 @@ struct WhatsNewSheetView: View {
     }
 
     private var closeButton: some View {
-        Button(action: onDismissRequest) {
-            Image(systemName: "xmark")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.primary)
-                .padding(10)
-                .background(Circle().fill(Color(.systemGray5)))
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(TestTags.shared.WHATS_NEW_CLOSE_BUTTON)
-        .accessibilityLabel(strings.get(id: SharedRes.strings().a11y_close))
+        CloseButton(action: onDismissRequest, accessibilityIdentifier: TestTags.shared.WHATS_NEW_CLOSE_BUTTON)
     }
 
     private var notesCard: some View {

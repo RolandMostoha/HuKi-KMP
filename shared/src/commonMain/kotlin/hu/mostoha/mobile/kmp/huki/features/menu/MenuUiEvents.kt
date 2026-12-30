@@ -9,7 +9,9 @@ sealed interface MenuUiEvents {
     data object DiscoverClicked : MenuUiEvents
     data object PlaceHistoryClicked : MenuUiEvents
     data object GpxCollectionClicked : MenuUiEvents
+    data object OfflineAreasClicked : MenuUiEvents
     data object GpxGuideClicked : MenuUiEvents
+    data object OfflineGuideClicked : MenuUiEvents
     data object TrailSymbolsGuideClicked : MenuUiEvents
     data object QuickGuideClicked : MenuUiEvents
     data object EmailClicked : MenuUiEvents

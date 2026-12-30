@@ -11,9 +11,9 @@ extension MainView {
     static func opensInSidePanel(_ sheet: Sheet?) -> Bool {
         guard let sheet else { return false }
         switch onEnum(of: sheet) {
-        case .search, .placeDetails, .routePlanner, .gpx, .okt, .landscapes, .hikingTrails:
+        case .search, .placeDetails, .routePlanner, .gpx, .okt, .landscapes, .hikingTrails, .offlineDownload:
             return true
-        case .layers, .whatsNew, .discover, .mapLabelScale, .hikingLayerSettings:
+        case .layers, .whatsNew, .discover, .mapLabelScale, .hikingLayerSettings, .offlineAreaDraw:
             return false
         }
     }
@@ -39,7 +39,7 @@ extension MainView {
     /// The sheet presented natively; side panel sheets are left out.
     func nativeSheetBinding(uiState: MainUiState) -> Binding<Sheet?> {
         Binding(
-            get: { isSidePanelSheet(uiState.sheet) ? nil : uiState.sheet },
+            get: { isSidePanelSheet(uiState.sheet) || uiState.sheet is Sheet.OfflineAreaDraw ? nil : uiState.sheet },
             set: { newValue in
                 guard newValue == nil, let dismissed = presentedSheet else { return }
                 presentedSheet = nil
@@ -146,6 +146,8 @@ extension MainView {
             return .fixed(placeDetailsHeight + Dimens.sidePanelBottomPadding)
         case .hikingTrails:
             return .fixed(hikingTrailsHeight + Dimens.sidePanelBottomPadding)
+        case .offlineDownload:
+            return .fixed(offlineDownloadHeight)
         default:
             return .full
         }

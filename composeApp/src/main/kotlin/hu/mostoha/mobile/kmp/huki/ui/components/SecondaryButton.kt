@@ -11,7 +11,7 @@ import hu.mostoha.mobile.kmp.huki.theme.HuKiTheme
 
 @Composable
 fun SecondaryButton(
-    @DrawableRes iconResId: Int,
+    @DrawableRes iconResId: Int?,
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,

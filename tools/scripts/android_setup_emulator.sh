@@ -5,9 +5,12 @@
 #   - switches navigation to 3-button instead of gestures
 #   - adds the Dark theme tile to Quick Settings
 #   - enables Developer options
+#   - emulators only: sets the AVD hardware to the Mac's GPU, 6 GB RAM, 512 MB heap and 6 cores
+#     (software rendering and 2 GB RAM leave API 37 images laggy and freezing)
 #
 # The system language list only takes effect after a reboot, so the script reboots
-# the device at the end and waits for it to come back.
+# the device at the end and waits for it to come back. An emulator whose hardware changed
+# is cold booted instead, since a reboot keeps the old hardware.
 #
 # Usage:
 #   tools/scripts/android_setup_emulator.sh [device-serial] [--no-reboot]
@@ -41,8 +44,40 @@ if [ -z "$DEVICE_ID" ]; then
 fi
 
 ADB=(adb -s "$DEVICE_ID")
+EMULATOR="$HOME/Library/Android/sdk/emulator/emulator"
+HARDWARE_CHANGED=false
 
 echo "Setting up $DEVICE_ID"
+
+# Replaces or appends one key of the AVD config.ini and records whether it changed
+set_avd_config() {
+    local config="$1" key="$2" value="$3"
+    if grep -q "^$key=$value$" "$config"; then
+        return
+    fi
+    if grep -q "^$key=" "$config"; then
+        sed -i '' "s|^$key=.*|$key=$value|" "$config"
+    else
+        echo "$key=$value" >> "$config"
+    fi
+    HARDWARE_CHANGED=true
+}
+
+if [[ "$DEVICE_ID" == emulator-* ]]; then
+    AVD_NAME="$("${ADB[@]}" emu avd name | head -1 | tr -d '\r')"
+    AVD_CONFIG="$("${ADB[@]}" emu avd path | head -1 | tr -d '\r')/config.ini"
+    [ -f "$AVD_CONFIG.bak" ] || cp "$AVD_CONFIG" "$AVD_CONFIG.bak"
+    set_avd_config "$AVD_CONFIG" hw.gpu.enabled yes
+    set_avd_config "$AVD_CONFIG" hw.gpu.mode host
+    set_avd_config "$AVD_CONFIG" hw.ramSize 6144
+    set_avd_config "$AVD_CONFIG" vm.heapSize 512
+    set_avd_config "$AVD_CONFIG" hw.cpu.ncore 6
+    if [ "$HARDWARE_CHANGED" = true ]; then
+        echo "  AVD $AVD_NAME hardware set to host GPU, 6 GB RAM, 512 MB heap, 6 cores (applies on cold boot)"
+    else
+        echo "  AVD $AVD_NAME hardware already set"
+    fi
+fi
 
 "${ADB[@]}" shell settings put secure stylus_handwriting_enabled 0
 echo "  Stylus handwriting disabled"
@@ -70,14 +105,29 @@ fi
 "${ADB[@]}" shell settings put global adb_enabled 1
 echo "  Developer options enabled"
 
-if [ "$REBOOT" = true ]; then
-    echo "Rebooting to apply the language list..."
-    "${ADB[@]}" reboot
+wait_for_boot() {
     "${ADB[@]}" wait-for-device
     until [ "$("${ADB[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do
         sleep 2
     done
+}
+
+if [ "$REBOOT" = true ] && [ "$HARDWARE_CHANGED" = true ]; then
+    echo "Cold booting $AVD_NAME to apply the hardware and the language list..."
+    "${ADB[@]}" emu kill > /dev/null
+    while pgrep -f "avd $AVD_NAME( |$)" > /dev/null; do
+        sleep 1
+    done
+    # The same console port keeps the same serial
+    nohup "$EMULATOR" -netdelay none -netspeed full -avd "$AVD_NAME" -port "${DEVICE_ID#emulator-}" \
+        -qt-hide-window -grpc-use-token -idle-grpc-timeout 300 -no-snapshot-load > /dev/null 2>&1 &
+    wait_for_boot
+    echo "Emulator is back up. Setup complete."
+elif [ "$REBOOT" = true ]; then
+    echo "Rebooting to apply the language list..."
+    "${ADB[@]}" reboot
+    wait_for_boot
     echo "Device is back up. Setup complete."
 else
-    echo "Skipped reboot — the language list applies after the next restart."
+    echo "Skipped reboot — the language list and any hardware change apply after the next (cold) restart."
 fi

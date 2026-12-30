@@ -149,4 +149,5 @@ dependencies {
     androidTestImplementation(libs.ktor.client.okhttp)
     androidTestImplementation(libs.androidx.room.runtime)
     androidTestImplementation(libs.androidx.sqlite.bundled)
+    androidTestImplementation(libs.okio)
 }

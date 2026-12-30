@@ -18,8 +18,10 @@ appId: ${APP_ID}
 
 # Open Place History from the Menu — empty state on a clean install.
 - tapOn: "Menu"
-- assertVisible:
-    id: MENU_ROW_PLACE_HISTORY
+- scrollUntilVisible:
+    element:
+      id: MENU_ROW_PLACE_HISTORY
+    direction: DOWN
 - tapOn:
     id: MENU_ROW_PLACE_HISTORY
 - extendedWaitUntil:
@@ -59,6 +61,10 @@ appId: ${APP_ID}
 
 # Open Place History again — the visited place is listed under the "Today" section.
 - tapOn: "Menu"
+- scrollUntilVisible:
+    element:
+      id: MENU_ROW_PLACE_HISTORY
+    direction: DOWN
 - tapOn:
     id: MENU_ROW_PLACE_HISTORY
 - extendedWaitUntil:

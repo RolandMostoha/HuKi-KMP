@@ -14,6 +14,13 @@ class TileUserAgentPolicyTest {
         }
     }
 
+    @Test
+    fun `Given offline User-Agent - When compared to the map's - Then only the product name differs`() {
+        val actual = TileUserAgentPolicy.offlineUserAgent
+
+        actual shouldBe TileUserAgentPolicy.userAgent.replaceFirst("HuKi/", "HuKi-O/")
+    }
+
     companion object {
         private val USER_AGENT = TileUserAgentPolicy.userAgent
         private val REQUEST_HEADERS = mapOf("if-none-match" to "\"52b-65e6d6ccbb680\"")
@@ -31,7 +38,7 @@ class TileUserAgentPolicyTest {
                     result = mapOf("user-agent" to USER_AGENT),
                 ),
                 TestCase(
-                    url = "https://outdoor.tiles.freemap.sk/o/hiking/13/4554/2807@4x",
+                    url = "https://outdoor.tiles.freemap.sk/o/hiking/13/4554/2807@2x",
                     headers = emptyMap(),
                     result = mapOf("user-agent" to USER_AGENT),
                 ),

@@ -11,10 +11,15 @@ object TileUserAgentPolicy {
     /**
      * Community tile servers (OSM, Freemap, OpenTopoMap) ask apps to identify themselves with a contact URL.
      */
-    val userAgent by lazy { "HuKi/${WhatsNewContent.currentVersion} ($platformName; +https://huki.hu)" }
+    val userAgent by lazy { userAgent(product = "HuKi") }
+
+    val offlineUserAgent by lazy { userAgent(product = "HuKi-O") }
+
+    private fun userAgent(product: String) =
+        "$product/${WhatsNewContent.currentVersion} ($platformName; +https://huki.hu)"
 
     private val urlPrefixes: List<String> by lazy {
-        val overlayTiles = OverlayLayer.entries.flatMap { it.raster?.allTiles.orEmpty() }
+        val overlayTiles = OverlayLayer.entries.flatMap { it.raster?.tiles.orEmpty() }
         val baseMapTiles = BaseLayer.entries.flatMap { it.rasterBaseMap?.tiles.orEmpty() }
         (overlayTiles + baseMapTiles).map { it.substringBefore("{") }
     }

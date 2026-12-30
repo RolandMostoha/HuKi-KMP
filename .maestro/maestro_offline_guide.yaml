@@ -1,0 +1,86 @@
+appId: ${APP_ID}
+---
+- launchApp:
+    arguments:
+      skipWhatsNew: true
+    permissions: { all: allow }
+- extendedWaitUntil:
+    visible:
+      id: MAP_MAPBOX
+    timeout: 10000
+
+# Open the Offline Mode guide from the Guides section
+- tapOn: "Menu"
+- scrollUntilVisible:
+    element:
+      id: MENU_ROW_OFFLINE_GUIDE
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: MENU_ROW_OFFLINE_GUIDE
+- extendedWaitUntil:
+    visible:
+      id: OFFLINE_GUIDE_SCREEN_ROOT
+    timeout: 15000
+- assertVisible: "Cached offline"
+
+# GPX Collection link
+# Both link buttons are near the end of the page, so they can't be centered
+- scrollUntilVisible:
+    element:
+      id: OFFLINE_GUIDE_GPX_COLLECTION_BUTTON
+    direction: DOWN
+- tapOn:
+    id: OFFLINE_GUIDE_GPX_COLLECTION_BUTTON
+- extendedWaitUntil:
+    visible:
+      id: GPX_COLLECTION_SCREEN_ROOT
+    timeout: 15000
+- tapOn:
+    id: GPX_COLLECTION_BACK_BUTTON
+- extendedWaitUntil:
+    visible:
+      id: OFFLINE_GUIDE_SCREEN_ROOT
+    timeout: 15000
+
+# Offline areas link, its own guide option leads back to it
+- scrollUntilVisible:
+    element:
+      id: OFFLINE_GUIDE_OFFLINE_AREAS_BUTTON
+    direction: DOWN
+- tapOn:
+    id: OFFLINE_GUIDE_OFFLINE_AREAS_BUTTON
+- extendedWaitUntil:
+    visible:
+      id: OFFLINE_AREAS_SCREEN_ROOT
+    timeout: 15000
+- assertVisible:
+    id: OFFLINE_AREAS_OPTION_NEW_AREA
+- tapOn:
+    id: OFFLINE_AREAS_OPTIONS_BUTTON
+- tapOn:
+    id: OFFLINE_AREAS_OPTION_GUIDE
+- extendedWaitUntil:
+    visible:
+      id: OFFLINE_GUIDE_SCREEN_ROOT
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: OFFLINE_GUIDE_OFFLINE_AREAS_BUTTON
+    direction: DOWN
+- tapOn:
+    id: OFFLINE_GUIDE_OFFLINE_AREAS_BUTTON
+- extendedWaitUntil:
+    visible:
+      id: OFFLINE_AREAS_SCREEN_ROOT
+    timeout: 15000
+- tapOn:
+    id: OFFLINE_AREAS_BACK_BUTTON
+- extendedWaitUntil:
+    visible:
+      id: OFFLINE_GUIDE_SCREEN_ROOT
+    timeout: 15000
+- tapOn:
+    id: OFFLINE_GUIDE_BACK_BUTTON
+- assertVisible:
+    id: MENU_ROW_OFFLINE_GUIDE

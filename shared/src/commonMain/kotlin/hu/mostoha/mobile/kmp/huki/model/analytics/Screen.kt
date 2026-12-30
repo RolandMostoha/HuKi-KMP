@@ -12,6 +12,7 @@ enum class Screen(val value: String) {
     DESTINATIONS("destinations"),
     GPX_HISTORY("gpx_history"),
     GPX_GUIDE("gpx_guide"),
+    OFFLINE_GUIDE("offline_guide"),
     TRAIL_SYMBOLS_GUIDE("trail_symbols_guide"),
     QUICK_GUIDE("quick_guide"),
     PLACE_HISTORY("place_history"),
@@ -25,5 +26,8 @@ enum class Screen(val value: String) {
     MAP_LABEL_SCALE("map_label_scale"),
     HIKING_LAYER_SETTINGS("hiking_layer_settings"),
     HIKING_TRAILS("hiking_trails"),
+    OFFLINE_DOWNLOAD("offline_download"),
+    OFFLINE_AREA_DRAW("offline_area_draw"),
+    OFFLINE_AREAS("offline_areas"),
     SUPPORT("support"),
 }

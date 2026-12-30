@@ -41,7 +41,9 @@ import hu.mostoha.mobile.kmp.huki.repository.DestinationRepository
 import hu.mostoha.mobile.kmp.huki.repository.FakeLandscapeRepository
 import hu.mostoha.mobile.kmp.huki.repository.FakeLocationLinkResolver
 import hu.mostoha.mobile.kmp.huki.repository.FakeOktRepository
+import hu.mostoha.mobile.kmp.huki.repository.FakeStoredTileIndex
 import hu.mostoha.mobile.kmp.huki.repository.FakeSupporterRepository
+import hu.mostoha.mobile.kmp.huki.repository.FakeUnfinishedOfflineDownloads
 import hu.mostoha.mobile.kmp.huki.repository.GeocodingRepository
 import hu.mostoha.mobile.kmp.huki.repository.GpxRepository
 import hu.mostoha.mobile.kmp.huki.repository.LandscapeRepository
@@ -190,6 +192,8 @@ class MainViewModelLandscapesTest {
             incomingLinkStore = DefaultIncomingLinkStore(),
             locationLinkResolver = FakeLocationLinkResolver(),
             supporterRepository = FakeSupporterRepository(),
+            storedTileIndex = FakeStoredTileIndex(),
+            unfinishedOfflineDownloads = FakeUnfinishedOfflineDownloads(),
             analyticsService = analyticsService,
             crashlyticsService = FakeCrashlyticsService(),
             defaultDispatcher = testDispatcher,

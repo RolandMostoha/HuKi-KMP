@@ -77,7 +77,10 @@ fun ContentPadding.toEdgeInset(
     sidePanelInset: Dp = 0.dp,
 ): EdgeInsets =
     // A started OKT section closes its sheet, so the map has no panel to leave room for
-    if (sidePanelInset > 0.dp && this != ContentPadding.MAP_OKT_STARTED) {
+    if (sidePanelInset > 0.dp &&
+        this != ContentPadding.MAP_OKT_STARTED &&
+        this != ContentPadding.MAP_OFFLINE_AREA_DRAW
+    ) {
         Dimens.sidePanelContentPadding(sidePanelInset).toEdgeInset(density)
     } else {
         toSheetEdgeInset(density, isLandscape, routePlannerBottomInset, listSheetHeight)
@@ -121,6 +124,14 @@ private fun ContentPadding.toSheetEdgeInset(
         } else {
             Dimens.PlaceDetailsContentPaddingPortrait
         }.toEdgeInset(density)
+        ContentPadding.MAP_OFFLINE_DOWNLOAD -> if (isLandscape) {
+            Dimens.OfflineDownloadContentPaddingLandscape
+        } else {
+            Dimens.OfflineDownloadContentPaddingPortrait
+                .withBottom(listSheetHeight, Dimens.OfflineDownloadSheetCameraBottomOffset)
+        }.toEdgeInset(density)
+        ContentPadding.MAP_OFFLINE_AREA_DRAW -> Dimens.offlineAreaDrawFramePadding(isLandscape, listSheetHeight)
+            .toEdgeInset(density)
         ContentPadding.MAP_ROUTE_PLANNER -> if (isLandscape) {
             Dimens.RoutePlannerContentPaddingLandscape
         } else {

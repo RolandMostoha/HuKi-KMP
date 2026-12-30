@@ -54,7 +54,7 @@ extension Shared.ContentPadding {
         sidePanelInset: CGFloat = 0
     ) -> SwiftUI.EdgeInsets {
         // A started OKT section closes its sheet, so the map has no panel to leave room for
-        if sidePanelInset > 0, self != .mapOktStarted {
+        if sidePanelInset > 0, self != .mapOktStarted, self != .mapOfflineAreaDraw {
             return Dimens.sidePanelContentPadding(panelInset: sidePanelInset)
         }
         switch self {
@@ -82,6 +82,12 @@ extension Shared.ContentPadding {
             return isLandscape
                 ? Dimens.landscapesContentPaddingLandscape
                 : Dimens.landscapesDestinationContentPaddingPortrait(sheetHeight: listSheetHeight)
+        case .mapOfflineDownload:
+            return isLandscape
+                ? Dimens.offlineDownloadContentPaddingLandscape
+                : Dimens.offlineDownloadContentPaddingPortrait
+        case .mapOfflineAreaDraw:
+            return Dimens.offlineAreaDrawFramePadding(sidePanelInset: sidePanelInset, panelHeight: listSheetHeight)
         }
     }
 }

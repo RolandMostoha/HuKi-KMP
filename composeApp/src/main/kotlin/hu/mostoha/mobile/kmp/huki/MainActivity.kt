@@ -12,7 +12,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import co.touchlab.kermit.Logger
+import com.mapbox.maps.MapboxMap
+import hu.mostoha.mobile.kmp.huki.debug.OfflineTileProbe
 import hu.mostoha.mobile.kmp.huki.model.domain.ThemeMode
 import hu.mostoha.mobile.kmp.huki.navigation.RootNavHost
 import hu.mostoha.mobile.kmp.huki.repository.IncomingLinkStore
@@ -24,8 +29,12 @@ import hu.mostoha.mobile.kmp.huki.util.copyTestGpxToCache
 import hu.mostoha.mobile.kmp.huki.util.isDebugBuild
 import hu.mostoha.mobile.kmp.huki.util.toIncomingLink
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import org.koin.android.ext.android.get
 import org.koin.android.ext.android.inject
 import org.koin.compose.koinInject
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 
 class MainActivity : ComponentActivity() {
     private val incomingLinkStore: IncomingLinkStore by inject()
@@ -46,7 +55,15 @@ class MainActivity : ComponentActivity() {
             AppLaunchConfig.skipWhatsNew = true
         }
         // A recreated activity still holds its launch intent, which was already opened
-        if (savedInstanceState == null) openIncomingLink(intent)
+        if (savedInstanceState == null) {
+            openIncomingLink(intent)
+            if (isDebugBuild && intent.getBooleanExtra(AppLaunchConfig.ARG_OFFLINE_TILE_PROBE, false)) {
+                runOfflineTileProbe(
+                    gpxPath = intent.getStringExtra(AppLaunchConfig.ARG_OFFLINE_TILE_PROBE_GPX),
+                    layerId = intent.getStringExtra(AppLaunchConfig.ARG_OFFLINE_TILE_PROBE_LAYER),
+                )
+            }
+        }
 
         setContent {
             val settingsRepository = koinInject<SettingsRepository>()
@@ -64,6 +81,21 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         openIncomingLink(intent)
+    }
+
+    /**
+     * Clears Mapbox's tile cache first, so offline the map draws only what the probe stored.
+     */
+    private fun runOfflineTileProbe(gpxPath: String?, layerId: String?) {
+        val probe = get<OfflineTileProbe>()
+        ProcessLifecycleOwner.get().lifecycleScope.launch {
+            Logger.i { "TileProbe: Clearing the Mapbox cache" }
+            val clearError = suspendCoroutine { continuation ->
+                MapboxMap.clearData { result -> continuation.resume(result.error) }
+            }
+            clearError?.let { Logger.w { "TileProbe: Failed to clear the Mapbox cache: $it" } }
+            if (layerId != null) probe.runLargestArea(layerId) else probe.run(gpxPath)
+        }
     }
 
     private fun openIncomingLink(intent: Intent) {

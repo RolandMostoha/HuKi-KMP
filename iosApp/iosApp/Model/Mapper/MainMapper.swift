@@ -11,6 +11,9 @@ extension Shared.Sheet: @retroactive Identifiable {
         // Selecting a route replaces the sheet, which must not re-present it
         case .hikingTrails(let sheet):
             "hiking_trails_" + sheet.routes.map { String($0.id) }.joined(separator: ",")
+        // The area highlight lands after the sheet opened, which must not re-present it
+        case .offlineDownload:
+            "offline_download"
         default:
             String(onEnum(of: self).hashValue)
         }

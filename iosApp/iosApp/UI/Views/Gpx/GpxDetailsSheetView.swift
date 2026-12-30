@@ -11,6 +11,7 @@ struct GpxDetailsSheetView: View {
     let onNavigateToEnd: () -> Void
     let onShareClick: () -> Void
     let onReverseDirectionClick: () -> Void
+    let onOfflineDownloadClick: () -> Void
     let onDismissRequest: () -> Void
     /// Collapsed sheet height: everything down to the route visibility button plus a peek of the next one.
     var onCollapsedHeightChange: (CGFloat) -> Void = { _ in }
@@ -60,6 +61,12 @@ struct GpxDetailsSheetView: View {
                     } action: { maxY in
                         routeVisibilityButtonMaxY = maxY
                     }
+                    SecondaryButton(
+                        icon: .system("arrow.down.circle"),
+                        title: strings.get(id: SharedRes.strings().offline_download_button),
+                        action: onOfflineDownloadClick
+                    )
+                    .accessibilityIdentifier(TestTags.shared.GPX_DETAILS_OFFLINE_DOWNLOAD_BUTTON)
                     if gpxDetails.isReversible {
                         SecondaryButton(
                             icon: .system("arrow.left.arrow.right"),
@@ -114,7 +121,7 @@ struct GpxDetailsSheetView: View {
     }
 
     private var collapsedHeight: CGFloat {
-        min(routeVisibilityButtonMaxY + Dimens.gpxDetailsCollapsedPeek - sheetBottomInset, expandedHeight)
+        min(routeVisibilityButtonMaxY + Dimens.sheetCollapsedButtonPeek - sheetBottomInset, expandedHeight)
     }
 
     private var header: some View {
@@ -157,50 +164,21 @@ struct GpxDetailsSheetView: View {
     private var navigationButtons: some View {
         VStack(spacing: 12) {
             if hasStartNavigation {
-                NavigationButton(
+                SecondaryButton(
+                    icon: SharedRes.images().ic_maps_navigation,
                     title: strings.get(id: SharedRes.strings().gpx_details_navigation_to_start),
                     action: onNavigateToStart
                 )
                 .accessibilityIdentifier(TestTags.shared.GPX_DETAILS_NAV_START_BUTTON)
             }
             if hasEndNavigation {
-                NavigationButton(
+                SecondaryButton(
+                    icon: SharedRes.images().ic_maps_navigation,
                     title: strings.get(id: SharedRes.strings().gpx_details_navigation_to_end),
                     action: onNavigateToEnd
                 )
                 .accessibilityIdentifier(TestTags.shared.GPX_DETAILS_NAV_END_BUTTON)
             }
         }
-    }
-}
-
-private struct NavigationButton: View {
-    let title: String
-    let action: () -> Void
-
-    private var primaryColor: SwiftUI.Color {
-        SwiftUI.Color(SharedRes.colors().primary.getUIColor())
-    }
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.headline)
-                .fontWeight(.semibold)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity)
-                .overlay(alignment: .leading) {
-                    Image(uiImage: SharedRes.images().ic_maps_navigation.toUIImage()!)
-                        .renderingMode(.template)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 22, height: 22)
-                }
-                .padding(.horizontal, 24)
-                .padding(.vertical, 14)
-                .foregroundStyle(primaryColor)
-                .background(SwiftUI.Color(SharedRes.colors().primaryContainer.getUIColor()), in: .capsule)
-        }
-        .buttonStyle(PressFeedbackButtonStyle())
     }
 }

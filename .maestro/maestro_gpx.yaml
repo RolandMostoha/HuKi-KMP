@@ -12,6 +12,14 @@ appId: ${APP_ID}
     visible:
       id: MAP_MAPBOX
     timeout: 10000
+# iOS restores the session after a swipe-away, so a GPX left open by a previous test hides the Layers button
+- runFlow:
+    when:
+      visible:
+        id: GPX_DETAILS_CLOSE_BUTTON
+    commands:
+      - tapOn:
+          id: GPX_DETAILS_CLOSE_BUTTON
 - runFlow: subflows/maestro_flow_open_gpx_picker_from_layers.yaml
 
 # Open test GPX from File Picker
@@ -25,36 +33,7 @@ appId: ${APP_ID}
 - runFlow:
     when:
       platform: iOS
-    commands:
-      - runFlow:
-          when:
-            # New simulator -> Recents is open -> we need to go to Browse
-            notVisible:
-              id: "BackButton"
-          commands:
-            # The Files picker is a separate process and can be slow
-            - extendedWaitUntil:
-                visible: "Browse"
-                timeout: 5000
-            - tapOn: "Browse"
-            - extendedWaitUntil:
-                visible:
-                  id: "gpx_test_with_comments, gpx"
-                timeout: 15000
-            - tapOn:
-                id: "gpx_test_with_comments, gpx"
-      - runFlow:
-          when:
-            # Old simulator -> Browse is already open inside the folder
-            visible:
-              id: "BackButton"
-          commands:
-            - extendedWaitUntil:
-                visible:
-                  id: "gpx_test_with_comments, gpx"
-                timeout: 15000
-            - tapOn:
-                id: "gpx_test_with_comments, gpx"
+    file: subflows/maestro_flow_pick_gpx_file_ios.yaml
 
 # GPX Details
 - extendedWaitUntil:

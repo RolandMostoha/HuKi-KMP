@@ -61,7 +61,9 @@ bar (`FeatureFlags.DEBUG_CAMERA_PANEL_ENABLED`) and moves the camera to a typed 
   the last waypoint is the planner's empty "add stop" slot. The planner fits the route itself once it arrives.
 - `landscapes` + `showsSheetInSidePanel`: restores Landscapes with a selection; in the side panel layout the
   Landscapes list opens next to the map, the bottom sheet stays hidden.
-- No location puck: put the scene's location in `scenes.sh` outside the frame (scenes 3 and 5).
+- `offlineAreaFrame`: opens the offline area drawing with this frame. At `MAX_EDGE` the drawn area is exactly `bounds`,
+  so keep `bounds` square on the map.
+- No location puck: put the scene's location in `scenes.sh` outside the frame (scenes 3, 5 and 6).
 
 ## Store files
 
@@ -167,6 +169,18 @@ How it works:
 - Bottom sheet layout: no sheet. Side panel layout: the Landscapes list opens next to the map
   (`showsSheetInSidePanel`)
 - No location puck: location in Debrecen (47.53160,21.62730)
+
+---
+
+## Screenshot — Offline maps
+
+- Automated: scene `6`, `ScreenshotScene.OFFLINE_MAPS`
+- light mode
+- Offline area drawing around Badacsony (33 km²) with the largest frame, `MAP_OFFLINE_AREA_DRAW` camera padding
+- Download sheet open with Outdoors and Hiking trails selected (~4.8 MB), download not started
+- Needs internet for the download sizes. Capture on a device that already has an offline area elsewhere:
+  the first download also counts Mapbox's one-time packs (~62 MB instead of ~4.8 MB)
+- No location puck: location in Budapest (47.49791,19.04023), about 105 m above sea level on the Android altitude label
 
 ---
 

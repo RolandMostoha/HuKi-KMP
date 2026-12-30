@@ -123,7 +123,7 @@ fun AppThemeOnMap(content: @Composable () -> Unit) {
 /**
  * Moko colors resolve through Android resources, which follow the system night mode, not the in-app theme.
  */
-private fun Context.withNightMode(isDarkTheme: Boolean): Context {
+internal fun Context.withNightMode(isDarkTheme: Boolean): Context {
     val nightMode = if (isDarkTheme) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
     val currentConfiguration = resources.configuration
     if (currentConfiguration.uiMode and Configuration.UI_MODE_NIGHT_MASK == nightMode) return this

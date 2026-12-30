@@ -92,9 +92,9 @@ struct LayersSheetView: View {
                                 provider: baseLayer.provider,
                                 image: baseLayer.image.toUIImage()!,
                                 selected: selectedBaseLayer == baseLayer,
+                                testTag: TestTags.shared.layersBaseLayerItem(baseLayer: baseLayer.name),
                                 onClick: { onBaseLayerSelected(baseLayer) }
                             )
-                            .accessibilityIdentifier(TestTags.shared.layersBaseLayerItem(baseLayer: baseLayer.name))
                         }
                     }
                 }
@@ -112,18 +112,18 @@ struct LayersSheetView: View {
                             image: SharedRes.images().ic_layers_hiking.toUIImage()!,
                             selected: isHikingLayerSelected,
                             showsCheckmark: true,
+                            testTag: TestTags.shared.LAYERS_ITEM_HIKING,
                             onClick: { onHikingLayerSelected() }
                         )
-                        .accessibilityIdentifier(TestTags.shared.LAYERS_ITEM_HIKING)
                         LayersItemView(
                             title: strings.get(id: SharedRes.strings().layers_overlay_freemap_title),
                             provider: OverlayLayer.freemapHiking.provider,
                             image: SharedRes.images().ic_layers_freemap.toUIImage()!,
                             selected: isFreemapLayerSelected,
                             showsCheckmark: true,
+                            testTag: TestTags.shared.LAYERS_ITEM_FREEMAP,
                             onClick: { onFreemapLayerSelected() }
                         )
-                        .accessibilityIdentifier(TestTags.shared.LAYERS_ITEM_FREEMAP)
                         LayersItemView(
                             title: strings.get(id: SharedRes.strings().layers_overlay_gpx_title),
                             provider: strings.get(id: SharedRes.strings().layers_provider_own_file),
@@ -136,18 +136,18 @@ struct LayersSheetView: View {
                                     action: onGpxLayerRemoveClick
                                 )
                                 : nil,
+                            testTag: TestTags.shared.LAYERS_ITEM_GPX,
                             onClick: { onGpxLayerSelected() }
                         )
-                        .accessibilityIdentifier(TestTags.shared.LAYERS_ITEM_GPX)
                         LayersItemView(
                             title: strings.get(id: SharedRes.strings().layers_overlay_bike_title),
                             provider: OverlayLayer.waymarkedCycling.provider,
                             image: SharedRes.images().ic_layers_bike.toUIImage()!,
                             selected: isBikeLayerSelected,
                             showsCheckmark: true,
+                            testTag: TestTags.shared.LAYERS_ITEM_BIKE,
                             onClick: { onBikeLayerSelected() }
                         )
-                        .accessibilityIdentifier(TestTags.shared.LAYERS_ITEM_BIKE)
                     }
                 }
                 .contentMargins(.horizontal, 20, for: .scrollContent)

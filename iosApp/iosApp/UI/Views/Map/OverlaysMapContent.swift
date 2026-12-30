@@ -6,6 +6,9 @@ struct OverlaysMapContent: MapContent {
     let baseLayer: Shared.BaseLayer
     let overlays: [OverlayLayer]
     let tileScale: MapTileScale
+    /// The `file://` tile URL of each overlay with stored tiles, by source id.
+    let offlineTileUrls: [String: String]
+    let hasOfflineBaseMap: Bool
     let isDarkMode: Bool
     let hikingLayerSettings: HikingLayerSettings
     var highlightedTrailRouteIds: [Int64] = []
@@ -14,7 +17,12 @@ struct OverlaysMapContent: MapContent {
     private let outdoorsSlotId = "overlays-slot"
 
     private var scaledOverlays: [ScaledOverlay] {
-        overlays.map { ScaledOverlay(overlay: $0, tileScale: tileScale) }
+        overlays.flatMap { overlay in
+            let scaled = ScaledOverlay(overlay: overlay, tileScale: tileScale, offlineTileUrl: nil)
+            // The stored tiles draw just above the network tiles
+            guard let url = offlineTileUrls[scaled.id] else { return [scaled] }
+            return [scaled, ScaledOverlay(overlay: overlay, tileScale: tileScale, offlineTileUrl: url)]
+        }
     }
 
     var body: some MapContent {
@@ -39,7 +47,8 @@ struct OverlaysMapContent: MapContent {
             case .outdoors:
                 overlayLayer(scaled, id: "\(scaled.id)-outdoors-\(order)", slot: Slot(stringLiteral: outdoorsSlotId))
             case .tuhu, .mapnik, .openTopo:
-                overlayLayer(scaled, id: "\(scaled.id)-\(baseLayer.rasterBaseMap?.id ?? "raster")-\(order)", slot: nil)
+                let baseMapId = (baseLayer.rasterBaseMap?.id ?? "raster") + (hasOfflineBaseMap ? "-offline" : "")
+                overlayLayer(scaled, id: "\(scaled.id)-\(baseMapId)-\(order)", slot: nil)
             default:
                 overlayLayer(scaled, id: "\(scaled.id)-middle-\(order)", slot: .middle)
             }
@@ -48,12 +57,12 @@ struct OverlaysMapContent: MapContent {
 
     private func source(_ scaled: ScaledOverlay, raster: RasterOverlay) -> RasterSource {
         var source = RasterSource(id: scaled.id)
-            .tiles(raster.scaledTiles(tileScale: scaled.tileScale))
+            .tiles(scaled.offlineTileUrl.map { [$0] } ?? raster.tiles)
             .tileSize(Double(raster.scaledTileSize(tileScale: scaled.tileScale)))
             .minzoom(Double(raster.minZoom))
-            .maxzoom(Double(raster.maxZoom))
+            .maxzoom(Double(scaled.maxZoom(raster)))
             .prefetchZoomDelta(Double(raster.prefetchZoomDelta))
-            .maxOverscaleFactorForParentTiles(Double(raster.maxOverscaleFactorForParentTiles))
+            .maxOverscaleFactorForParentTiles(Double(scaled.maxOverscaleFactorForParentTiles(raster)))
         // RasterSource has no attribution modifier
         source.attribution = raster.attribution
         return source
@@ -83,6 +92,21 @@ struct OverlaysMapContent: MapContent {
 private struct ScaledOverlay: Identifiable {
     let overlay: OverlayLayer
     let tileScale: MapTileScale
+    let offlineTileUrl: String?
 
-    var id: String { overlay.sourceId(tileScale: tileScale) }
+    // The stored tiles end at the download's max zoom, Mapbox enlarges them beyond
+    func maxZoom(_ raster: RasterOverlay) -> Int64 {
+        offlineTileUrl == nil ? raster.maxZoom : offlineRasterMaxZoom(maxZoom: raster.maxZoom)
+    }
+
+    func maxOverscaleFactorForParentTiles(_ raster: RasterOverlay) -> Int64 {
+        offlineTileUrl == nil
+            ? raster.maxOverscaleFactorForParentTiles
+            : OfflineLayersKt.OFFLINE_MAX_OVERSCALE_FACTOR_FOR_PARENT_TILES
+    }
+
+    var id: String {
+        let sourceId = overlay.sourceId(tileScale: tileScale)
+        return offlineTileUrl == nil ? sourceId : "\(sourceId)-offline"
+    }
 }

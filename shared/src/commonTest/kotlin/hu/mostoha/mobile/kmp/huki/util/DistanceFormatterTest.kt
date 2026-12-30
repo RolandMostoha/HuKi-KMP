@@ -84,4 +84,19 @@ class DistanceFormatterTest {
 
         actual shouldBe "+8.2 km"
     }
+
+    @Test
+    fun `Given areas - When formatting area - Then one decimal is shown below ten square kilometers`() {
+        listOf(
+            0.04 to "0 km²",
+            4.24 to "4.2 km²",
+            7.0 to "7 km²",
+            61.4 to "61 km²",
+            1_250.6 to "1251 km²",
+        ).forEach { (input, result) ->
+            val actual = DistanceFormatter.formatArea(input)
+
+            actual shouldBe result
+        }
+    }
 }

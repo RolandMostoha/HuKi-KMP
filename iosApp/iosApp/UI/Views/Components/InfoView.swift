@@ -20,6 +20,7 @@ struct InfoView: View {
                     .frame(width: 48, height: 48)
                     .foregroundStyle(Color(infoViewData.infoViewType.contentColor))
             }
+            .accessibilityHidden(true)
             Text(strings.get(id: infoViewData.title))
                 .font(.title3)
                 .fontWeight(.semibold)
@@ -42,9 +43,8 @@ struct InfoView: View {
                         .padding(.horizontal, 16)
                         .padding(.vertical, 6)
                 }
-                .buttonStyle(.borderedProminent)
+                .glassProminentButtonStyle()
                 .tint(Color(SharedRes.colors().primary.getUIColor()))
-                .foregroundStyle(Color(SharedRes.colors().onPrimary.getUIColor()))
                 .padding(.top, 24)
             }
         }

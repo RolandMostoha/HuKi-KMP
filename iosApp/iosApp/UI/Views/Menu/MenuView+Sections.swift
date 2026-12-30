@@ -58,6 +58,16 @@ extension MenuView {
             )
             divider
             MenuItemView(
+                icon: tintedSymbol("arrow.down.circle.fill", color: onPrimary),
+                title: strings.get(id: SharedRes.strings().menu_item_offline_areas),
+                description: strings.get(id: SharedRes.strings().menu_item_offline_areas_description),
+                iconBackgroundColor: primary,
+                accessibilityLabel: strings.get(id: SharedRes.strings().menu_a11y_open_offline_areas),
+                testTag: TestTags.shared.MENU_ROW_OFFLINE_AREAS,
+                action: { viewModel.onEvent(event: MenuUiEventsOfflineAreasClicked.shared) }
+            )
+            divider
+            MenuItemView(
                 icon: tintedSymbol("clock.arrow.circlepath", color: onPrimary),
                 title: strings.get(id: SharedRes.strings().menu_item_place_history),
                 description: strings.get(id: SharedRes.strings().menu_item_place_history_description),
@@ -126,6 +136,16 @@ extension MenuView {
                     accessibilityLabel: strings.get(id: SharedRes.strings().menu_a11y_open_gpx_guide),
                     testTag: TestTags.shared.MENU_ROW_GPX_GUIDE,
                     action: { viewModel.onEvent(event: MenuUiEventsGpxGuideClicked.shared) }
+                )
+                divider
+                MenuItemView(
+                    icon: tintedIcon(SharedRes.images().ic_no_internet.toUIImage()!, color: onSecondary),
+                    title: strings.get(id: SharedRes.strings().menu_item_offline_guide),
+                    description: strings.get(id: SharedRes.strings().menu_item_offline_guide_description),
+                    iconBackgroundColor: secondary,
+                    accessibilityLabel: strings.get(id: SharedRes.strings().menu_a11y_open_offline_guide),
+                    testTag: TestTags.shared.MENU_ROW_OFFLINE_GUIDE,
+                    action: { viewModel.onEvent(event: MenuUiEventsOfflineGuideClicked.shared) }
                 )
             }
             .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))

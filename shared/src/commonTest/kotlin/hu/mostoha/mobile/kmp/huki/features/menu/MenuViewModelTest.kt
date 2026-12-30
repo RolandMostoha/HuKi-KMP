@@ -142,6 +142,19 @@ class MenuViewModelTest {
     }
 
     @Test
+    fun `Given default state - When OfflineGuideClicked event - Then NavigateToOfflineGuide effect is emitted`() {
+        runTest {
+            menuViewModel.menuUiEffects.test {
+                menuViewModel.onEvent(MenuUiEvents.OfflineGuideClicked)
+
+                val actual = awaitItem()
+
+                actual shouldBe MenuUiEffects.NavigateToOfflineGuide
+            }
+        }
+    }
+
+    @Test
     fun `Given default state - When SupportClicked event - Then NavigateToSupport effect is emitted`() {
         runTest {
             menuViewModel.menuUiEffects.test {

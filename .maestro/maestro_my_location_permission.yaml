@@ -45,3 +45,20 @@ appId: ${APP_ID}
 
 # After granting, navigation follows in live compass mode
 - assertVisible: "My location - Live compass"
+
+# iOS restores the session after a swipe-away: an open GPX or live compass would hide the Menu from the next test
+- tapOn:
+    id: MAIN_FAB_GPX_CONTROL_BUTTON
+- tapOn:
+    id: MAIN_FAB_GPX_CLEAR_BUTTON
+- extendedWaitUntil:
+    notVisible:
+      id: MAIN_FAB_GPX_CONTROL_BUTTON
+    timeout: 5000
+- tapOn:
+    id: MAIN_FAB_MY_LOCATION_BUTTON
+- extendedWaitUntil:
+    visible: "My location - Following"
+    timeout: 5000
+- assertVisible:
+    id: MAIN_SEARCH_BAR

@@ -7,37 +7,72 @@ struct PlaceDetailsSheetView: View {
     var routePlanStopCount: Int = 1
     let onRoutePlanClick: () -> Void
     let onMapsNavigationClick: () -> Void
+    let onOfflineAreaClick: () -> Void
     let onDismissRequest: () -> Void
     var onHeightChange: (CGFloat) -> Void = { _ in }
+    /// Collapsed sheet height: everything down to the maps navigation button plus a peek of the next one.
+    var onCollapsedHeightChange: (CGFloat) -> Void = { _ in }
+
+    private static let contentSpace = "placeDetailsContent"
+
+    @State private var mapsNavigationButtonMaxY: CGFloat = 0
+    @State private var contentHeight: CGFloat = 0
+    @State private var bottomSafeAreaInset: CGFloat = 0
 
     var body: some View {
-        VStack(spacing: 20) {
-            header
-            VStack(spacing: 12) {
-                PrimaryButton(
-                    icon: .system("point.topright.arrow.triangle.backward.to.point.bottomleft.scurvepath.fill"),
-                    title: routePlanTitle,
-                    action: onRoutePlanClick
-                )
-                .accessibilityIdentifier(TestTags.shared.PLACE_DETAILS_ROUTE_PLAN_BUTTON)
-                SecondaryButton(
-                    icon: SharedRes.images().ic_maps_navigation,
-                    title: strings.get(id: SharedRes.strings().place_details_maps_navigation),
-                    action: onMapsNavigationClick
-                )
-                .accessibilityIdentifier(TestTags.shared.PLACE_DETAILS_MAPS_NAVIGATION_BUTTON)
+        ScrollView {
+            VStack(spacing: 20) {
+                header
+                VStack(spacing: 12) {
+                    PrimaryButton(
+                        icon: .system("point.topright.arrow.triangle.backward.to.point.bottomleft.scurvepath.fill"),
+                        title: routePlanTitle,
+                        action: onRoutePlanClick
+                    )
+                    .accessibilityIdentifier(TestTags.shared.PLACE_DETAILS_ROUTE_PLAN_BUTTON)
+                    SecondaryButton(
+                        icon: SharedRes.images().ic_maps_navigation,
+                        title: strings.get(id: SharedRes.strings().place_details_maps_navigation),
+                        action: onMapsNavigationClick
+                    )
+                    .accessibilityIdentifier(TestTags.shared.PLACE_DETAILS_MAPS_NAVIGATION_BUTTON)
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.frame(in: .named(Self.contentSpace)).maxY
+                    } action: { maxY in
+                        mapsNavigationButtonMaxY = maxY
+                    }
+                    SecondaryButton(
+                        icon: .system("arrow.down.circle"),
+                        title: strings.get(id: SharedRes.strings().offline_download_button),
+                        action: onOfflineAreaClick
+                    )
+                    .accessibilityIdentifier(TestTags.shared.PLACE_DETAILS_OFFLINE_AREA_BUTTON)
+                }
+                .padding(.horizontal, 24)
             }
-            .padding(.horizontal, 24)
+            .padding(.top, 24)
+            .padding(.bottom, 8)
+            .coordinateSpace(.named(Self.contentSpace))
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                contentHeight = height
+                onHeightChange(height)
+            }
         }
-        .padding(.top, 24)
-        .padding(.bottom, 8)
-        .fixedSize(horizontal: false, vertical: true)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-            onHeightChange(height)
+        .scrollBounceBehavior(.basedOnSize)
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottom in
+            bottomSafeAreaInset = bottom
         }
-        .frame(maxHeight: .infinity, alignment: .top)
+        .onChange(of: collapsedHeight) {
+            guard mapsNavigationButtonMaxY > 0, contentHeight > 0 else { return }
+            onCollapsedHeightChange(collapsedHeight)
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(TestTags.shared.PLACE_DETAILS_SHEET)
+    }
+
+    // Content keeps showing through the bottom safe area below the detent height.
+    private var collapsedHeight: CGFloat {
+        min(mapsNavigationButtonMaxY + Dimens.sheetCollapsedButtonPeek - bottomSafeAreaInset, contentHeight)
     }
 
     private var routePlanTitle: String {
@@ -187,6 +222,7 @@ struct PlaceDetailsSheetView: View {
         ),
         onRoutePlanClick: {},
         onMapsNavigationClick: {},
+        onOfflineAreaClick: {},
         onDismissRequest: {}
     )
 }
@@ -200,6 +236,7 @@ struct PlaceDetailsSheetView: View {
         ),
         onRoutePlanClick: {},
         onMapsNavigationClick: {},
+        onOfflineAreaClick: {},
         onDismissRequest: {}
     )
 }
@@ -223,6 +260,7 @@ struct PlaceDetailsSheetView: View {
         ),
         onRoutePlanClick: {},
         onMapsNavigationClick: {},
+        onOfflineAreaClick: {},
         onDismissRequest: {}
     )
 }

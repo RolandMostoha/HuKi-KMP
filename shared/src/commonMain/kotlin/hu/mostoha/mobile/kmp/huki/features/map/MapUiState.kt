@@ -13,6 +13,7 @@ import hu.mostoha.mobile.kmp.huki.model.domain.PlaceDetails
 import hu.mostoha.mobile.kmp.huki.model.domain.RoutePlan
 import hu.mostoha.mobile.kmp.huki.model.domain.UserPreferences
 import hu.mostoha.mobile.kmp.huki.model.mapper.toGpxWaypoints
+import hu.mostoha.mobile.kmp.huki.model.mapper.toOfflineRasterLayer
 import hu.mostoha.mobile.kmp.huki.util.distanceBetween
 
 data class MapUiState(
@@ -49,6 +50,10 @@ data class MapUiState(
      * Routes drawn highlighted on the hiking layer, by their OSM relation id.
      */
     val highlightedTrailRouteIds: List<Long> = emptyList(),
+    /**
+     * The `file://` tile URL of every offline layer key with stored tiles.
+     */
+    val offlineTileUrls: Map<String, String> = emptyMap(),
 ) {
 
     val isGpxShown: Boolean
@@ -76,6 +81,18 @@ data class MapUiState(
             if (hikingLayerVisible) add(OverlayLayer.TURISTAUTAK)
             if (bikeLayerVisible && landscapes == null) add(OverlayLayer.WAYMARKED_CYCLING)
         }
+
+    /**
+     * The `file://` tile URL of each visible overlay with stored tiles, by its source id.
+     */
+    val offlineOverlayTileUrls: Map<String, String>
+        get() = visibleOverlays.mapNotNull { overlay ->
+            val layerKey = overlay.toOfflineRasterLayer()?.layerKey ?: return@mapNotNull null
+            offlineTileUrls[layerKey]?.let { overlay.sourceId(tileScale) to it }
+        }.toMap()
+
+    val offlineBaseMapTileUrl: String?
+        get() = baseLayer.rasterBaseMap?.let { offlineTileUrls[it.toOfflineRasterLayer().layerKey] }
 
     companion object {
         val Default = MapUiState()
