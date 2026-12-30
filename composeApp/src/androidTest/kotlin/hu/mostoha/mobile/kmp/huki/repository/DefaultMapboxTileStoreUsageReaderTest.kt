@@ -1,5 +1,6 @@
 package hu.mostoha.mobile.kmp.huki.repository
 
+import android.database.sqlite.SQLiteDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -10,16 +11,21 @@ import hu.mostoha.mobile.kmp.huki.model.domain.MapboxStoredPack
 import hu.mostoha.mobile.kmp.huki.model.domain.MapboxTileStoreUsage
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
 import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 @RunWith(AndroidJUnit4::class)
 @MediumTest
@@ -28,8 +34,14 @@ class DefaultMapboxTileStoreUsageReaderTest {
     private val fileSystem = FileSystem.SYSTEM
     private val directory: Path = appContext.cacheDir.resolve("mapbox_tile_store_test").absolutePath.toPath()
     private val databasePath = directory / "metadata.db"
-    private val reader = DefaultMapboxTileStoreUsageReader(databasePath, fileSystem, Dispatchers.IO)
+    private val reader = DefaultMapboxTileStoreUsageReader(
+        databasePath = databasePath,
+        fileSystem = fileSystem,
+        dispatcher = Dispatchers.IO,
+        snapshotDirectory = directory / "snapshot",
+    )
 
+    @Before
     @After
     fun cleanUp() {
         fileSystem.deleteRecursively(directory)
@@ -81,26 +93,54 @@ class DefaultMapboxTileStoreUsageReaderTest {
         }
 
     @Test
-    fun givenBrieflyLockedTileStore_whenStoredPacks_thenItWaitsForTheLock() =
+    fun givenWritesOnlyInTheWriteAheadLog_whenUsage_thenTheyAreCounted() =
         runTest {
-            createTileStore(
-                "INSERT INTO groups (id, name) VALUES (1, 'area')",
-                "INSERT INTO tiles (id, variant_id, level, x, y, bytes) VALUES (1, 1, 5, 0, 0, 100)",
-                "INSERT INTO group_tiles (group_id, tile_id) VALUES (1, 1)",
-            )
-            val lockingConnection = BundledSQLiteDriver().open(databasePath.toString())
-            lockingConnection.execSQL("BEGIN EXCLUSIVE")
-            val unlock = launch(Dispatchers.IO) {
-                delay(LOCK_DURATION)
-                lockingConnection.execSQL("COMMIT")
-                lockingConnection.close()
+            createTileStore()
+            openLikeMapbox().use { mapbox ->
+                mapbox.execSQL("INSERT INTO tiles (id, bytes) VALUES (1, 100)")
+                mapbox.execSQL("INSERT INTO group_tiles (group_id, tile_id) VALUES (1, 1)")
+
+                val actual = reader.usage()
+
+                actual shouldBe MapboxTileStoreUsage(bytes = 100, tilePacks = 1)
             }
-
-            val actual = reader.storedPacks(listOf("area"))
-
-            unlock.join()
-            actual shouldBe listOf(MapboxStoredPack(MapTile(0, 0, 0), bytes = 100))
         }
+
+    /**
+     * Opening the live database from HuKi's own SQLite copy crashes the process with a SIGBUS here.
+     */
+    @Test
+    fun givenMapboxWritingWithItsOwnSqlite_whenUsageRepeatedly_thenBothKeepWorking() =
+        runTest(timeout = 1.minutes) {
+            createTileStore("INSERT INTO group_tiles (group_id, tile_id) VALUES (1, 1)")
+            openLikeMapbox().use { mapbox ->
+                val writes = launch(Dispatchers.IO) {
+                    while (isActive) {
+                        mapbox.execSQL("INSERT OR REPLACE INTO tiles (id, bytes) VALUES (1, 100)")
+                    }
+                }
+
+                val actual = withContext(Dispatchers.IO) {
+                    val end = TimeSource.Monotonic.markNow() + STRESS_DURATION
+                    buildSet { while (end.hasNotPassedNow()) add(runCatching { reader.usage().tilePacks }.getOrNull()) }
+                }
+
+                writes.cancelAndJoin()
+                (actual - null) - setOf(0L, 1L) shouldBe emptySet()
+                (1L in actual) shouldBe true
+                mapbox.isDatabaseIntegrityOk shouldBe true
+            }
+        }
+
+    /**
+     * Android's own SQLite, a different copy than the bundled one, like the one inside Mapbox.
+     */
+    private fun openLikeMapbox(): SQLiteDatabase =
+        SQLiteDatabase.openDatabase(
+            databasePath.toString(),
+            null,
+            SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING,
+        )
 
     private fun createTileStore(vararg inserts: String) {
         fileSystem.createDirectories(directory)
@@ -117,6 +157,6 @@ class DefaultMapboxTileStoreUsageReaderTest {
     }
 
     private companion object {
-        val LOCK_DURATION = 500.milliseconds
+        val STRESS_DURATION = 10.seconds
     }
 }
