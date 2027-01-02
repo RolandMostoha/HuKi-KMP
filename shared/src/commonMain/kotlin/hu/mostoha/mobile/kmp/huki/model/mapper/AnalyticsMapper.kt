@@ -65,10 +65,7 @@ fun Sheet?.toScreen(): Screen =
         Sheet.Layers -> Screen.LAYERS
         is Sheet.Gpx -> Screen.GPX_DETAILS
         Sheet.PlaceDetails -> Screen.PLACE_DETAILS
-        is Sheet.RoutePlanner -> when (mode) {
-            RoutePlannerMode.PLANNER -> Screen.ROUTE_PLANNER
-            RoutePlannerMode.ROUND_TRIP_WIZARD -> Screen.ROUND_TRIP_WIZARD
-        }
+        is Sheet.RoutePlanner -> mode.toScreen()
         is Sheet.WhatsNew -> Screen.WHATS_NEW
         Sheet.Discover -> Screen.DISCOVER
         Sheet.Okt -> Screen.OKT
@@ -79,6 +76,12 @@ fun Sheet?.toScreen(): Screen =
         is Sheet.OfflineDownload -> Screen.OFFLINE_DOWNLOAD
         is Sheet.OfflineAreaDraw -> Screen.OFFLINE_AREA_DRAW
         Sheet.AiRoutePlanner -> Screen.AI_ROUTE_PLANNER
+    }
+
+private fun RoutePlannerMode.toScreen(): Screen =
+    when (this) {
+        RoutePlannerMode.PLANNER -> Screen.ROUTE_PLANNER
+        RoutePlannerMode.ROUND_TRIP_WIZARD -> Screen.ROUND_TRIP_WIZARD
     }
 
 fun OktType.toBlueTrail(): BlueTrail =

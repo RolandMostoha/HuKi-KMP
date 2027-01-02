@@ -51,10 +51,7 @@ class MenuViewModel(
             MenuUiEvents.PlaceHistoryClicked -> sendEffect(MenuUiEffects.NavigateToPlaceHistory)
             MenuUiEvents.GpxCollectionClicked -> sendEffect(MenuUiEffects.NavigateToGpxCollection)
             MenuUiEvents.OfflineAreasClicked -> sendEffect(MenuUiEffects.NavigateToOfflineAreas)
-            MenuUiEvents.GpxGuideClicked -> sendEffect(MenuUiEffects.NavigateToGpxGuide)
-            MenuUiEvents.OfflineGuideClicked -> sendEffect(MenuUiEffects.NavigateToOfflineGuide)
-            MenuUiEvents.TrailSymbolsGuideClicked -> sendEffect(MenuUiEffects.NavigateToTrailSymbolsGuide)
-            MenuUiEvents.QuickGuideClicked -> sendEffect(MenuUiEffects.NavigateToQuickGuide)
+            is MenuUiEvents.GuideClicked -> openGuide(event)
             MenuUiEvents.EmailClicked -> openEmail()
             MenuUiEvents.LicencesClicked -> sendEffect(MenuUiEffects.NavigateToLicences)
             is MenuUiEvents.WebsiteClicked -> openWebsite(event)
@@ -75,6 +72,16 @@ class MenuViewModel(
     private fun openAiRoutePlanner() {
         analyticsService.logEvent(AnalyticsEvent.MenuAiRoutePlannerClicked)
         sendEffect(MenuUiEffects.NavigateToAiRoutePlanner)
+    }
+
+    private fun openGuide(event: MenuUiEvents.GuideClicked) {
+        val effect = when (event) {
+            MenuUiEvents.GpxGuideClicked -> MenuUiEffects.NavigateToGpxGuide
+            MenuUiEvents.OfflineGuideClicked -> MenuUiEffects.NavigateToOfflineGuide
+            MenuUiEvents.TrailSymbolsGuideClicked -> MenuUiEffects.NavigateToTrailSymbolsGuide
+            MenuUiEvents.QuickGuideClicked -> MenuUiEffects.NavigateToQuickGuide
+        }
+        sendEffect(effect)
     }
 
     private fun openEmail() {

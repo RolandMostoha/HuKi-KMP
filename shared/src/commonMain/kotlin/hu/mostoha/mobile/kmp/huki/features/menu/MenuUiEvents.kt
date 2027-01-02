@@ -11,12 +11,14 @@ sealed interface MenuUiEvents {
     data object PlaceHistoryClicked : MenuUiEvents
     data object GpxCollectionClicked : MenuUiEvents
     data object OfflineAreasClicked : MenuUiEvents
-    data object GpxGuideClicked : MenuUiEvents
-    data object OfflineGuideClicked : MenuUiEvents
-    data object TrailSymbolsGuideClicked : MenuUiEvents
-    data object QuickGuideClicked : MenuUiEvents
     data object EmailClicked : MenuUiEvents
     data object LicencesClicked : MenuUiEvents
+
+    sealed interface GuideClicked : MenuUiEvents
+    data object GpxGuideClicked : GuideClicked
+    data object OfflineGuideClicked : GuideClicked
+    data object TrailSymbolsGuideClicked : GuideClicked
+    data object QuickGuideClicked : GuideClicked
 
     sealed interface WebsiteClicked : MenuUiEvents
     data object PrivacyPolicyClicked : WebsiteClicked

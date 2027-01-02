@@ -197,23 +197,11 @@ private fun MenuContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             MenuHero(versionName = uiState.versionName)
-            val supporterAnimal = uiState.supporterAnimal
-            if (supporterAnimal != null) {
-                MenuSupporterCard(
-                    animal = supporterAnimal,
-                    onClick = { onEvent(MenuUiEvents.SupportClicked) },
-                    modifier = Modifier.padding(start = Dimens.Large, end = Dimens.Large, bottom = Dimens.Large),
-                )
-            } else {
-                MenuSupportCard(
-                    title = mokoString(SharedRes.strings.menu_item_support),
-                    message = mokoString(SharedRes.strings.menu_item_support_description),
-                    contentDescription = mokoString(SharedRes.strings.menu_a11y_open_support),
-                    testTag = TestTags.MENU_ROW_SUPPORT,
-                    onClick = { onEvent(MenuUiEvents.SupportClicked) },
-                    modifier = Modifier.padding(start = Dimens.Large, end = Dimens.Large, bottom = Dimens.Large),
-                )
-            }
+            MenuSupportSection(
+                supporterAnimal = uiState.supporterAnimal,
+                onClick = { onEvent(MenuUiEvents.SupportClicked) },
+                modifier = Modifier.padding(start = Dimens.Large, end = Dimens.Large, bottom = Dimens.Large),
+            )
             MenuCard {
                 MenuRow(
                     title = mokoString(SharedRes.strings.menu_item_settings),
@@ -496,6 +484,26 @@ private fun MenuHero(versionName: String) {
             modifier = Modifier
                 .padding(top = Dimens.Medium)
                 .testTag(TestTags.MENU_VERSION),
+        )
+    }
+}
+
+@Composable
+private fun MenuSupportSection(supporterAnimal: SupportAnimal?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    if (supporterAnimal != null) {
+        MenuSupporterCard(
+            animal = supporterAnimal,
+            onClick = onClick,
+            modifier = modifier,
+        )
+    } else {
+        MenuSupportCard(
+            title = mokoString(SharedRes.strings.menu_item_support),
+            message = mokoString(SharedRes.strings.menu_item_support_description),
+            contentDescription = mokoString(SharedRes.strings.menu_a11y_open_support),
+            testTag = TestTags.MENU_ROW_SUPPORT,
+            onClick = onClick,
+            modifier = modifier,
         )
     }
 }
