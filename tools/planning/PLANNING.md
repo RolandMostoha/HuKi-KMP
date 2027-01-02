@@ -34,35 +34,32 @@
 
 | Status | Feature                                                                                                                                                                                                                                                                                                                                                                                                                                |
 |--------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `[ ]`  | App store header picture/video (optional)                                                                                                                                                                                                                                                                                                                                                                                              |
+| `[R]`  | App store header picture v2                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `[R]`  | Add language switcher in-app. Support nearby countries.                                                                                                                                                                                                                                                                                                                                                                                |
 | `[ ]`  | iOS: `LayoutMode.usesSidePanel` from the measured window width, not size classes (Apple's iPhone Duo guidance). Today it is `isLandscape` (vertical size class compact) or `isPad` (both regular); the measured map size (`isLandscapeViewport`) only drives camera padding. Size classes flip at fixed points, so resizing (Split View, Stage Manager, iPhone Mirroring) can show a panel in a narrow window or a sheet in a wide one |
 | `[ ]`  | iOS: iPhone Duo pass in Xcode 27.1+ Device Hub: resize extremes, Split View, folded poses, cover display                                                                                                                                                                                                                                                                                                                               |
 | `[ ]`  | iOS: App Store featuring nomination, "optimized for iPhone Duo, including support for all device poses"                                                                                                                                                                                                                                                                                                                                |
-| `[ ]`  | App store preview video (optional)                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `[ ]`  | Distribution cert expires **2027-08-20** → re-export `.p12` and update the secret (or migrate to `match` then)                                                                                                                                                                                                                                                                                                                         |
 | `[ ]`  | SwiftUi previews don't work atm, because of Mapbox startup init breaks it                                                                                                                                                                                                                                                                                                                                                              |
 | `[?]`  | Android remove shadows from UI elements -> Material recommends separate by colors, not shadows.                                                                                                                                                                                                                                                                                                                                        |
 
 ### Bugs
 
-| Status | Scope      | Bug                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-|--------|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `[x]`  | MyLocation | ![img_3.png](img_3.png) Both platforms, check how the app behaves when increasing font size in route planner. There shouldn't be unreadable texts.                                                                                                                                                                                                                                                                                                                                       |
-| `[x]`  | MyLocation | Bug: Android. Configuration changes (rotation, dark mode, language, font scale) lose the live compass (and follow) mode: the activity and the Mapbox map are recreated, `MapViewportState` idles the old map's viewport on dispose and the status observer reads it as a user pan (`FollowingDisabled`). Fix: only `USER_INTERACTION` idles end following, re-apply the follow state instantly on a recreated map (`MapCreated`), the ViewModel stops following on every `UpdateCamera`. |
-| `[-]`  | MyLocation | Possible bug: Android. My location marker disappears or show in the wrong layer order. Check if it's possible that layer order messes up in some situations. ![img_2.png](img_2.png)                                                                                                                                                                                                                                                                                                     |
-| `[x]`  | MyLocation | Bug: iOS. If I switch to dark mode on iOS and open a light-only raster map, not all markers are shown in light mode ![img.png](img.png)                                                                                                                                                                                                                                                                                                                                                  |
-| `[ ]`  | Design     | iOS: Dynamic Type is ignored by most texts. 94 `.font(.system(size: N))` in 47 files are fixed points; replace them with text styles (`.body`, `.subheadline`, `.caption` …) or `@ScaledMetric(relativeTo:)` for in-between sizes, keep map overlays / attributions fixed, cap fixed-height rows with `.dynamicTypeSize(...)`, then add a SwiftLint custom rule banning `.font(.system(size:`                                                                                            |
-| `[ ]`  | MyLocation | There is no hard timeout for a location fix. If My Location button is clicked and location fix doesnt come, it loads inifinitely. After a fixed timeout, we should show an alert "Couldn't find location, try again later"                                                                                                                                                                                                                                                               |
-| `[ ]`  | Map        | Bug: iOS. With the Standard (City) base layer, closing the Layers sheet flashes the map empty for a few frames right after the dismiss animation, then it redraws. Satellite/Outdoors don't flash.                                                                                                                                                                                                                                                                                       |
-| `[ ]`  | GPX        | Bug: Travel time. `naismith()` downhill corrections never apply: `atan(slope)` is in radians but compared to -5 / -12 degrees, so descents are timed like flat ground.                                                                                                                                                                                                                                                                                                                   |
-| `[?]`  | Settings   | Bug: (Could repro only once) Android and iOS?. 1. For waypoints the infow window is not shown by default. 2. Roundtrip GPX file shows 0m 0min for the ROUNTRIP POI.                                                                                                                                                                                                                                                                                                                      |
+| Status | Scope                   | Bug                                                                                                                                                                                                                                                                                                                                                                                           |
+|--------|-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `[R]`  | Design                  | iOS: Dynamic Type is ignored by most texts. 94 `.font(.system(size: N))` in 47 files are fixed points; replace them with text styles (`.body`, `.subheadline`, `.caption` …) or `@ScaledMetric(relativeTo:)` for in-between sizes, keep map overlays / attributions fixed, cap fixed-height rows with `.dynamicTypeSize(...)`, then add a SwiftLint custom rule banning `.font(.system(size:` |
+| `[ ]`  | MyLocation              | There is no hard timeout for a location fix. If My Location button is clicked and location fix doesnt come, it loads inifinitely. After a fixed timeout, we should show an alert "Couldn't find location, try again later"                                                                                                                                                                    |
+| `[ ]`  | Map                     | Bug: iOS. With the Standard (City) base layer, closing the Layers sheet flashes the map empty for a few frames right after the dismiss animation, then it redraws. Satellite/Outdoors don't flash.                                                                                                                                                                                            |
+| `[ ]`  | GPX                     | Bug: Travel time. `naismith()` downhill corrections never apply: `atan(slope)` is in radians but compared to -5 / -12 degrees, so descents are timed like flat ground.                                                                                                                                                                                                                        |
+| `[R]`  | HorizontalLists-Android | Bug: Horizontal lists, e.g. layers - there is a shake after the scroll ends in the list, even if we are not in the end of the list                                                                                                                                                                                                                                                            |
+| `[?]`  | Settings                | Bug: (Could repro only once) Android and iOS?. 1. For waypoints the infow window is not shown by default. 2. Roundtrip GPX file shows 0m 0min for the ROUNTRIP POI.                                                                                                                                                                                                                           |
 
 ### Design
 
-| Status | Scope          | Bug                                                                                                                                                                                                        |
-|--------|----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `[ ]`  | Landscapes&OKT | Slow down the section / landscape animations, moving from section to section happens too quickly                                                                                                           |
-| `[ ]`  | Android-Design | Theming, coloring fixes, i like ios colors more ![android_theming_ios_colors_1.png](images/android_theming_ios_colors_1.png). ![android_theming_ios_colors_2.png](images/android_theming_ios_colors_2.png) |
+| Status | Scope          | Bug                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|--------|----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `[ ]`  | Landscapes&OKT | Slow down the section / landscape animations, moving from section to section happens too quickly                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `[ ]`  | Android-Design | Theming, coloring fixes, i like ios colors more ![android_theming_ios_colors_1.png](images/android_theming_ios_colors_1.png). ![android_theming_ios_colors_2.png](images/android_theming_ios_colors_2.png)                                                                                                                                                                                                                                                                                                       |
 | `[ ]`  | Android-Design | Android: lighter secondary text, like on iOS. Set `onSurfaceVariant` in `Theme.kt` (Material's default today): `#6C6C70` light, `#A3A3AA` dark; iOS's exact grey is under 4.5:1 contrast. Changes every screen with secondary text, plus small icons and toggle labels. Adjust the texts that use it with alpha: SearchBar, HuKiTextFieldDefaults, RecentGpxSection, DestinationInfoWindow. Check the main screens in light + dark. ![android_secondary_text_color.png](images/android_secondary_text_color.png) |
 
 ### FEATURE: Map
@@ -78,32 +75,30 @@
 | `[ ]`  | Layers | Make the foresty-small roads visible from higher zoom levels - got a complaint that in Mapnik they are more visible |
 | `[R]`  | Layers | Remember the selected HU or EU or Cycle overlay in user preferences - save in DataStore                             |
 
+### FEATURE: HuKi-Tiles
+
+How it works: [VECTOR_HIKING_LAYER.md](docs/VECTOR_HIKING_LAYER.md).
+
+| Status | Scope      | Task                                                                                                                                                                                 |
+|--------|------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `[R]`  | HuKi-Tiles | Monthly rebuild: local cron, then a GitHub Action (`schedule` + `workflow_dispatch`, token as repo secret): Geofabrik → build → `publish_mts.py --target prod`.                      |
+| `[R]`  | HuKi-Tiles | tt layer contained "túramozgalmak" POIs and users reported that they are missing. ![img.png](img.png). Be aware of hiking tiles migration if generator needs to be changed.          |
+| `[?]`  | HuKi-Tiles | Tappable trail sheet: "Open as GPX" per route, into GPX Details. HuKi-Tiles builds one GPX per route (chained ways + DEM elevation), hosted statically by relation id (hosting TBD). |
+
 ### FEATURE: Offline maps
 
 How it works: [OFFLINE_MAPS.md](../docs/OFFLINE_MAPS.md).
 
-| Status | Scope                | Task                                                                                                                                                                       |
-|--------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `[x]`  | QA                   | Let's do a last QA session on Android - iOS                                                                                                                                |
-| `[x]`  | QA                   | Let's do a claude test downloading the max limit for each layer type separately, to test the providers                                                                     |
-| `[x]`  | QA Outcome           | Offline Areas screen - What happens if GPX is renamed? Can we sync with the new name?                                                                                      |
-| `[x]`  | QA Outcome           | Make red icon indicating its a destructive actions ![img.png](docs/img.png)                                                                                                |
-| `[ ]`  | Offline - App Stores | Add offline screenshots, add store descriptions, add fb post screenshots                                                                                                   |
-| `[x]`  | Guides - Offline     | Add an offline guide screen to Menu-Guides explaining cached tiles vs downloaded offline areas, limits                                                                     |
-| `[ ]`  | Offline indicator    | Status area at the top-left of the map: one container for the banner or its collapsed icon, banner back at the top ([design](#offline-indicator))                          |
-| `[ ]`  | Offline indicator    | Scale bar, altitude and landscape compass follow the status area's animated height; iOS: own SwiftUI scale bar (Mapbox's can't animate)                                    |
-| `[ ]`  | Offline indicator    | Shared `MapStatus` model + `MapStatusController` (priority, transient / persistent); the unfinished download banner moves onto it                                          |
-| `[ ]`  | Offline indicator    | Offline status: "Nincs internetkapcsolat" banner when the connection drops, collapses to the offline indicator after ~4 s, stays while offline                             |
-| `[ ]`  | Offline indicator    | Morph: the banner shrinks around its icon into the indicator, a tap expands it again; reduce motion → fade                                                                 |
-| `[ ]`  | Offline indicator    | Back online: short "Újra online" success banner, the indicator goes away                                                                                                   |
-| `[?]`  | Refused layers       | A refused layer is not offered again (remote kill switch)                                                                                                                  |
-| `[?]`  | Backoff              | Downloader: back off on 503 / 5xx / timeouts, after real usage numbers from Analytics                                                                                      |
-| `[?]`  | Background downloads | Android WorkManager (+ `dataSync` service), iOS 26 `BGContinuedProcessingTask`, only if users ask ([runner](#background-downloads))                                        |
-
-#### Before release
-
-- **Tile server operators** (Freemap, OpenTopoMap, turistautak.hu, Waymarked Trails): ask for their bulk download policy,
-  and tell them about the separate `HuKi-O` User-Agent.
+| Status | Scope                | Task                                                                                                                                              |
+|--------|----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
+| `[R]`  | Offline              | Add a banner message on startup if the downloaded area is really old > 3 months                                                                   |
+| `[R]`  | Offline indicator    | Status area at the top-left of the map: one container for the banner or its collapsed icon, banner back at the top ([design](#offline-indicator)) |
+| `[R]`  | Offline indicator    | Scale bar, altitude and landscape compass follow the status area's animated height; iOS: own SwiftUI scale bar (Mapbox's can't animate)           |
+| `[R]`  | Offline indicator    | Shared `MapStatus` model + `MapStatusController` (priority, transient / persistent); the unfinished download banner moves onto it                 |
+| `[R]`  | Offline indicator    | Offline status: "Nincs internetkapcsolat" banner when the connection drops, collapses to the offline indicator after ~4 s, stays while offline    |
+| `[R]`  | Offline indicator    | Morph: the banner shrinks around its icon into the indicator, a tap expands it again; reduce motion → fade                                        |
+| `[R]`  | Offline indicator    | Back online: short "Újra online" success banner, the indicator goes away                                                                          |
+| `[?]`  | Background downloads | Android WorkManager (+ `dataSync` service), iOS 26 `BGContinuedProcessingTask`, only if users ask ([runner](#background-downloads))               |
 
 #### Offline indicator
 
@@ -199,8 +194,6 @@ Decide from real numbers. Needs a `server_busy` metric first (5xx and timeouts, 
 
 | Status | Scope         | Task                                                                                                                                                                                                                                                                                                                                                                           |
 |--------|---------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `[x]`  | GPXCollection | Reduce the landsacpes text size, like "Börzsöny, Dunakanyar" -> "Börzsöny" ![gpx_collection_landscape_text.png](images/gpx_collection_landscape_text.png). Lets remove the planner/imported tags and add a leading icon to the title/subtitle rows. Below the icon write "Tervező/Import", sg like this ![img_4.png](img_4.png).                                               |
-| `[x]`  | GPXCollection | Implement rename GPX file. Copy the sheet styling from Route Planner Comments ![img_5.png](img_5.png)                                                                                                                                                                                                                                                                          |
 | `[ ]`  | GPXCollection | Searchbar, free search text by gpx name                                                                                                                                                                                                                                                                                                                                        |
 | `[ ]`  | GPXCollection | "Mark Completed" GPX files. Updated metadata schema.                                                                                                                                                                                                                                                                                                                           |
 | `[ ]`  | GPXCollection | Bulk import multiple GPX files: "Import" button in the top bar + empty state, multi-select picker (Android `OpenMultipleDocuments`, iOS `.fileImporter(allowsMultipleSelection: true)`), shared `FilesImported(uris)` event looping `readGpxFile`, keep going on failures, "Imported X of Y" result, count-only analytics. Later: `ACTION_SEND_MULTIPLE` / iOS document types. |
@@ -212,7 +205,6 @@ Decide from real numbers. Needs a `server_busy` metric first (5xx and timeouts, 
 | `[ ]`  | PlaceDetails | iOS: open shared locations via a Share Extension (Google Maps / Apple Maps links), iOS Photos always opens Apple Maps                           |
 | `[ ]`  | Landscapes   | `huki.hu/landscape?id=` (and legacy `osmId=`) App Link opens the landscape, as in HuKi-Android                                                  |
 | `[ ]`  | PlaceDetails | Allow dragging the marker to refine the pick (re-geocode on drop)                                                                               |
-| `[x]`  | PlaceDetails | Tap a base map POI (`poi-label`: name, category, maki icon) to open Place Details from the tile data (free, offline); load extra details online |
 
 ### FEATURE: PlaceHistory
 
@@ -302,30 +294,6 @@ Decision: manual prompt + readable `huki.hu/route` link first (Phase 1A PoC → 
 
 [AI_ROUTE_PLANNER.md](docs/AI_ROUTE_PLANNER.md)
 
-### Hosting our own tile server for hiking layer
-
-- Actual tile server is "https://a.tile.openstreetmap.hu/tt/{z}/{x}/{y}.png"
-- The main idea is to host our own tile server for hiking layer and switch from actual
-- Mapbox Tile Server format, MTS
-- Hiking layer can be downloaded from: https://data2.openstreetmap.hu/index.php
-- TuraReteg.sqlitedb, ttszin.zip, tt.zip etc. ![hiking_layer_downloads.png](images/hiking_layer_downloads.png)
-- Create a vector tile server based on the tile PNGs
-- Set periodic sync for the tiles e.g. 2 weeks
-
-[VECTOR_HIKING_LAYER.md](docs/VECTOR_HIKING_LAYER.md)
-
-| Status | Scope  | Task                                                                                                                                                                                 |
-|--------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `[x]`  | Layers | Wire HuKi-Tiles to both platforms                                                                                                                                                    |
-| `[x]`  | Layers | Remove tt leftovers                                                                                                                                                                  |
-| `[x]`  | Layers | User settings for hiking layer in Layer Settings sheet, saved in DataStore ![img_6.png](img_6.png)                                                                                   |
-| `[x]`  | Guides | Add a new section to SymbolGuide screen: "További turistajelzések". Add new symbol explanations for the new ones.                                                                    |
-| `[x]`  | Layers | Tappable trails. [VECTOR_HIKING_LAYER.md](docs/VECTOR_HIKING_LAYER.md). ! A new sheet which lists all routes which are on the tapped route.                                          |
-| `[x]`  | Layers | On trail list Symbol icon click, a symbol explanation tooltip is showed (Tooltip UI example is in Discover-Info tooltip). Extract to a reusable component if makes sense.            |
-| `[x]`  | Layers | Publish prod version of HuKi-Tiles                                                                                                                                                   |
-| `[?]`  | Layers | Add an option to hiking layer settings so "On tap show the route details"                                                                                                            |
-| `[?]`  | Layers | Tappable trail sheet: "Open as GPX" per route, into GPX Details. HuKi-Tiles builds one GPX per route (chained ways + DEM elevation), hosted statically by relation id (hosting TBD). |
-
 ### FEATURE: Favorite POIs
 
 - Mark POIs as favorites (long-tap on map, destinations etc., any POI).
@@ -351,6 +319,19 @@ No "Always" / `ACCESS_BACKGROUND_LOCATION` needed: the user starts the session i
 - Battery: `distanceFilter` ~10–20 m, skip the check when not moving.
 
 ### FEATURE: Webcams
+
+Időkép webcams on the map, with a preview image and a link to their page. Blocked until they give permission.
+
+| Status | Task                                                                                      |
+|--------|-------------------------------------------------------------------------------------------|
+| `[~]`  | Permission from Időkép: email sent on 2027-01-02, waiting for the answer                  |
+| `[ ]`  | Clarify the open questions: image download, caching, attribution, cams run by others      |
+| `[ ]`  | Bundled list of 15–30 hiking cams with coordinates                                        |
+| `[ ]`  | Webcams switch in the Layers sheet (off by default) + markers                             |
+| `[ ]`  | Preview InfoWindow: latest image, "Megnyitás az Időképen" button, offline / failed states |
+| `[ ]`  | Analytics, Licences, Privacy Policy, Maestro E2E                                          |
+
+Findings and plan: [WEBCAMS.md](docs/WEBCAMS.md)
 
 ### FEATURE: Route Planner: Wandering mode
 

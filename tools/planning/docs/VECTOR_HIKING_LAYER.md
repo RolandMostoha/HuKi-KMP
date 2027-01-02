@@ -58,23 +58,3 @@ The hiking overlay is our own vector tileset built from OpenStreetMap, in the lo
   have no line, highlight or tap, signs with nothing but `MTB_JELS` (`*mtb`, `shor`, `bfk`) are hidden. Stacks mixed with other
   jels keep their MTB sign, and the trail sheet of a shared way still lists its MTB routes. A new MTB-only jel in OSM
   has to be added to `MTB_JELS`.
-
-## To do
-
-- 18. Monthly rebuild: local cron, then a GitHub Action (`schedule` + `workflow_dispatch`, token as repo secret):
-  Geofabrik → build → `publish_mts.py --target prod`.
-- 19. Tappable trails: info window with every route of the tapped lines (`routes`), each once by `id`, highlight by
-  `rids`. Kéktúra is in OSM twice (section + whole trail): show the shortest per jel + ref. Horse ways have no line.
-  Partial routes show "continues abroad" / "külföldön folytatódik" instead of a length.
-  Taps and the highlight work from z11 (`ROUTES_MIN_ZOOM`), by design: `rids` /
-  `routes` are on the z11+ copy of each way. Lower would split the merged low-zoom lines; "Open as GPX" shows a whole
-  route.
-- 22. AGENTS.md chores for the info window: tests, Maestro, dark mode, offline, translations, a11y labels.
-- 26. Hiking layer settings in a sub-sheet of the layer settings panel (`tools/planning/img_6.png`), style-only:
-  line width, sign size, route colours by jel (a shared way takes the top route's colour, already the tiles'
-  `colour`). Saved in DataStore user preferences, like the label scale and tile scale.
-- Android: check that signs never stay missing after overlay / dark mode switches (the image-missing listener
-  restarts with them).
-- 23. Write down the tt rules and compare tools in HuKi-Tiles' README.
-- 24. Geofabrik in the `Licence` enum and README. The Turistautak licence entry stays, as respect to tt.
-- 25. Email the tt maintainers: HuKi traffic moves off their server, thanks.
